@@ -1,0 +1,588 @@
+import type { Topic } from "../types";
+import { paperQuestion } from "./paper";
+
+export const financeQuestions = [
+  paperQuestion({
+    id: "fin-q1",
+    topicId: "markets",
+    conceptId: "fin-sectors",
+    code: "Q1",
+    level: "L1",
+    marks: 3,
+    subtopic: "Sectors",
+    statement:
+      "Match the activity to the sector: (i) hospital cover (ii) a car loan (iii) government bonds (iv) a retirement portfolio. Sectors: Insurance, Banking, Capital markets, Wealth management.",
+    keywords: ["insurance", "banking", "capital markets", "wealth"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "(i) Insurance — hospital cover.",
+          "(ii) Banking — a car loan.",
+          "(iii) Capital markets — government bonds.",
+          "(iv) Wealth management — a retirement portfolio.",
+        ],
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q2",
+    topicId: "markets",
+    conceptId: "fin-three",
+    code: "Q2",
+    level: "L2",
+    marks: 3,
+    subtopic: "Instrument, institution, market",
+    statement: "Distinguish a financial instrument, a financial institution and a financial market, with one Indian example of each.",
+    keywords: ["instrument", "institution", "NSE"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Instrument: the product, such as a share, a fixed deposit, a bond or a policy.",
+          "Institution: the organisation that offers it, such as SBI, LIC or a mutual fund.",
+          "Market: the place it is traded, such as the NSE or the BSE.",
+        ],
+      },
+      { kind: "text", text: "Memory line: institutions offer instruments that are traded in markets." },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q3",
+    topicId: "markets",
+    conceptId: "fin-challenges",
+    code: "Q3",
+    level: "L2",
+    marks: 3,
+    subtopic: "Challenges",
+    statement: "State three challenges in finance where AI is used.",
+    keywords: ["fraud", "rules", "volume"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Speed of fraud: losses happen before a human review.",
+          "Rules change, so a fixed checklist goes stale.",
+          "Volume and complexity of transactions and documents.",
+        ],
+      },
+      { kind: "note", text: "Also acceptable: unfair lending from a credit score alone, and slow customer service." },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q4",
+    topicId: "markets",
+    conceptId: "fin-fraud",
+    code: "Q4",
+    level: "L2",
+    marks: 5,
+    subtopic: "Fraud",
+    statement: "Contrast a fraud check that happens hours later with a score given at the moment of authorisation.",
+    keywords: ["fraud", "authorisation", "real time"],
+    answer: [
+      {
+        kind: "text",
+        text: "A later review finds the fraud after the money has moved. A score at authorisation time can stop the transaction before the loss. The point of the real-time score is prevention, not a report written hours afterwards.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q5",
+    topicId: "markets",
+    conceptId: "fin-credit",
+    code: "Q5",
+    level: "L2",
+    marks: 5,
+    subtopic: "Credit",
+    statement: "What is the thin-file problem in credit scoring, and what risk comes with using wider signals?",
+    keywords: ["thin file", "bias"],
+    answer: [
+      {
+        kind: "text",
+        text: "A thin file is a borrower with too little credit history for a traditional score. Wider signals can score that borrower. The risk is bias. Fairness, explainability and regulation have to travel with the wider score. Examples named in the paper: Tala, Zest AI, Upstart.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q6",
+    topicId: "markets",
+    conceptId: "fin-compliance",
+    code: "Q6",
+    level: "L2",
+    marks: 3,
+    subtopic: "Compliance",
+    statement: "What three jobs does AI support in compliance?",
+    keywords: ["monitor", "interpret", "report"],
+    answer: [{ kind: "text", text: "Monitor the stream of rules and transactions, interpret what a rule requires, and report the result." }],
+  }),
+  paperQuestion({
+    id: "fin-q7",
+    topicId: "rag",
+    conceptId: "rag-why",
+    code: "Q7",
+    level: "L2",
+    marks: 3,
+    subtopic: "Why RAG",
+    statement: "Why can a plain LLM not be trusted for the current GST on laptops, and what does RAG add?",
+    keywords: ["RAG", "cutoff", "hallucination"],
+    answer: [
+      {
+        kind: "text",
+        text: "A plain model is limited by its training cutoff and can hallucinate a rate. RAG retrieves a current document and then generates the answer from that document.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q8",
+    topicId: "rag",
+    conceptId: "rag-pipeline",
+    code: "Q8",
+    level: "L2",
+    marks: 5,
+    subtopic: "RAG pipeline",
+    statement: "Give the six stages of a RAG pipeline and the LangChain piece named for each.",
+    keywords: ["PyPDFLoader", "Chroma", "retriever"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Load — PyPDFLoader.",
+          "Split — RecursiveCharacterTextSplitter, with chunk_size and chunk_overlap.",
+          "Embed — HuggingFaceEmbeddings, for example all-mpnet-base-v2.",
+          "Store — Chroma.",
+          "Retrieve — similarity_search or a retriever with k.",
+          "Generate — an LLM prompt that includes the chunks and a citation.",
+        ],
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q9",
+    topicId: "rag",
+    conceptId: "rag-chunks",
+    code: "Q9",
+    level: "L2",
+    marks: 3,
+    subtopic: "Chunk overlap",
+    statement: "What is chunk_overlap for, and what is the trade-off between a small chunk and a large chunk?",
+    keywords: ["chunk overlap", "chunk size"],
+    answer: [
+      {
+        kind: "text",
+        text: "Overlap keeps a sentence that would otherwise be cut in half inside both neighbouring chunks, so retrieval still sees it. A small chunk is precise but can lose context. A large chunk keeps context but brings in unrelated text. A medium chunk, a few hundred to about 1000 characters, is the usual compromise.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q10",
+    topicId: "rag",
+    conceptId: "rag-embed",
+    code: "Q10",
+    level: "L2",
+    marks: 3,
+    subtopic: "Embeddings",
+    statement: "How does an embedding match “tax on selling shares held for two years” when the document says “long-term capital gains on equity”? What happens to the two senses of “interest”?",
+    keywords: ["embedding", "capital gains", "interest"],
+    answer: [
+      {
+        kind: "text",
+        text: "An embedding places texts with the same meaning near each other, so the query sits next to “long-term capital gains on equity” even though the words do not match. Keyword search would miss that. The two senses of “interest” — curiosity, and bank interest — stay apart because their contexts differ.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q11",
+    topicId: "rag",
+    conceptId: "rag-tools",
+    code: "Q11",
+    level: "L3",
+    marks: 5,
+    subtopic: "Tools",
+    statement: "When does a finance assistant call search_finance_docs, and when does it call get_market_price?",
+    keywords: ["search_finance_docs", "get_market_price"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "search_finance_docs: a question about a rule in the documents, such as a GST rate or the ELSS lock-in.",
+          "get_market_price: a live number, such as today’s gold price.",
+          "A mixed question may call both.",
+          "The wrong tool gives an answer that is not grounded.",
+        ],
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q12",
+    topicId: "rag",
+    conceptId: "rag-ragas",
+    code: "Q12",
+    level: "L2",
+    marks: 5,
+    subtopic: "RAGAS",
+    statement: "Which RAGAS metrics judge generation, and which judge retrieval? What is the difference between precision and recall?",
+    keywords: ["faithfulness", "recall", "precision"],
+    answer: [
+      {
+        kind: "text",
+        text: "Faithfulness and Answer Relevancy judge generation. Context Precision and Context Recall judge retrieval. Precision is about ranking: were the retrieved chunks the right ones, near the top? Recall is about completeness: did retrieval bring everything the answer needed?",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q13",
+    topicId: "rag",
+    conceptId: "rag-ragas",
+    code: "Q13",
+    level: "L3",
+    marks: 5,
+    subtopic: "RAGAS diagnosis",
+    statement:
+      "Case 1: recall 0.92, precision 0.85, faithfulness 0.45. Case 2: recall 0.40, faithfulness 0.90. Which stage is failing in each case, and what should be changed?",
+    keywords: ["hallucination", "retrieval"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Case 1: retrieval is fine and faithfulness is low, so the failure is generation (hallucination). Tighten the prompt, use a stronger model or a lower temperature, and check the answer against the chunks.",
+          "Case 2: faithfulness is high and recall is low, so the failure is retrieval. Increase k, use smaller chunks with overlap, improve the embeddings, or rewrite the query / add hybrid search.",
+          "Do not tune the prompt when the retriever is the part that failed.",
+        ],
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q14",
+    topicId: "rag",
+    conceptId: "rag-judge",
+    code: "Q14",
+    level: "L2",
+    marks: 3,
+    subtopic: "LLM-as-a-Judge",
+    statement: "Why use an LLM as a judge, and what bias does it bring?",
+    keywords: ["judge", "fluent"],
+    answer: [
+      {
+        kind: "text",
+        text: "An LLM judge scales to many answers. It can be biased toward fluent answers. Spot-check a sample with people.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q15",
+    topicId: "rag",
+    conceptId: "rag-judge",
+    code: "Q15",
+    level: "L2",
+    marks: 3,
+    subtopic: "Hallucination in finance",
+    statement: "Why is a hallucination more serious in finance than in a movie recommendation?",
+    keywords: ["liability", "irreversible"],
+    answer: [
+      {
+        kind: "text",
+        text: "A wrong finance answer can move money, trigger a penalty or create liability, and the action can be irreversible. A wrong film suggestion is only a poor recommendation.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q16",
+    topicId: "agents",
+    conceptId: "agent-kinds",
+    code: "Q16",
+    level: "L2",
+    marks: 3,
+    subtopic: "Coding agents",
+    statement: "Contrast an IDE-native coding agent with a CLI-first coding agent.",
+    keywords: ["Cursor", "Claude Code"],
+    answer: [
+      {
+        kind: "text",
+        text: "IDE-native agents (Cursor, GitHub Copilot) work inside the editor and have lower autonomy. CLI-first agents (Claude Code, Gemini CLI) work from the terminal and have higher autonomy.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q17",
+    topicId: "agents",
+    conceptId: "agent-skill",
+    code: "Q17",
+    level: "L2",
+    marks: 5,
+    subtopic: "Skills",
+    statement: "What is a Skill, and what does the monthly-spend-report example contain?",
+    keywords: ["SKILL.md", "spike"],
+    answer: [
+      {
+        kind: "text",
+        text: "A Skill is a folder, for example .claude/skills/monthly-spend-report/, containing SKILL.md. The file has YAML front matter (name and description) and markdown steps. The worked spike is spending greater than twice the 3-month average. Benefits: the same steps every time, faster, fewer errors, and the folder can be shared.",
+      },
+    ],
+  }),
+  paperQuestion({
+    id: "fin-q18",
+    topicId: "agents",
+    conceptId: "agent-indicators",
+    code: "Q18",
+    level: "L1",
+    marks: 3,
+    subtopic: "Indicators",
+    statement: "Define a Golden Cross, a Death Cross, and the RSI bands at 70 and 30.",
+    keywords: ["golden cross", "RSI"],
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Golden Cross: the 50-day SMA rises above the 200-day SMA. Read as bullish.",
+          "Death Cross: the 50-day SMA falls below the 200-day SMA. Read as bearish.",
+          "RSI above 70 is overbought, below 30 is oversold, and between them is neutral.",
+        ],
+      },
+    ],
+  }),
+];
+
+export const financeQuestionById = Object.fromEntries(financeQuestions.map((question) => [question.id, question]));
+
+export const financeTopics: Topic[] = [
+  {
+    id: "markets",
+    title: "Finance fundamentals",
+    summary: "Name the sector, the three pieces of a market, and the jobs AI is asked to do.",
+    counts: { total: 6, foundational: 6, applied: 0, important: 0 },
+    concepts: [
+      {
+        id: "fin-sectors",
+        title: "Four sectors",
+        summary: "Cover, a loan, a bond, and a retirement portfolio each belong to one sector.",
+        demo: "fin-sectors",
+        definition: { term: "Sector", text: "Finance is split by the job being done. Insurance covers a risk, such as a hospital stay. Banking lends, such as a car loan. Capital markets trade securities, such as government bonds. Wealth management looks after a portfolio, such as retirement savings. The activity names the sector." },
+        memory: ["Hospital cover → Insurance.", "Car loan → Banking.", "Government bonds → Capital markets.", "Retirement portfolio → Wealth management."],
+        questionIds: ["fin-q1"],
+        searchTerms: ["insurance", "banking", "wealth"],
+      },
+      {
+        id: "fin-three",
+        title: "Instrument, institution, market",
+        summary: "The product, the organisation, and the place it is traded.",
+        demo: "fin-three",
+        definition: { term: "Three pieces", text: "An instrument is the product itself: a share, a fixed deposit, a bond, or a policy. An institution is the organisation that offers it, such as SBI, LIC, or a mutual fund. A market is where that product is traded, such as the NSE or the BSE. The memory line is that institutions offer instruments that are traded in markets." },
+        memory: ["Share or FD: instrument.", "SBI or LIC: institution.", "NSE or BSE: market."],
+        questionIds: ["fin-q2"],
+        searchTerms: ["instrument", "SBI", "NSE"],
+      },
+      {
+        id: "fin-challenges",
+        title: "Where AI is asked to help",
+        summary: "Fraud is fast, rules change, and the volume is large.",
+        demo: "fin-challenges",
+        definition: { term: "Three challenges", text: "Fraud moves faster than a person can review it. Rules change, so a fixed checklist goes stale. The volume of transactions and documents is too large to read by hand. Those three pressures are why the paper brings in AI. A thin credit file and slow service are also acceptable answers." },
+        memory: ["A later review is too late for fraud.", "A fixed checklist goes stale.", "People cannot read every document."],
+        questionIds: ["fin-q3"],
+        searchTerms: ["fraud", "compliance volume"],
+      },
+      {
+        id: "fin-fraud",
+        title: "Fraud timing",
+        summary: "Hours later is a report. A score at authorisation can stop the payment.",
+        demo: "fin-fraud",
+        definition: { term: "Real-time score", text: "A review hours later can only report a fraud after the money has moved. A score computed at the moment of authorisation can stop the payment before the loss. The point of the score is prevention, not a report written afterwards." },
+        memory: ["Hours-later review finds the fraud after the money moved.", "The score’s job is prevention."],
+        questionIds: ["fin-q4"],
+        searchTerms: ["authorisation", "fraud score"],
+      },
+      {
+        id: "fin-credit",
+        title: "Credit and the thin file",
+        summary: "Little history is a thin file. Wider signals need a fairness check.",
+        demo: "fin-credit",
+        definition: { term: "Thin file", text: "A thin file is a borrower with too little credit history for a traditional score. Wider signals can still score that borrower. The risk is bias, so fairness, explainability, and regulation have to travel with the wider score. The paper names Tala, Zest AI, and Upstart as examples." },
+        memory: ["Fairness, explainability and regulation travel with the wider score.", "Named examples: Tala, Zest AI, Upstart."],
+        questionIds: ["fin-q5"],
+        searchTerms: ["thin file", "bias"],
+      },
+      {
+        id: "fin-compliance",
+        title: "Compliance",
+        summary: "Scan, interpret, report.",
+        demo: "fin-compliance",
+        definition: { term: "Compliance jobs", text: "Compliance is keeping the firm inside the rules. AI is asked to monitor the stream of rules and transactions, interpret what a rule requires, and report the result. Those are three jobs in that order: watch, interpret, report." },
+        memory: ["Three verbs: monitor, interpret, report."],
+        questionIds: ["fin-q6"],
+        searchTerms: ["compliance", "report"],
+      },
+    ],
+    revision: [
+      { label: "Sectors", text: "Cover, loan, bonds, portfolio.", conceptId: "fin-sectors" },
+      { label: "Three pieces", text: "Share, SBI, NSE.", conceptId: "fin-three" },
+      { label: "Fraud", text: "Score at authorisation, not hours later.", conceptId: "fin-fraud" },
+    ],
+    quickCheck: [
+      {
+        id: "fin-c1",
+        prompt: "A car loan belongs to",
+        options: ["Insurance", "Banking", "Capital markets", "Wealth management"],
+        answer: 1,
+        explanation: "Lending is banking. Hospital cover is insurance.",
+      },
+    ],
+  },
+  {
+    id: "rag",
+    title: "RAG and evaluation",
+    summary: "Retrieve a current document, then generate. The metrics say which stage failed.",
+    counts: { total: 9, foundational: 7, applied: 2, important: 0 },
+    concepts: [
+      {
+        id: "rag-why",
+        title: "Why retrieve",
+        summary: "A cutoff and a hallucination are why a plain model is not enough for a tax rate.",
+        demo: "rag-why",
+        definition: { term: "RAG", text: "A plain language model is limited by its training cutoff and can invent a rate, so it cannot be trusted for the current GST on laptops. Retrieval-augmented generation looks up a current document first and then writes the answer from what it found." },
+        memory: ["A plain model can invent the current GST on laptops.", "RAG retrieves, then generates."],
+        questionIds: ["fin-q7"],
+        searchTerms: ["RAG", "hallucination"],
+      },
+      {
+        id: "rag-pipeline",
+        title: "Six stages",
+        summary: "Load, split, embed, store, retrieve, generate. Each stage has a named piece.",
+        demo: "rag-pipeline",
+        definition: { term: "Pipeline", text: "The documents have to be loaded, split, turned into vectors, and stored before anything can be retrieved. The paper’s order is PyPDFLoader, RecursiveCharacterTextSplitter, HuggingFaceEmbeddings, Chroma, a retriever, then an LLM prompt that includes the chunks and a citation. Retrieval cannot run before the store exists." },
+        memory: ["Order is fixed: you cannot retrieve before the store exists.", "The prompt should cite the chunks."],
+        questionIds: ["fin-q8"],
+        searchTerms: ["Chroma", "PyPDFLoader"],
+      },
+      {
+        id: "rag-chunks",
+        title: "Chunk overlap",
+        summary: "One sentence sits in two chunks so a cut does not hide it.",
+        demo: "rag-chunks",
+        definition: { term: "chunk_overlap", text: "A splitter cuts a document into chunks. Overlap keeps a sentence that would otherwise be cut in half inside both neighbouring chunks, so retrieval can still see it. A small chunk is precise but loses context. A large chunk keeps context but brings in unrelated text. A medium chunk, a few hundred to about 1000 characters, is the usual compromise." },
+        memory: ["Small chunks are precise and lose context.", "Large chunks keep context and add noise."],
+        questionIds: ["fin-q9"],
+        searchTerms: ["chunk overlap", "chunk size"],
+      },
+      {
+        id: "rag-embed",
+        title: "Embeddings",
+        summary: "Meaning sits near meaning. The two senses of interest do not.",
+        demo: "rag-embed",
+        definition: { term: "Embedding", text: "An embedding is a vector of a text. Texts with the same meaning land near each other, so the words do not have to match. The query about tax on selling shares sits next to long-term capital gains on equity. The two senses of interest, curiosity and bank interest, stay apart because their contexts differ." },
+        memory: ["“Tax on selling shares held for two years” sits next to “long-term capital gains on equity”.", "Curiosity and bank interest stay apart."],
+        questionIds: ["fin-q10"],
+        searchTerms: ["embedding", "capital gains"],
+      },
+      {
+        id: "rag-tools",
+        title: "Two tools",
+        summary: "Documents and a live price are different tools.",
+        demo: "rag-tools",
+        definition: { term: "Tool choice", text: "A document question and a live price are different tools. search_finance_docs reads the stored documents, for a GST rate or an ELSS lock-in. get_market_price reads a live number, such as today’s gold price. A mixed question can call both. The wrong tool produces an answer that is not grounded." },
+        memory: ["GST rate or ELSS lock-in → search_finance_docs.", "Today’s gold price → get_market_price.", "The wrong tool is an ungrounded answer."],
+        questionIds: ["fin-q11"],
+        searchTerms: ["get_market_price", "tools"],
+      },
+      {
+        id: "rag-ragas",
+        title: "RAGAS",
+        summary: "Low faithfulness points at generation. Low recall points at retrieval.",
+        demo: "rag-ragas",
+        definition: { term: "RAGAS", text: "RAGAS splits the blame. Faithfulness and Answer Relevancy judge the generated answer. Context Precision and Context Recall judge what was retrieved. Precision is about ranking. Recall is about completeness. A low faithfulness with a high recall means the model left the chunks. A low recall with a high faithfulness means the retriever never brought them." },
+        memory: ["Case 1: recall 0.92, faithfulness 0.45 → generation.", "Case 2: recall 0.40, faithfulness 0.90 → retrieval.", "Do not retune the prompt for a retrieval failure."],
+        questionIds: ["fin-q12", "fin-q13"],
+        searchTerms: ["RAGAS", "faithfulness", "recall"],
+      },
+      {
+        id: "rag-judge",
+        title: "Judging answers",
+        summary: "A model judge scales, and it favours fluent writing. Finance errors cost money.",
+        demo: "rag-judge",
+        definition: { term: "LLM-as-a-Judge", text: "Another model can score thousands of answers, which is why it is used as a judge. It tends to reward fluent writing, so a sample still has to be read by people. A wrong finance answer can move money or create a penalty. A wrong film suggestion cannot." },
+        memory: ["Bias: fluent answers score higher.", "A finance hallucination can be a penalty or a liability. A film suggestion cannot."],
+        questionIds: ["fin-q14", "fin-q15"],
+        searchTerms: ["LLM judge", "liability"],
+      },
+    ],
+    revision: [
+      { label: "Pipeline", text: "Load, split, embed, store, retrieve, generate.", conceptId: "rag-pipeline" },
+      { label: "Near", text: "Capital gains sits next to the tax query. The two interests do not.", conceptId: "rag-embed" },
+      { label: "Diagnosis", text: "Low faithfulness: generation. Low recall: retrieval.", conceptId: "rag-ragas" },
+    ],
+    quickCheck: [
+      {
+        id: "fin-r1",
+        prompt: "Recall 0.40 and faithfulness 0.90 means you should fix",
+        options: ["The prompt", "Retrieval", "The judge", "The RSI"],
+        answer: 1,
+        explanation: "The answer stayed faithful to weak context. Bring back more of the right chunks.",
+      },
+    ],
+  },
+  {
+    id: "agents",
+    title: "Agents and indicators",
+    summary: "Where the agent runs, what a Skill file contains, and what a cross or an RSI band means.",
+    counts: { total: 3, foundational: 3, applied: 0, important: 0 },
+    concepts: [
+      {
+        id: "agent-kinds",
+        title: "Two kinds of coding agent",
+        summary: "Inside the editor, or from the terminal.",
+        demo: "agent-kinds",
+        definition: { term: "Autonomy", text: "An IDE-native agent, such as Cursor or GitHub Copilot, works inside the editor and takes smaller steps. A CLI-first agent, such as Claude Code or Gemini CLI, works from the terminal and takes larger steps. The difference is how much of the task the agent is allowed to carry on its own." },
+        memory: ["Cursor and GitHub Copilot: IDE-native.", "Claude Code and Gemini CLI: CLI-first."],
+        questionIds: ["fin-q16"],
+        searchTerms: ["Copilot", "Claude Code"],
+      },
+      {
+        id: "agent-skill",
+        title: "A Skill",
+        summary: "A folder with SKILL.md. The same steps, every month.",
+        demo: "agent-skill",
+        definition: { term: "Skill", text: "A Skill is a folder of instructions the agent can reuse, for example .claude/skills/monthly-spend-report/SKILL.md. The file has a YAML name and description, then the markdown steps. The worked rule flags a category that spends more than twice its 3-month average. The same steps run every month, which is faster and easier to share." },
+        memory: ["Path shape: .claude/skills/monthly-spend-report/SKILL.md.", "Same steps, faster, fewer mistakes, shareable."],
+        questionIds: ["fin-q17"],
+        searchTerms: ["SKILL.md", "spike"],
+      },
+      {
+        id: "agent-indicators",
+        title: "Crosses and RSI",
+        summary: "A 50-day line crossing a 200-day line, and two marks on an RSI scale.",
+        demo: "agent-indicators",
+        definition: { term: "Moving-average cross", text: "A moving average smooths price over a window. A Golden Cross is the 50-day average rising through the 200-day average, read as bullish. A Death Cross is the 50-day average falling through the 200-day, read as bearish. RSI is a separate scale: above 70 is overbought, below 30 is oversold, and between them is neutral." },
+        memory: ["Golden is bullish. Death is bearish.", "Between 30 and 70 the RSI is neutral."],
+        questionIds: ["fin-q18"],
+        searchTerms: ["golden cross", "RSI"],
+      },
+    ],
+    revision: [
+      { label: "Agents", text: "Editor: lower autonomy. Terminal: higher autonomy.", conceptId: "agent-kinds" },
+      { label: "Skill", text: "SKILL.md plus a spike at twice the 3-month average.", conceptId: "agent-skill" },
+      { label: "Cross", text: "50 through 200. RSI marks at 70 and 30.", conceptId: "agent-indicators" },
+    ],
+    quickCheck: [
+      {
+        id: "fin-a1",
+        prompt: "RSI above 70 is read as",
+        options: ["Oversold", "Overbought", "A death cross", "Neutral"],
+        answer: 1,
+        explanation: "Above 70 is overbought. Below 30 is oversold.",
+      },
+    ],
+  },
+];
+
+for (const topic of financeTopics) {
+  const seen = new Set<string>();
+  for (const concept of topic.concepts) {
+    for (const id of concept.questionIds) {
+      const question = financeQuestionById[id];
+      if (!question || question.conceptId !== concept.id) throw new Error(id);
+      seen.add(id);
+    }
+  }
+  for (const question of financeQuestions.filter((item) => item.topicId === topic.id)) {
+    if (!seen.has(question.id)) throw new Error(question.id);
+  }
+}

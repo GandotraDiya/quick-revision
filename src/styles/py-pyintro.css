@@ -59,3 +59,7 @@
 .ai-unit.is-upgraded .pyintro-exprbox .py-seg.is-hl { background: var(--look-soft); box-shadow: inset 0 -2px 0 var(--look); color: var(--panel-ink); }
 .ai-unit.is-upgraded .pyintro-exprbox .py-seg.is-fresh { color: var(--ok); }
 .ai-unit.is-upgraded .pyintro-exprbox .py-expr-note { font-size: 0.9rem; }
+
+/* Keep wide code rows inside the card on phones: the panel scrolls instead of the stage growing. */
+.pyintro-stack > *, .pyintro-stack .py-pair > * { min-width: 0; }
+.ai-unit.is-upgraded .pyintro-actions .py-view { overflow-x: auto; }

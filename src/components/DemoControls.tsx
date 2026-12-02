@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { useUnit } from "../demos/shared/unit";
 
 /**
  * One interactive demonstration.
@@ -23,6 +24,7 @@ export function DemoFrame({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const promptFirst = useUnit().subject === "ai";
   return (
     <section className={wide || !controls ? "demo demo-stacked" : "demo"} aria-labelledby={titleId}>
       <header className="demo-head">
@@ -33,11 +35,12 @@ export function DemoFrame({
         </div>
         {headAction}
       </header>
+      {footer && promptFirst ? <div className="demo-footer is-prompt-first">{footer}</div> : null}
       <div className="demo-body">
         <div className="demo-stage">{children}</div>
         {controls ? <div className="demo-panel">{controls}</div> : null}
       </div>
-      {footer ? <div className="demo-footer">{footer}</div> : null}
+      {footer && !promptFirst ? <div className="demo-footer">{footer}</div> : null}
     </section>
   );
 }

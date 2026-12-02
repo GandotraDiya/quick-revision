@@ -7,6 +7,22 @@ import { Celebrate } from "./shared/Picture";
 import { highlightPy, isPythonLabel } from "./shared/syntax";
 import { useUnit } from "./shared/unit";
 
+/** A fixed, repeatable display order for a question's options, so the right answer is not always in the
+ * first slot. The same question always shows the same order (seeded from its text); answers and saved
+ * picks keep the original option index. */
+export function displayOrder(key: string, n: number): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+
 /* ---------------------------------------------- shared demo helpers (AI tools) */
 
 export function reducedMotion() {
@@ -186,13 +202,8 @@ export function PredictHint({
     return (
       <div className={right ? "ai-predict is-right" : "ai-predict is-wrong"} role="status">
         <p className="ai-predict-result">
-          <strong>{right ? "✓ Your prediction was right." : `✕ Not quite: ${spec.options[spec.answer]}.`}</strong> {spec.explain}
+          <strong>{right ? "✓ Your prediction was right." : `✕ Not quite. You predicted “${spec.options[guess]}”, but the answer is “${spec.options[spec.answer]}”.`}</strong> Why: {spec.explain}
         </p>
-        {onGuess ? (
-          <button type="button" className="ai-link" onClick={() => onGuess(null)}>
-            Predict again
-          </button>
-        ) : null}
       </div>
     );
   }
@@ -203,16 +214,16 @@ export function PredictHint({
         <span className="ai-predict-q">{spec.question}</span>
       </summary>
       <div className="ai-predict-options" role="group" aria-label={spec.question}>
-        {spec.options.map((option, index) => (
-          <button key={option} type="button" aria-pressed={guess === index} onClick={() => onGuess?.(guess === index ? null : index)}>
+        {displayOrder(spec.question + spec.options.join("|"), spec.options.length).map((index, pos) => (
+          <button key={index} type="button" aria-pressed={guess === index} aria-disabled={guess != null} onClick={() => { if (guess == null) onGuess?.(index); }}>
             <span className="check-letter" aria-hidden="true">
-              {String.fromCharCode(65 + index)}
+              {String.fromCharCode(65 + pos)}
             </span>
-            {option}
+            {spec.options[index]}
           </button>
         ))}
       </div>
-      {guess != null ? <p className="panel-note">Locked in. Now try the demo to see if you were right.</p> : null}
+      {guess != null ? <p className="panel-note">Locked in (one attempt). Now try the demo to see if you were right.</p> : <p className="panel-note">One attempt only.</p>}
     </details>
   );
 }
@@ -407,10 +418,34 @@ function Feedback({ ok, text }: { ok: boolean; text: string }) {
   );
 }
 
-function ChoiceItem({ item, onResult }: { item: Extract<Challenge, { kind: "choice" }>; onResult: (ok: boolean) => void }) {
+type ChoiceProps = { item: Extract<Challenge, { kind: "choice" }>; initial: number | null; onResult: (ok: boolean, pick: number) => void };
+
+function ChoiceItem(props: ChoiceProps) {
   const { upgraded } = useUnit();
-  if (upgraded) return <TeachChoice item={item} onResult={onResult} />;
-  return <PlainChoice item={item} onResult={onResult} />;
+  if (upgraded) return <TeachChoice {...props} />;
+  return <PlainChoice {...props} />;
+}
+
+/** The message after the one allowed answer: why the right answer is right, and why the pick was not. */
+function ChoiceFeedback({ item, picked, celebrate }: { item: Extract<Challenge, { kind: "choice" }>; picked: number; celebrate?: boolean }) {
+  if (picked === item.answer) {
+    return (
+      <p className="board-ok teach-msg" role="status">
+        {celebrate ? <Celebrate show /> : null}
+        <strong>Correct!</strong> {item.explain}
+      </p>
+    );
+  }
+  return (
+    <div className="board-miss teach-msg" role="status">
+      <p>
+        <strong>Not quite.</strong> You chose “{item.options[picked]}”, but the answer is “{item.options[item.answer]}”.
+      </p>
+      <p>
+        <strong>Why:</strong> {item.explain}
+      </p>
+    </div>
+  );
 }
 
 /** Highlights the stage parts that prove an answer (a CSS selector inside the same demo card) for a few seconds. */
@@ -432,100 +467,109 @@ function useProof(selector: string | undefined) {
 }
 
 /**
- * Teaching mode: a first wrong answer shows a hint and lets the student try again; a second wrong answer
- * shows the right one with the reason. A right answer gets a small tick pop and the one-line reason.
- * Only a right answer on the first try counts towards the score.
+ * Teaching mode: one attempt only. A hint can be opened before answering. The first answer locks the
+ * question, shows the right answer with the reason (and why the pick was wrong), and lights up the stage
+ * parts that prove it.
  */
-function TeachChoice({ item, onResult }: { item: Extract<Challenge, { kind: "choice" }>; onResult: (ok: boolean) => void }) {
-  const [wrong, setWrong] = useState<number[]>([]);
-  const [picked, setPicked] = useState<number | null>(null);
+function TeachChoice({ item, initial, onResult }: ChoiceProps) {
+  const [picked, setPicked] = useState<number | null>(initial);
+  const [fresh, setFresh] = useState(false);
+  const [hint, setHint] = useState(false);
   const proof = useProof(item.proof);
-  const right = picked === item.answer;
-  const revealed = right || wrong.length >= 2;
+  const lock = useRef(initial != null);
+  const answered = picked != null;
   return (
     <div ref={proof.ref} className="teach">
       <div className="check-options ai-options" role="group" aria-label={item.prompt}>
-        {item.options.map((option, index) => {
-          const isWrong = wrong.includes(index);
-          const isRight = revealed && index === item.answer;
+        {displayOrder(item.prompt + item.options.join("|"), item.options.length).map((index, pos) => {
+          const option = item.options[index];
+          const isRight = answered && index === item.answer;
+          const isWrong = answered && index === picked && index !== item.answer;
           return (
             <button
-              key={option}
+              key={index}
               type="button"
               className={isRight ? "is-correct" : isWrong ? "is-wrong" : undefined}
-              aria-disabled={revealed || isWrong}
+              aria-disabled={answered}
               onClick={() => {
-                if (revealed || isWrong) return;
+                if (answered || lock.current) return;
+                lock.current = true;
                 setPicked(index);
-                if (index === item.answer) {
-                  onResult(wrong.length === 0);
-                  proof.show();
-                } else {
-                  const next = [...wrong, index];
-                  setWrong(next);
-                  if (next.length >= 2) {
-                    onResult(false);
-                    proof.show();
-                  }
-                }
+                setFresh(true);
+                onResult(index === item.answer, index);
+                proof.show();
               }}
             >
               <span className="check-letter" aria-hidden="true">
-                {isRight ? "✓" : isWrong ? "✕" : String.fromCharCode(65 + index)}
+                {isRight ? "✓" : isWrong ? "✕" : String.fromCharCode(65 + pos)}
               </span>
               {option}
             </button>
           );
         })}
       </div>
-      {right ? (
-        <p className="board-ok teach-msg" role="status">
-          <Celebrate show />
-          <strong>{wrong.length === 0 ? "Correct!" : "Got it."}</strong> {item.explain}
-        </p>
-      ) : revealed ? (
-        <p className="board-miss teach-msg" role="status">
-          <strong>The answer is {item.options[item.answer]}.</strong> {item.explain}
-        </p>
-      ) : wrong.length === 1 ? (
-        <p className="teach-hint" role="status">
-          <strong>Not quite. Hint:</strong> {item.hint ?? "Look at the stage above again, then try once more."}
-        </p>
-      ) : null}
+      {answered ? (
+        <ChoiceFeedback item={item} picked={picked} celebrate={fresh} />
+      ) : item.hint ? (
+        hint ? (
+          <p className="teach-hint" role="status">
+            <strong>Hint:</strong> {item.hint}
+          </p>
+        ) : (
+          <button type="button" className="ai-link" onClick={() => setHint(true)}>
+            Need a hint? (one attempt only)
+          </button>
+        )
+      ) : (
+        <p className="panel-note">One attempt only: pick carefully.</p>
+      )}
     </div>
   );
 }
 
-function PlainChoice({ item, onResult }: { item: Extract<Challenge, { kind: "choice" }>; onResult: (ok: boolean) => void }) {
-  const [picked, setPicked] = useState<number | null>(null);
+function PlainChoice({ item, initial, onResult }: ChoiceProps) {
+  const [picked, setPicked] = useState<number | null>(initial);
+  const lock = useRef(initial != null);
   const answered = picked != null;
   return (
     <>
       <div className="check-options ai-options" role="group" aria-label={item.prompt}>
-        {item.options.map((option, index) => {
+        {displayOrder(item.prompt + item.options.join("|"), item.options.length).map((index, pos) => {
+          const option = item.options[index];
           const correct = answered && index === item.answer;
           const wrong = answered && picked === index && index !== item.answer;
           return (
             <button
-              key={option}
+              key={index}
               type="button"
               className={correct ? "is-correct" : wrong ? "is-wrong" : undefined}
               disabled={answered}
               onClick={() => {
+                if (lock.current) return;
+                lock.current = true;
                 setPicked(index);
-                onResult(index === item.answer);
+                onResult(index === item.answer, index);
               }}
             >
               <span className="check-letter" aria-hidden="true">
-                {correct ? "✓" : wrong ? "✕" : String.fromCharCode(65 + index)}
+                {correct ? "✓" : wrong ? "✕" : String.fromCharCode(65 + pos)}
               </span>
               {option}
             </button>
           );
         })}
       </div>
-      {answered ? <Feedback ok={picked === item.answer} text={item.explain} /> : null}
+      {answered ? <ChoiceFeedback item={item} picked={picked} /> : <p className="panel-note">One attempt only: pick carefully.</p>}
     </>
+  );
+}
+
+/** A spot or match question that was already answered on an earlier visit: locked, with the reason. */
+function LockedResult({ ok, explain }: { ok: boolean; explain: string }) {
+  return (
+    <p className={ok ? "board-ok" : "board-miss"} role="status">
+      <strong>{ok ? "You answered this correctly." : "You answered this, but not correctly."}</strong> {explain}
+    </p>
   );
 }
 
@@ -591,10 +635,6 @@ function MatchItem({ item, onResult }: { item: Extract<Challenge, { kind: "match
           setScore(correct);
           onResult(correct === total);
         }}
-        onReset={() => {
-          setScore(null);
-          onResult(null);
-        }}
       />
       {score != null ? <Feedback ok={score === item.slots.length} text={item.explain} /> : null}
     </>
@@ -622,13 +662,15 @@ export function PracticeDock({
   revealed: boolean;
   items: Challenge[];
 }) {
+  const saved = useChallenges()[revisedKey(topicId, conceptId)];
+  // One attempt only: a finished attempt from an earlier visit is shown again, locked.
+  const restored = saved?.results && saved.results.length === items.length ? saved : null;
   const [open, setOpen] = useState(false);
   const [tried, setTried] = useState(false);
   const [step, setStep] = useState(0);
-  const [attempt, setAttempt] = useState(0);
-  const [results, setResults] = useState<(boolean | null)[]>(() => items.map(() => null));
+  const [results, setResults] = useState<(boolean | null)[]>(() => restored?.results ?? items.map(() => null));
+  const [picks, setPicks] = useState<(number | null)[]>(() => restored?.picks ?? items.map(() => null));
   const ref = useRef<HTMLElement>(null);
-  const saved = useChallenges()[revisedKey(topicId, conceptId)];
   const score = results.filter(Boolean).length;
   const answered = results.filter((value) => value != null).length;
   const finished = answered === items.length;
@@ -654,11 +696,13 @@ export function PracticeDock({
   }, [revealed, tried]);
 
   useEffect(() => {
-    if (finished) saveChallenges(topicId, conceptId, score, items.length);
-  }, [finished, score, topicId, conceptId, items.length]);
+    if (finished && !restored) saveChallenges(topicId, conceptId, score, items.length, results, picks);
+  }, [finished, restored, score, topicId, conceptId, items.length, results, picks]);
 
-  function setResult(index: number, ok: boolean | null) {
+  function setResult(index: number, ok: boolean | null, pick: number | null = null) {
+    if (results[index] != null) return;
     setResults((current) => current.map((value, itemIndex) => (itemIndex === index ? ok : value)));
+    setPicks((current) => current.map((value, itemIndex) => (itemIndex === index ? pick : value)));
   }
 
   return (
@@ -687,15 +731,16 @@ export function PracticeDock({
         )}
         <span className="ai-try-score" aria-live="polite">
           {score}/{items.length}
-          {saved ? ` · best ${saved.score}/${saved.total}` : ""}
         </span>
       </header>
       <div className="ai-try-body" hidden={!open}>
         {items.map((item, index) => (
-          <div key={`${attempt}-${index}`} hidden={step !== index} className="ai-try-item">
+          <div key={index} hidden={step !== index} className="ai-try-item">
             <p className="check-prompt">{item.prompt}</p>
             {item.kind === "choice" ? (
-              <ChoiceItem item={item} onResult={(ok) => setResult(index, ok)} />
+              <ChoiceItem item={item} initial={picks[index]} onResult={(ok, pick) => setResult(index, ok, pick)} />
+            ) : restored && results[index] != null ? (
+              <LockedResult ok={Boolean(results[index])} explain={item.explain} />
             ) : item.kind === "spot" ? (
               <SpotItem item={item} onResult={(ok) => setResult(index, ok)} />
             ) : (
@@ -706,32 +751,16 @@ export function PracticeDock({
         <div className="ai-try-foot">
           <p className="panel-note" role="status">
             {finished
-              ? score === items.length
-                ? `All ${items.length} right. Saved.`
-                : `${score} of ${items.length} right.`
-              : `Challenge ${step + 1} of ${items.length}`}
+              ? `Your score: ${score} of ${items.length}. Saved. Each question allows one attempt.`
+              : `Challenge ${step + 1} of ${items.length} · one attempt each`}
           </p>
           <div className="stepper-bar">
             <button type="button" className="button button-small" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>
               Back
             </button>
-            {finished && step === last ? (
-              <button
-                type="button"
-                className="button button-small button-primary"
-                onClick={() => {
-                  setResults(items.map(() => null));
-                  setAttempt((value) => value + 1);
-                  setStep(0);
-                }}
-              >
-                Try again
-              </button>
-            ) : (
-              <button type="button" className="button button-small button-primary" onClick={() => setStep((value) => Math.min(last, value + 1))} disabled={step === last}>
-                Next
-              </button>
-            )}
+            <button type="button" className="button button-small button-primary" onClick={() => setStep((value) => Math.min(last, value + 1))} disabled={step === last}>
+              Next
+            </button>
           </div>
         </div>
       </div>

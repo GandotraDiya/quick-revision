@@ -879,6 +879,11 @@ const SCENARIOS = [
     best: "Open-source, fine-tuned",
     reason: "Privacy and legal accuracy",
     tradeoff: "The firm needs IT staff to set it up.",
+    why: {
+      source: "An open-source model runs on the firm's own computers, so confidential files never leave the office.",
+      training: "Fine-tuning on legal documents makes the summaries accurate in legal language.",
+      thinking: "The need is privacy and legal accuracy, not a thinking style, so either works.",
+    },
   },
   {
     label: "Probability",
@@ -887,6 +892,11 @@ const SCENARIOS = [
     best: "Reasoning model",
     reason: "Multi-step accuracy",
     tradeoff: "It takes a little longer to answer.",
+    why: {
+      source: "The need is multi-step accuracy, not privacy or setup, so either source works.",
+      training: "No special training data is needed for a probability problem, so either works.",
+      thinking: "A reasoning model works step by step and checks each step, which a multi-step problem needs.",
+    },
   },
   {
     label: "Startup",
@@ -895,6 +905,11 @@ const SCENARIOS = [
     best: "Closed-source, pre-trained",
     reason: "Easy, no setup",
     tradeoff: "Less control, and data goes to the provider, so avoid sharing sensitive customer data.",
+    why: {
+      source: "A closed-source tool is ready to use, so the startup needs no technical team to set it up.",
+      training: "A pre-trained model works as it is; fine-tuning needs technical staff the startup does not have.",
+      thinking: "Support replies are simple, so the thinking style is not the main need: either works.",
+    },
   },
 ];
 
@@ -943,8 +958,8 @@ export function MatchNeedsDemo() {
                 options={row.options.map((option) => ({ value: option, label: option }))}
                 value={pick[row.key]}
                 onChange={(value) => {
+                  if (checked[active]) return; // one attempt: a checked scenario stays locked
                   setPicks((current) => current.map((item, index) => (index === active ? { ...item, [row.key]: value } : item)));
-                  setChecked((current) => current.map((item, index) => (index === active ? false : item)));
                 }}
               />
             ))}
@@ -952,9 +967,9 @@ export function MatchNeedsDemo() {
               type="button"
               className="button button-primary ai-run"
               onClick={() => setChecked((current) => current.map((item, index) => (index === active ? true : item)))}
-              disabled={!ready}
+              disabled={!ready || checked[active]}
             >
-              ✓ Check
+              {checked[active] ? "✓ Checked (one attempt)" : "✓ Check"}
             </button>
             <PredictHint spec={MATCH_PREDICT} guess={guess} onGuess={setGuess} revealed={checked[0]} />
           </>
@@ -966,8 +981,8 @@ export function MatchNeedsDemo() {
           />
         }
       >
-        <ScenarioArt active={active} marks={marks} />
         <p className="ai-card">{scenario.text}</p>
+        <ScenarioArt active={active} marks={marks} />
         {checked[active] ? (
           <div className="ai-card am-picks" role="status">
             {ROWS.map((row) => (
@@ -977,6 +992,7 @@ export function MatchNeedsDemo() {
                   {rowOk(active, row.key) ? "✓" : "✕"} {pick[row.key]}
                 </span>
                 {rowOk(active, row.key) ? null : <span>Answer: {scenario.expect[row.key]}</span>}
+                <small className="am-why">Why: {scenario.why[row.key]}</small>
               </p>
             ))}
             <p className="am-check-row">

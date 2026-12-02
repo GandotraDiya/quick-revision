@@ -16,14 +16,13 @@ export function DragCheck({
   slots,
   answerNote,
   onSubmit,
-  onReset,
 }: {
   options: DragOption[];
   slots: DragSlot[];
   answerNote?: string;
   /** Optional: told the score when the student submits. */
   onSubmit?: (correct: number, total: number) => void;
-  /** Optional: told when the student presses Try again. */
+  /** Kept for older callers. There is no retry: each exercise allows one attempt. */
   onReset?: () => void;
 }) {
   const [placed, setPlaced] = useState<Record<string, string | null>>({});
@@ -92,14 +91,6 @@ export function DragCheck({
     }
     place(optionId, slotId);
     setSelected(null);
-  }
-
-  function reset() {
-    setPlaced({});
-    setChecked(false);
-    setSelected(null);
-    clearDrag();
-    onReset?.();
   }
 
   return (
@@ -254,9 +245,6 @@ export function DragCheck({
               {correctCount} of {slots.length} correct.
             </p>
             {answerNote ? <p className="drag-key">{answerNote}</p> : null}
-            <button type="button" className="button" onClick={reset}>
-              Try again
-            </button>
           </>
         ) : (
           <button type="button" className="button button-primary" onClick={() => {

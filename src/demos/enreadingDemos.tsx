@@ -1,543 +1,576 @@
-import { useRef, useState } from "react";
-import { DemoFrame, Readout, Segmented } from "../components/DemoControls";
 import { PASSAGES } from "../data/enreading";
-import { GroupSorter, Marked, Verdict, escapeRe, type Tone } from "./enKit";
-import { Chips, PracticeDock, PredictHint, PromptPanel, type PredictSpec } from "./genaiPractice";
+import type { CastId } from "./enCast";
+import { board, ScenePlayer, type BBox, type Beat, type Board, type BWord, type Tone } from "./enScene";
 
-const sentencesOf = (paragraph: string) => paragraph.split(/(?<=[.!?]|[.!?]”)\s+(?=[A-Z“])/);
+/* ------------------------------------------------------------------------------------------------
+ * Reading Comprehension, told as six short detective scenes with the English cast. The passage sits on the
+ * card; a sweep runs down it while the characters skim or scan, and the magnifying glass 🔍 lights up the
+ * line or phrase that proves each answer (green for True / fact, red for False / opinion) while the rest
+ * of the passage dims. Every choice allows one attempt and explains why. Passages, statements and answers
+ * are quoted from the question bank (F1–F4, A1–A4); sentences are looked up by their opening words.
+ * ---------------------------------------------------------------------------------------------- */
 
-/* ----------------------------------------------------------------- 1. Skim vs scan */
+type Key = keyof typeof PASSAGES;
+const split = (p: string) => p.split(/(?<=[.!?”])\s+(?=[A-Z“])/);
+const LINES = Object.fromEntries(Object.entries(PASSAGES).map(([k, paras]) => [k, paras.flatMap(split)])) as Record<Key, string[]>;
 
-const VOL_TITLE = "Volunteering: Good for the Community and the Student";
-const SCAN_WORDS = ["initiative", "blood donation", "timetable", "employers"];
+/** The passage sentence that starts with `start` (throws during development if the bank text changes). */
+function line(key: Key, start: string): string {
+  const found = LINES[key].find((s) => s.startsWith(start));
+  if (!found) throw new Error(`No sentence in ${key} starting “${start}”`);
+  return found;
+}
+const strip = (s: string) => s.replace(/[.,!?;:”"]+$/, "").replace(/^[“"]/, "");
 
-const SKIM_PREDICT: PredictSpec = {
-  question: "To find what initiative means, should you skim or scan?",
-  options: ["Skim", "Scan"],
-  answer: 1,
-  explain: "You are looking for one specific word, so you scan for it, then read the sentence around it.",
-};
+type Lit = [string, Tone?];
+/**
+ * A passage card. `paras` picks paragraphs (a "…" goes between ones that are not next to each other).
+ * `lit` sentences (by opening words) and `phrases` (exact text) are found with the magnifying glass,
+ * optionally coloured; `sweep` runs the scanning band down the passage.
+ */
+function passage(key: Key, paras: number[], o: { label: string; lit?: Lit[]; phrases?: Lit[]; sweep?: boolean }): Board {
+  const marks: Record<string, Partial<BWord>> = {};
+  const parts: string[] = [];
+  paras.forEach((pi, n) => {
+    if (n > 0 && pi !== paras[n - 1] + 1) parts.push("…");
+    for (let s of split(PASSAGES[key][pi])) {
+      const lit = o.lit?.find(([start]) => s.startsWith(start));
+      if (lit) {
+        marks[strip(s)] = { lens: true, tone: lit[1] };
+        parts.push(`[${s}]`);
+        continue;
+      }
+      for (const [ph, tone] of o.phrases ?? []) {
+        if (s.includes(ph)) {
+          s = s.replace(ph, `[${ph}]`);
+          marks[strip(ph)] = { lens: true, tone };
+        }
+      }
+      parts.push(s);
+    }
+  });
+  return board(parts.join(" "), { label: o.label, marks, para: true, sweep: o.sweep });
+}
+
+/** A short card holding one sentence (a task, a statement or an answer), optionally coloured. */
+const card = (text: string, label: string, tone?: Tone) => board(`[${text}]`, { label, para: true, marks: tone ? { [strip(text)]: { tone, enter: true } } : {} });
+
+/* ----------------------------------------------------------------- 1. Skimming and scanning — the library */
+
+const READ_HOW = ["Skim: read quickly for the general idea", "Scan: search for one specific piece of information"];
+const LOOK_FOR = ["The title, first lines and last lines", "A specific name, number or date"];
+const SKIM_WHY = "We only need to know what it is about, so we skim.";
+const SCAN_WHY = "We need one exact detail, so we scan.";
+const REPAIR_SKIM = "A3 passage — first and last paragraphs";
+
+const SKIM_SCRIPT: Beat[] = [
+  { say: "priya", text: "Detective lesson one. Skimming means reading quickly to get the general idea: the title, first lines and last lines." },
+  { say: "arjun", text: "And scanning 🔍 means searching for one specific piece of information, such as a name, number or date." },
+  {
+    ask: "ravi",
+    text: "Task: quickly read a news article to know what it is about. Skim or scan?",
+    options: READ_HOW,
+    answer: 0,
+    why: `${SKIM_WHY} Skimming: reading quickly to get the general idea.`,
+    board: card("Task: Quickly read a news article to know what it is about.", "F1"),
+  },
+  {
+    ask: "priya",
+    text: "Task: find the date of the guest lecture in a notice. Skim or scan?",
+    options: READ_HOW,
+    answer: 1,
+    why: SCAN_WHY,
+    board: card("Task: Find the date of the guest lecture in a notice.", "F1"),
+  },
+  {
+    ask: "arjun",
+    text: "When we scan, what do our eyes look for?",
+    options: LOOK_FOR,
+    answer: 1,
+    why: "Scanning means searching for one specific piece of information, such as a name, number or date.",
+  },
+  { say: "ravi", text: "A real passage now. A4 asks: how many students filled in the feedback form?", board: passage("digital", [2], { label: "A4 passage", sweep: true }) },
+  { ask: "priya", text: "Skim or scan for that?", options: READ_HOW, answer: 1, why: SCAN_WHY },
+  {
+    ask: "arjun",
+    text: "Scan for the number. What is it?",
+    options: ["180", "300", "five"],
+    answer: 0,
+    why: "“At the end of the week, 180 students filled in a feedback form.” (300 is the survey, not the feedback form.)",
+    then: passage("digital", [2], { label: "A4 passage", phrases: [["180 students", 1]] }),
+  },
+  { say: "priya", text: "Next, the repair café passage. Question: what is it mostly about?", board: passage("repair", [0, 4], { label: REPAIR_SKIM, sweep: true }) },
+  { ask: "ravi", text: "Skim or scan?", options: READ_HOW, answer: 0, why: SKIM_WHY },
+  { ask: "arjun", text: "So when skimming, we look at…", options: LOOK_FOR, answer: 0, why: "When skimming, we look at the title, first lines and last lines." },
+  {
+    ask: "priya",
+    text: "From the first and last paragraphs, what is it mostly about?",
+    options: ["Community repair events reduce waste and teach skills", "Gas appliances are too risky to repair", "How to make tea for neighbours"],
+    answer: 0,
+    why: "The first paragraph gives the waste problem; the last sums up what repair cafés do.",
+    then: passage("repair", [0, 4], { label: REPAIR_SKIM, phrases: [["they help items last longer, teach useful skills and strengthen local communities", 1]] }),
+  },
+  { say: "ravi", text: "Last one: which items did most visitors bring to the repair café? Straight to the 🔍.", board: passage("repair", [3], { label: "A3 passage", sweep: true }) },
+  {
+    ask: "ravi",
+    text: "Scan for the items. What did most visitors bring?",
+    options: ["Small kitchen appliances", "Gas appliances", "Furniture"],
+    answer: 0,
+    why: "“The record showed that most visitors brought small kitchen appliances…”",
+    then: passage("repair", [3], { label: "A3 passage", phrases: [["small kitchen appliances", 1]] }),
+  },
+  { say: "arjun", mood: "happy", text: "In a test: skim first to understand the passage, then scan to find each answer." },
+];
 
 export function SkimScanDemo() {
-  const [mode, setMode] = useState<"skim" | "scan">("skim");
-  const [query, setQuery] = useState("initiative");
-  const [guess, setGuess] = useState<number | null>(null);
-  const [used, setUsed] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const sentences = sentencesOf(PASSAGES.volunteering[0]);
-  const q = query.trim();
-  const hits = q ? sentences.filter((sentence) => new RegExp(`\\b${escapeRe(q)}`, "i").test(sentence)) : [];
-
-  function jump(word: string) {
-    setQuery(word);
-    setMode("scan");
-    setUsed(true);
-    window.setTimeout(() => box.current?.querySelector("mark")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
-  }
-
   return (
-    <>
-      <DemoFrame
-        title="Skim for the idea, scan for the detail"
-        caption="The A1 volunteering passage. Skim lights up the title and the first and last lines. Scan finds a word you type and jumps to it."
-        controls={
-          <>
-            <Segmented
-              label="Reading mode"
-              value={mode}
-              options={[
-                { value: "skim", label: "Skim" },
-                { value: "scan", label: "Scan" },
-              ]}
-              onChange={(value) => {
-                setMode(value);
-                setUsed(true);
-              }}
-            />
-            <label className="field">
-              <span className="field-label">Scan for a word</span>
-              <input className="ai-textarea en-input" value={query} onChange={(event) => { setQuery(event.target.value); setMode("scan"); setUsed(true); }} />
-            </label>
-            <Chips label="Try" options={SCAN_WORDS.map((value) => ({ value, label: value }))} value={mode === "scan" ? query : null} onChange={jump} />
-            <Readout>{mode === "skim" ? "Skim: title + first line + last line" : `Scan: ${hits.length} ${hits.length === 1 ? "match" : "matches"} for “${q}”`}</Readout>
-            <PredictHint spec={SKIM_PREDICT} guess={guess} onGuess={setGuess} revealed={mode === "scan"} />
-          </>
-        }
-        footer={
-          <PromptPanel
-            label={mode === "skim" ? "Skim: the main point" : "Scan: the matching line"}
-            code={mode === "skim" ? `${VOL_TITLE}\n${sentences[0]}\n…\n${sentences[sentences.length - 1]}` : hits.length ? hits.join("\n") : `No line contains “${q}”.`}
-            highlights={mode === "scan" && q ? [q] : []}
-          />
-        }
-      >
-        <div className="en-passage" ref={box}>
-          <p className={mode === "skim" ? "en-passage-title is-lit" : "en-passage-title"}>{VOL_TITLE}</p>
-          <p>
-            {sentences.map((sentence, index) => {
-              const edge = index === 0 || index === sentences.length - 1;
-              const cls = mode === "skim" ? (edge ? "en-skim is-lit" : "en-skim is-dim") : "en-skim";
-              return (
-                <span key={index} className={cls}>
-                  {mode === "scan" && q ? <Marked text={sentence} marks={[q]} /> : sentence}{" "}
-                </span>
-              );
-            })}
-          </p>
-        </div>
-        <Verdict ok={mode === "scan" ? (q ? hits.length > 0 : null) : null}>
-          {mode === "skim" ? "Skimming: read quickly for the general idea — the title, first lines and last lines." : hits.length ? `Found in ${hits.length} ${hits.length === 1 ? "line" : "lines"}. Now read that line closely.` : q ? `“${q}” is not in the passage.` : "Type a word to scan for."}
-        </Verdict>
-      </DemoFrame>
-      <PracticeDock
-        topicId="enreading"
-        conceptId="en-rc-skim"
-        revealed={used}
-        items={[
-          { kind: "choice", prompt: "Quickly reading a news article to know what it is about is…", options: ["Skimming", "Scanning"], answer: 0, explain: "Skimming: reading quickly to get the general idea." },
-          { kind: "choice", prompt: "In a comprehension test, you should…", options: ["skim first, then scan for each answer", "scan first, then skim"], answer: 0, explain: "Skim first to understand the passage, then scan to find each answer." },
-          { kind: "choice", prompt: "When skimming, we look at…", options: ["the title, first lines and last lines", "every word carefully"], answer: 0, explain: "We look at the title, first lines and last lines." },
-        ]}
-      />
-    </>
+    <ScenePlayer
+      topicId="enreading"
+      conceptId="en-rc-skim"
+      title="Skim or scan? Then find it"
+      place="library"
+      time="2:00 pm"
+      cast={["priya", "arjun", "ravi"]}
+      script={SKIM_SCRIPT}
+      end={{ who: "priya", great: "Skim for the idea, scan for the fact — case closed!", keep: "Skim first, then scan for each answer. Try the practice." }}
+      challenges={[
+        { kind: "choice", prompt: "Quickly reading a news article to know what it is about is…", options: ["Skimming", "Scanning"], answer: 0, explain: "Skimming: reading quickly to get the general idea." },
+        { kind: "choice", prompt: "In a comprehension test, you should…", options: ["skim first, then scan for each answer", "scan first, then skim"], answer: 0, explain: "Skim first to understand the passage, then scan to find each answer." },
+        { kind: "choice", prompt: "When skimming, we look at…", options: ["the title, first lines and last lines", "every word carefully"], answer: 0, explain: "We look at the title, first lines and last lines." },
+      ]}
+    />
   );
 }
 
-/* ----------------------------------------------------------------- 2. True/False with evidence */
+/* ----------------------------------------------------------------- 2. True / False — the library */
 
-type Statement = { text: string; answer: boolean; evidence: string[]; reason: string };
-const TF: Record<string, { label: string; paragraphs: string[]; statements: Statement[] }> = {
-  food: {
-    label: "Food waste (A2)",
-    paragraphs: PASSAGES.food,
-    statements: [
-      { text: "The student council formed a team that included cafeteria staff and university facilities staff.", answer: true, evidence: ["The council formed a team with cafeteria staff"], reason: "the team included cafeteria staff, student volunteers and the university’s facilities office." },
-      { text: "Students said they wanted larger portions and fewer ingredient details.", answer: false, evidence: ["The feedback showed that students wanted smaller portions"], reason: "students wanted smaller portions and clearer information about ingredients." },
-      { text: "The cafeteria offered a discounted meal during the final hour of service.", answer: true, evidence: ["offered a discounted meal during the final hour of service"], reason: "the cafeteria offered a discounted meal during the final hour of service." },
-      { text: "Students were allowed to distribute surplus food without staff supervision.", answer: false, evidence: ["Students were not allowed to handle or distribute food"], reason: "students were not allowed to handle or distribute food without staff supervision." },
-      { text: "The university is considering a collection point near the library.", answer: true, evidence: ["The university is now considering adding a collection point near the library"], reason: "the university is considering adding a collection point near the library." },
-    ],
+const TF = ["True: the passage says the same thing", "False: a part differs"];
+const DIG = [0, 1, 2];
+const A4 = "A4 passage — Digital Balance Week";
+const dig = (lit?: Lit, sweep?: boolean) => passage("digital", DIG, { label: A4, lit: lit ? [lit] : [], sweep });
+const d = (s: string) => line("digital", s);
+
+const TF_SCRIPT: Beat[] = [
+  { say: "meera", text: "True/False questions check whether a statement matches the passage exactly. Mark True only if the passage says the same thing.", board: dig(undefined, true) },
+  { say: "kiran", text: "If any part differs, mark False. Watch for all or every — and no outside knowledge!" },
+  {
+    ask: "arjun",
+    text: "(i) “The survey was conducted among 300 students.” Step 1: which key words must we check?",
+    options: ["300 students", "conducted"],
+    answer: 0,
+    why: "“300 students” is the detail you must check in the passage. Underline key words (names, numbers, all, only, never).",
   },
-  repair: {
-    label: "Repair cafés (A3)",
-    paragraphs: PASSAGES.repair,
-    statements: [
-      { text: "Making new products uses energy, water and raw materials.", answer: true, evidence: ["making new products uses energy, water and raw materials"], reason: "the passage says making new products uses energy, water and raw materials." },
-      { text: "At a repair café, visitors leave their items and collect them the following week.", answer: false, evidence: ["repairs it together with them", "The visitor watches each step"], reason: "a volunteer repairs the item together with the visitor, who watches each step." },
-      { text: "Repairs on gas appliances are usually accepted at repair cafés.", answer: false, evidence: ["work on gas appliances, are too risky"], reason: "work on gas appliances is too risky and is not accepted." },
-      { text: "The town’s record showed that many repairs failed because spare parts were not available.", answer: true, evidence: ["many repairs failed because spare parts were not available"], reason: "many repairs failed because spare parts were not available." },
-      { text: "Repair cafés are meant to replace professional repair shops.", answer: false, evidence: ["they cannot replace professional repair shops"], reason: "the passage says repair cafés cannot replace professional repair shops." },
-    ],
+  {
+    ask: "meera",
+    text: "Step 2: scan the passage. Which line matches?",
+    options: [d("It conducted"), d("At the end of the week"), d("The results showed")],
+    answer: 0,
+    why: "This line talks about the same thing as the statement.",
+    then: dig(["It conducted"]),
   },
-  digital: {
-    label: "Digital balance (A4)",
-    paragraphs: PASSAGES.digital,
-    statements: [
-      { text: "The survey was conducted among 300 students.", answer: true, evidence: ["It conducted a short survey of 300 students."], reason: "the club conducted a short survey of 300 students." },
-      { text: "Phones were collected from students during the Digital Balance Week.", answer: false, evidence: ["no phones were taken away"], reason: "participation was voluntary and no phones were taken away." },
-      { text: "The college counsellor gave a short talk.", answer: true, evidence: ["arranged a short talk by the college counsellor"], reason: "the club arranged a short talk by the college counsellor." },
-      { text: "All the students who took the survey filled in the feedback form.", answer: false, evidence: ["180 students filled in a feedback form"], reason: "300 students took the survey, but only 180 filled in the feedback form." },
-      { text: "The club plans to repeat the programme next semester.", answer: true, evidence: ["It plans to repeat the programme next semester"], reason: "the club plans to repeat the programme next semester." },
-    ],
+  {
+    ask: "kiran",
+    text: "Step 3: compare every detail. True or False?",
+    options: TF,
+    answer: 0,
+    why: "True — the club conducted a short survey of 300 students.",
+    then: dig(["It conducted", 1]),
   },
-};
-const EXTREME = ["all", "only", "every", "never", "always", "larger", "fewer"];
-const ROMAN = ["i", "ii", "iii", "iv", "v"];
-
-const TF_PREDICT: PredictSpec = {
-  question: "“All the students who took the survey filled in the feedback form.” Which word should make you careful?",
-  options: ["All", "survey", "form"],
-  answer: 0,
-  explain: "Extreme words like all or every often make a statement false: 300 took the survey but only 180 filled in the form.",
-};
-
-function TrueFalseFrame({ start, picker, conceptId }: { start: keyof typeof TF; picker: boolean; conceptId: string }) {
-  const [which, setWhich] = useState<string>(start);
-  const [current, setCurrent] = useState(0);
-  const [tf, setTf] = useState<Record<string, boolean>>({});
-  const [ev, setEv] = useState<Record<string, number>>({});
-  const [guess, setGuess] = useState<number | null>(null);
-  const spec = TF[which];
-  const st = spec.statements[current];
-  const key = `${which}-${current}`;
-  const flat = spec.paragraphs.map((paragraph) => sentencesOf(paragraph));
-  const all = flat.flat();
-  const proof = all.findIndex((sentence) => st.evidence.some((piece) => sentence.includes(piece)));
-  const tfOk = tf[key] == null ? null : tf[key] === st.answer;
-  const evOk = ev[key] == null ? null : st.evidence.some((piece) => all[ev[key]].includes(piece));
-  const both = tfOk === true && evOk === true;
-  const score = spec.statements.filter((s, index) => tf[`${which}-${index}`] === s.answer && ev[`${which}-${index}`] != null && s.evidence.some((piece) => all[ev[`${which}-${index}`]].includes(piece))).length;
-  let n = -1;
-
-  return (
-    <>
-      <DemoFrame
-        title="True or False? Prove it"
-        caption="For each statement, pick True or False, then tap the sentence in the passage that proves it. Extreme words in the statement are underlined."
-        controls={
-          <>
-            {picker ? <Chips label="Passage" options={Object.entries(TF).map(([value, entry]) => ({ value, label: entry.label }))} value={which} onChange={(value) => { setWhich(value); setCurrent(0); }} /> : null}
-            <Chips
-              label="Statement"
-              options={spec.statements.map((s, index) => {
-                const k = `${which}-${index}`;
-                const done = tf[k] === s.answer && ev[k] != null && s.evidence.some((piece) => all[ev[k]].includes(piece));
-                return { value: String(index), label: done ? `${ROMAN[index]} ✓` : ROMAN[index] };
-              })}
-              value={String(current)}
-              onChange={(value) => setCurrent(Number(value))}
-            />
-            <div className="en-statement">
-              <span className="field-label">{ROMAN[current]}.</span>{" "}
-              <Marked text={st.text} marks={EXTREME} className="en-extreme" />
-            </div>
-            <Segmented
-              label="Your answer"
-              value={tf[key] == null ? ("" as "true" | "false" | "") : tf[key] ? "true" : "false"}
-              options={[
-                { value: "true", label: "True" },
-                { value: "false", label: "False" },
-              ]}
-              onChange={(value) => setTf({ ...tf, [key]: value === "true" })}
-            />
-            <Readout>{`${score} of 5 proved`}</Readout>
-            <PredictHint spec={TF_PREDICT} guess={guess} onGuess={setGuess} revealed={which === "digital" && current === 3 && tf[key] != null} />
-          </>
-        }
-        footer={
-          <PromptPanel
-            label={both ? "Answer with reason" : "Statement"}
-            code={both ? `(${ROMAN[current]}) ${st.answer ? "True" : "False"} — ${st.reason}` : `${ROMAN[current]}. ${st.text}`}
-            highlights={both ? [st.answer ? "True" : "False"] : []}
-          />
-        }
-      >
-        <div className="en-passage">
-          {flat.map((paragraph, p) => (
-            <p key={`${which}-${p}`}>
-              {paragraph.map((sentence) => {
-                n += 1;
-                const index = n;
-                const picked = ev[key] === index;
-                const cls = ["en-evidence", picked ? (evOk ? "is-ok" : "is-bad") : "", both && index === proof ? "is-proof" : ""].filter(Boolean).join(" ");
-                return (
-                  <span
-                    key={index}
-                    role="button"
-                    tabIndex={0}
-                    className={cls}
-                    onClick={() => setEv({ ...ev, [key]: index })}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setEv({ ...ev, [key]: index });
-                      }
-                    }}
-                  >
-                    {sentence}{" "}
-                  </span>
-                );
-              })}
-            </p>
-          ))}
-        </div>
-        <Verdict ok={tfOk == null && evOk == null ? null : both ? true : tfOk === false || evOk === false ? false : null}>
-          {both
-            ? `${st.answer ? "True" : "False"} — ${st.reason}`
-            : tfOk === false
-              ? "Check again: mark True only if the passage says the same thing; if any part differs, mark False."
-              : evOk === false
-                ? "That sentence does not prove it. Scan for the key words of the statement."
-                : tf[key] == null
-                  ? "Pick True or False, then tap the proving sentence."
-                  : "Now tap the sentence that proves it."}
-        </Verdict>
-      </DemoFrame>
-      <PracticeDock
-        topicId="enreading"
-        conceptId={conceptId}
-        revealed={Object.keys(tf).length > 0}
-        items={
-          conceptId === "en-rc-tf"
-            ? [
-                { kind: "choice", prompt: "Mark True only if…", options: ["the passage says the same thing", "it sounds right to you"], answer: 0, explain: "If any part differs, mark False. Do not use outside knowledge." },
-                { kind: "choice", prompt: "Which words should you underline in a statement?", options: ["names, numbers, all, only, never", "the, a, and"], answer: 0, explain: "Underline key words (names, numbers, all, only, never)." },
-                { kind: "choice", prompt: "Can you use outside knowledge?", options: ["No", "Yes"], answer: 0, explain: "Do not use outside knowledge." },
-              ]
-            : [
-                { kind: "choice", prompt: "Part A of a case study is worth…", options: ["5 × 1 = 5 marks", "5 × 2 = 10 marks"], answer: 0, explain: "Part A (5 × 1) checks exact facts through True/False statements." },
-                { kind: "choice", prompt: "A Part B answer should be…", options: ["1–2 complete sentences in your own words", "one word"], answer: 0, explain: "Write 1–2 complete sentences in your own words." },
-                { kind: "choice", prompt: "Each True/False answer should be supported by…", options: ["a reason from the passage", "your opinion"], answer: 0, explain: "Each answer should be supported by a reason from the passage." },
-              ]
-        }
-      />
-    </>
-  );
-}
+  {
+    ask: "arjun",
+    text: "(ii) “Phones were collected from students during the Digital Balance Week.” Which line matches?",
+    options: [d("Participation was voluntary"), d("Students were encouraged"), d("The club then organised")],
+    answer: 0,
+    why: "This line talks about the same thing as the statement: whether phones were taken.",
+    board: dig(undefined, true),
+    then: dig(["Participation was voluntary"]),
+  },
+  {
+    ask: "meera",
+    text: "True or False?",
+    options: TF,
+    answer: 1,
+    why: "False — participation was voluntary and no phones were taken away.",
+    then: dig(["Participation was voluntary", 3]),
+  },
+  {
+    ask: "kiran",
+    text: "(iii) “The college counsellor gave a short talk.” The 🔍 found this line. True or False?",
+    options: TF,
+    answer: 0,
+    why: "True — the club arranged a short talk by the college counsellor.",
+    board: dig(["The club put up posters"]),
+    then: dig(["The club put up posters", 1]),
+  },
+  {
+    ask: "arjun",
+    text: "(iv) “All the students who took the survey filled in the feedback form.” Which key word must we check?",
+    options: ["All", "feedback"],
+    answer: 0,
+    why: "“All” is the detail you must check: watch for all or every.",
+    board: dig(undefined, true),
+  },
+  {
+    ask: "meera",
+    text: "Which line matches?",
+    options: [d("At the end of the week"), d("It conducted"), d("It plans to repeat")],
+    answer: 0,
+    why: "This line gives the number who filled in the feedback form.",
+    then: dig(["At the end of the week"]),
+  },
+  {
+    ask: "kiran",
+    text: "Compare: survey 300 … feedback 180. True or False?",
+    options: TF,
+    answer: 1,
+    why: "False — 300 students took the survey, but only 180 filled in the feedback form.",
+    then: passage("digital", DIG, { label: A4, lit: [["It conducted"], ["At the end of the week", 3]] }),
+  },
+  {
+    ask: "arjun",
+    text: "(v) “The club plans to repeat the programme next semester.” The 🔍 found this line. True or False?",
+    options: TF,
+    answer: 0,
+    why: "True — the club plans to repeat the programme next semester.",
+    board: dig(["It plans to repeat"]),
+    then: dig(["It plans to repeat", 1]),
+  },
+];
 
 export function TrueFalseDemo() {
-  return <TrueFalseFrame start="digital" picker={false} conceptId="en-rc-tf" />;
+  return (
+    <ScenePlayer
+      topicId="enreading"
+      conceptId="en-rc-tf"
+      title="True or False? Underline, scan, compare"
+      place="library"
+      time="3:30 pm"
+      cast={["meera", "kiran", "arjun"]}
+      script={TF_SCRIPT}
+      end={{ who: "meera", great: "Every verdict proved by a line in the passage — great detective work!", keep: "Underline key words, scan for the line, compare every detail. Try the practice." }}
+      challenges={[
+        { kind: "choice", prompt: "Mark True only if…", options: ["the passage says the same thing", "it sounds right to you"], answer: 0, explain: "If any part differs, mark False. Do not use outside knowledge." },
+        { kind: "choice", prompt: "Which words should you underline in a statement?", options: ["names, numbers, all, only, never", "the, a, and"], answer: 0, explain: "Underline key words (names, numbers, all, only, never)." },
+        { kind: "choice", prompt: "Can you use outside knowledge?", options: ["No", "Yes"], answer: 0, explain: "Do not use outside knowledge." },
+      ]}
+    />
+  );
 }
 
-export function CaseStudyDemo() {
-  return <TrueFalseFrame start="food" picker conceptId="en-rc-case" />;
+/* ----------------------------------------------------------------- 3. Fact or opinion — the canteen */
+
+const FO_BOXES: BBox[] = [
+  { id: "fact", label: "Fact (can be checked)", tone: 1 },
+  { id: "opinion", label: "Opinion (personal belief)", tone: 3 },
+];
+const FO = ["Fact: it can be checked and proved true or false", "Opinion: a personal belief or feeling"];
+/** `text` has the signal word or phrase in [brackets]. */
+function foBoard(text: string, signal: string, source: string, fact?: boolean): Board {
+  return board(text, { label: source, boxes: FO_BOXES, marks: fact === undefined ? {} : { [signal]: { box: fact ? "fact" : "opinion", clue: !fact } } });
+}
+function foAsk(who: CastId, text: string, signal: string, source: string, fact: boolean, why: string, q = "Fact or opinion?"): Beat {
+  return {
+    ask: who,
+    text: q,
+    options: FO,
+    answer: fact ? 0 : 1,
+    why: `${why} ${fact ? `“${signal}” is a checkable detail, not an opinion word.` : `“${signal}” shows a personal view.`}`,
+    board: foBoard(text, signal, source),
+    then: foBoard(text, signal, source, fact),
+  };
 }
 
-/* ----------------------------------------------------------------- 3. Fact or opinion */
-
-const FO_ITEMS = [
-  { id: "f1", label: "The survey was conducted among 300 students.", group: "fact" },
-  { id: "o1", label: "Online classes are the best way to learn.", group: "opinion" },
-  { id: "f2", label: "At the end of the week, 180 students filled in a feedback form.", group: "fact" },
-  { id: "o2", label: "Students should choose activities that fit their timetable.", group: "opinion" },
-  { id: "f3", label: "The cafeteria introduced half portions.", group: "fact" },
-  { id: "o3", label: "In my opinion, recorded lectures work best as a support tool.", group: "opinion" },
+const FACT_SCRIPT: Beat[] = [
+  { say: "ravi", text: "A fact is a statement that can be checked and proved true or false." },
+  { say: "priya", text: "An opinion is a personal belief or feeling that cannot be proved. It often uses words like I think, best, should, beautiful." },
+  foAsk("kiran", "The survey was conducted among [300 students].", "300 students", "F3", true, "You could check the survey records: 300 is a number.", "“The survey was conducted among 300 students.” Fact or opinion?"),
+  foAsk("ravi", "Online classes are the [best] way to learn.", "best", "F3", false, "Best for whom? It is a belief and cannot be proved.", "“Online classes are the best way to learn.”"),
+  {
+    ask: "priya",
+    text: "And does it use an opinion word (I think, best, should, beautiful, In my opinion)?",
+    options: ["Yes, it has an opinion word", "No opinion word"],
+    answer: 0,
+    why: "“best” shows a personal view.",
+  },
+  foAsk("kiran", "At the end of the week, [180 students] filled in a feedback form.", "180 students", "A4 passage", true, "The forms can be counted.", "From the A4 passage:"),
+  foAsk("ravi", "Students [should] choose activities that fit their timetable.", "should", "A1 passage", false, "It is advice: a view about what is right.", "From the A1 passage:"),
+  foAsk("priya", "The cafeteria introduced [half portions].", "half portions", "A2 passage", true, "You could see whether half portions were introduced.", "From the A2 passage:"),
+  foAsk("kiran", "[In my opinion], recorded lectures work best as a support tool.", "In my opinion", "Paragraph A3 model", false, "The writer says it is their opinion.", "And from a paragraph model:"),
+  { say: "ravi", mood: "happy", text: "Telling them apart helps us answer using only what the passage states." },
 ];
-const FO_GROUPS: { id: string; label: string; tone: Tone; hint: string }[] = [
-  { id: "fact", label: "Fact", tone: 1, hint: "can be checked and proved" },
-  { id: "opinion", label: "Opinion", tone: 3, hint: "a personal belief or feeling" },
-];
-const OPINION_WORDS = ["I think", "best", "should", "beautiful", "In my opinion"];
-
-const FO_PREDICT: PredictSpec = {
-  question: "“Online classes are the best way to learn.” Fact or opinion?",
-  options: ["Fact", "Opinion"],
-  answer: 1,
-  explain: "It cannot be proved, and it uses the opinion word best.",
-};
 
 export function FactOpinionDemo() {
-  const [placed, setPlaced] = useState<Record<string, string | null>>({});
-  const [guess, setGuess] = useState<number | null>(null);
-  const right = FO_ITEMS.filter((item) => placed[item.id] === item.group).length;
-
   return (
-    <>
-      <DemoFrame
-        title="Fact or opinion?"
-        caption="Sentences from F3 and the passages. Tap one, then tap Fact or Opinion (or drag it). The opinion words are highlighted in the panel below."
-        controls={
-          <>
-            <Readout>{`${right} of ${FO_ITEMS.length} sorted`}</Readout>
-            <p className="panel-note">Ask: can it be checked? Opinion words: I think, best, should, beautiful.</p>
-            <PredictHint spec={FO_PREDICT} guess={guess} onGuess={setGuess} revealed={placed.o1 != null} />
-          </>
-        }
-        footer={
-          <PromptPanel
-            label="Sentences"
-            code={FO_ITEMS.map((item) => `[${placed[item.id] ? (placed[item.id] === item.group ? (item.group === "fact" ? "Fact" : "Opinion") : "✕") : "?"}] ${item.label}`).join("\n")}
-            highlights={OPINION_WORDS}
-          />
-        }
-      >
-        <p className="en-sign">
-          <span className="field-label">Opinion words</span> <Marked text={OPINION_WORDS.join(" · ")} marks={OPINION_WORDS} />
-        </p>
-        <GroupSorter items={FO_ITEMS} groups={FO_GROUPS} placed={placed} onPlace={setPlaced} />
-      </DemoFrame>
-      <PracticeDock
-        topicId="enreading"
-        conceptId="en-rc-fact"
-        revealed={right > 0}
-        items={[
-          { kind: "choice", prompt: "A fact is a statement that…", options: ["can be checked and proved true or false", "uses the word best"], answer: 0, explain: "A fact can be checked and proved true or false." },
-          { kind: "choice", prompt: "Which is an opinion word?", options: ["should", "300", "feedback"], answer: 0, explain: "Opinions often use I think, best, should, beautiful." },
-          { kind: "choice", prompt: "Why tell facts and opinions apart?", options: ["To answer using only what the passage states", "To write longer answers"], answer: 0, explain: "It helps us answer comprehension questions using only what the passage states." },
-        ]}
-      />
-    </>
+    <ScenePlayer
+      topicId="enreading"
+      conceptId="en-rc-fact"
+      title="Fact or opinion? Can you prove it?"
+      place="canteen"
+      time="1:00 pm"
+      cast={["ravi", "priya", "kiran"]}
+      script={FACT_SCRIPT}
+      end={{ who: "priya", great: "Checkable facts in green, opinion words circled — sharp eyes!", keep: "Ask: could I check it? Look for I think, best, should. Try the practice." }}
+      challenges={[
+        { kind: "choice", prompt: "A fact is a statement that…", options: ["can be checked and proved true or false", "uses the word best"], answer: 0, explain: "A fact can be checked and proved true or false." },
+        { kind: "choice", prompt: "Which is an opinion word?", options: ["should", "300", "feedback"], answer: 0, explain: "Opinions often use I think, best, should, beautiful." },
+        { kind: "choice", prompt: "Why tell facts and opinions apart?", options: ["To answer using only what the passage states", "To write longer answers"], answer: 0, explain: "It helps us answer comprehension questions using only what the passage states." },
+      ]}
+    />
   );
 }
 
-/* ----------------------------------------------------------------- 4. Main idea */
+/* ----------------------------------------------------------------- 4. Main idea — the library */
 
-type MainSpec = { label: string; paragraphs: string[]; options: { text: string; ok: boolean; from: string }[]; support: string[] };
-const MAIN: Record<string, MainSpec> = {
-  repair: {
-    label: "Repair cafés (A3)",
-    paragraphs: PASSAGES.repair,
-    options: [
-      { text: "Visitors bring a lamp, a torn bag or a radio.", ok: false, from: "Visitors bring a lamp" },
-      { text: "Community repair events reduce waste and teach skills.", ok: true, from: "" },
-      { text: "Gas appliances are too risky to repair.", ok: false, from: "Some repairs, such as work on gas appliances" },
-    ],
-    support: ["Discarded goods fill landfills", "One response is the", "Still, they help items last longer", "Their success depends on"],
-  },
-  volunteering: {
-    label: "Volunteering (A1)",
-    paragraphs: PASSAGES.volunteering,
-    options: [
-      { text: "Volunteering: Good for the Community and the Student", ok: true, from: "" },
-      { text: "Blood Donation Camps", ok: false, from: "Those who help organise blood donation camps" },
-      { text: "A Break from Exams", ok: false, from: "Volunteering also gives students a sense of purpose" },
-    ],
-    support: ["Volunteering is no longer seen only as charity work.", "When it is planned sensibly"],
-  },
-};
+const REP = "F4 / A3 passage — first and last paragraphs";
+const VOL = "A1 passage";
 
-const MAIN_PREDICT: PredictSpec = {
-  question: "Which part of a passage usually sums up the idea?",
-  options: ["The last paragraph", "A middle sentence"],
-  answer: 0,
-  explain: "Read the last paragraph, which usually sums up the idea.",
-};
+const MAIN_SCRIPT: Beat[] = [
+  { say: "rao", text: "The main idea is the central point the writer wants to communicate; all other sentences support it." },
+  { say: "priya", text: "Read the first paragraph — it is often stated there — and the last, which usually sums up.", board: passage("repair", [0, 4], { label: REP, sweep: true }) },
+  {
+    ask: "ravi",
+    text: "Step 1: the first paragraph sets up…",
+    options: ["A problem: useful items are thrown away and fill landfills", "A recipe", "The history of one town"],
+    answer: 0,
+    why: "Items are discarded although a small fix could keep them working.",
+    then: passage("repair", [0, 4], { label: REP, lit: [["Discarded goods fill landfills", 2]] }),
+  },
+  {
+    ask: "priya",
+    text: "Step 2: the last paragraph sums up…",
+    options: ["What repair cafés do: items last longer, skills, communities", "That repair cafés replace repair shops", "That gas repairs are risky"],
+    answer: 0,
+    why: "“Still, they help items last longer, teach useful skills and strengthen local communities.”",
+    then: passage("repair", [0, 4], { label: REP, lit: [["Discarded goods fill landfills", 2], ["Still, they help", 2]] }),
+  },
+  {
+    ask: "rao",
+    text: "Step 3: what is the passage mostly about? One sentence.",
+    options: ["Community repair events reduce waste and teach skills.", "Many repairs fail because spare parts are missing.", "Visitors stay for tea and conversation."],
+    answer: 0,
+    why: "It covers the whole passage; the others are single details.",
+    then: card("Community repair events reduce waste and teach skills.", "Main idea", 1),
+  },
+  { say: "ravi", text: "Now the volunteering passage. Same method.", board: passage("volunteering", [0], { label: VOL, sweep: true }) },
+  {
+    ask: "priya",
+    text: "Step 1: what is the opening point?",
+    options: ["Volunteering is more than charity work", "Blood donation camps need planning", "Exams are stressful"],
+    answer: 0,
+    why: "“Volunteering is no longer seen only as charity work.”",
+    then: passage("volunteering", [0], { label: VOL, lit: [["Volunteering is no longer", 2]] }),
+  },
+  {
+    ask: "ravi",
+    text: "Step 2: what does the concluding sentence say?",
+    options: ["Planned sensibly, it benefits both the community and the volunteer", "Employers dislike volunteering", "Students should stop studying"],
+    answer: 0,
+    why: "“When it is planned sensibly, volunteering benefits both the community and the volunteer.”",
+    then: passage("volunteering", [0], { label: VOL, lit: [["Volunteering is no longer", 2], ["When it is planned", 2]] }),
+  },
+  {
+    ask: "rao",
+    text: "Step 3: combine them. Which is the main idea?",
+    options: [
+      "Volunteering builds skills employers value and gives purpose, but it should fit the timetable so it benefits both the community and the student.",
+      "Students who teach computer skills learn patience.",
+      "Universities run blood donation camps.",
+    ],
+    answer: 0,
+    why: "For the main idea, combine the opening point and the concluding sentence in your own words.",
+    then: card("Volunteering builds skills employers value and gives purpose, but it should fit the timetable so it benefits both the community and the student.", "Main idea", 1),
+  },
+  { say: "priya", mood: "happy", text: "Opening point + concluding sentence = the main idea (2 marks in A1). Details support it; they are not the main idea." },
+];
 
 export function MainIdeaDemo() {
-  const [which, setWhich] = useState("repair");
-  const [picks, setPicks] = useState<Record<string, number>>({});
-  const [guess, setGuess] = useState<number | null>(null);
-  const spec = MAIN[which];
-  const picked = picks[which];
-  const option = picked == null ? null : spec.options[picked];
-  const ok = option ? option.ok : null;
-  const lit = (sentence: string) => (ok ? spec.support.some((piece) => sentence.includes(piece)) : option && option.from ? sentence.includes(option.from) : false);
-
   return (
-    <>
-      <DemoFrame
-        title="Pick the main idea"
-        caption="Pick the best main idea or title from the three options. The parts of the passage that support your choice are highlighted. A detail lights up only one sentence."
-        controls={
-          <>
-            <Chips label="Passage" options={Object.entries(MAIN).map(([value, entry]) => ({ value, label: entry.label }))} value={which} onChange={setWhich} />
-            <div className="field">
-              <span className="field-label">{which === "volunteering" ? "Best title" : "Best main idea"}</span>
-              <div className="en-options" role="group" aria-label="Options">
-                {spec.options.map((entry, index) => (
-                  <button key={index} type="button" aria-pressed={picked === index} className={picked === index ? (entry.ok ? "is-ok" : "is-bad") : undefined} onClick={() => setPicks({ ...picks, [which]: index })}>
-                    {String.fromCharCode(65 + index)}. {entry.text}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <PredictHint spec={MAIN_PREDICT} guess={guess} onGuess={setGuess} revealed={ok === true} />
-          </>
-        }
-        footer={<PromptPanel label="Main idea" code={option ? `${option.text}\n— ${ok ? "It covers the whole passage: the opening point and the conclusion." : "This is one detail, not the whole passage."}` : "What is the passage mostly about? Answer in one sentence."} highlights={[]} />}
-      >
-        <div className="en-passage">
-          {spec.paragraphs.map((paragraph, p) => (
-            <p key={`${which}-${p}`}>
-              {sentencesOf(paragraph).map((sentence, index) => (
-                <span key={index} className={lit(sentence) ? (ok ? "en-evidence is-proof" : "en-evidence is-detail") : "en-evidence is-static"}>
-                  {sentence}{" "}
-                </span>
-              ))}
-            </p>
-          ))}
-        </div>
-        <Verdict ok={ok}>{ok == null ? "Read the title, the first paragraph and the last paragraph, then pick." : ok ? "Right: it is supported by the opening and the closing parts of the passage." : "This is only a detail: it is supported by one sentence, not the whole passage."}</Verdict>
-      </DemoFrame>
-      <PracticeDock
-        topicId="enreading"
-        conceptId="en-rc-main"
-        revealed={picked != null}
-        items={[
-          { kind: "choice", prompt: "The main idea is…", options: ["the central point the writer wants to communicate", "the longest sentence"], answer: 0, explain: "All other sentences support it." },
-          { kind: "choice", prompt: "Which question helps you find it?", options: ["“What is the passage mostly about?”", "“What is the first word?”"], answer: 0, explain: "Ask, “What is the passage mostly about?” and answer in one sentence." },
-          { kind: "choice", prompt: "A good title covers…", options: ["the whole passage, not one detail", "one interesting detail"], answer: 0, explain: "Choose a short phrase that covers the whole passage, not one detail." },
-        ]}
-      />
-    </>
+    <ScenePlayer
+      topicId="enreading"
+      conceptId="en-rc-main"
+      title="First lines, last lines, one sentence"
+      place="library"
+      time="11:30 am"
+      cast={["rao", "priya", "ravi"]}
+      script={MAIN_SCRIPT}
+      end={{ who: "rao", great: "The whole passage in one sentence — that’s the main idea!", keep: "Ask, “What is the passage mostly about?” Try the practice." }}
+      challenges={[
+        { kind: "choice", prompt: "The main idea is…", options: ["the central point the writer wants to communicate", "the longest sentence"], answer: 0, explain: "All other sentences support it." },
+        { kind: "choice", prompt: "Which question helps you find it?", options: ["“What is the passage mostly about?”", "“What is the first word?”"], answer: 0, explain: "Ask, “What is the passage mostly about?” and answer in one sentence." },
+        { kind: "choice", prompt: "A good title covers…", options: ["the whole passage, not one detail", "one interesting detail"], answer: 0, explain: "Choose a short phrase that covers the whole passage, not one detail." },
+      ]}
+    />
   );
 }
 
-/* ----------------------------------------------------------------- 5. Word meaning from context */
+/* ----------------------------------------------------------------- 5. Vocabulary from context and title (A1) — the classroom */
 
-const WORDS: Record<string, { sentence: string; options: { text: string; ok: boolean }[]; answer: string }> = {
-  initiative: {
-    sentence: "Employers value these experiences because they show initiative and responsibility.",
-    options: [
-      { text: "a large amount of money", ok: false },
-      { text: "the ability to start or do useful things on your own without being told", ok: true },
-      { text: "a feeling of being tired", ok: false },
-    ],
-    answer: "initiative — the ability to start or do useful things on your own without being told.",
-  },
-  sensibly: {
-    sentence: "When it is planned sensibly, volunteering benefits both the community and the volunteer.",
-    options: [
-      { text: "quickly and carelessly", ok: false },
-      { text: "loudly", ok: false },
-      { text: "wisely and practically, in a balanced way", ok: true },
-    ],
-    answer: "sensibly — wisely and practically, in a balanced way.",
-  },
-};
+const v = (s: string) => line("volunteering", s);
+const vol = (lit: Lit[], phrases: Lit[] = [], sweep = false) => passage("volunteering", [0], { label: VOL, lit, phrases, sweep });
+const meaning = (word: string, m: string) => board(`[${word}] = [${m}]`, { label: "Word meaning", marks: { [word]: { tone: 2 }, [m]: { tone: 1, enter: true } }, para: true });
 
-const VOCAB_PREDICT: PredictSpec = {
-  question: "Where do you look to find what “sensibly” means?",
-  options: ["The sentence around it", "Outside knowledge only"],
-  answer: 0,
-  explain: "For each word, read the sentence around it and replace it with a simple word that keeps the meaning.",
-};
+const VOCAB_SCRIPT: Beat[] = [
+  { say: "meera", text: "Word detectives: read the sentence around the word, look for clues, and replace it with a simple word that keeps the meaning.", board: vol([], [], true) },
+  { say: "kiran", text: "Answers come from the passage, not from outside knowledge. First word: initiative.", board: vol([], [["initiative"]]) },
+  {
+    ask: "arjun",
+    text: "Step 1: which sentence is it in?",
+    options: [v("Employers value"), v("Those who help")],
+    answer: 0,
+    why: "“Employers value these experiences because they show initiative and responsibility.”",
+    then: vol([["Employers value", 2]]),
+  },
+  {
+    ask: "meera",
+    text: "Step 2: clue — what did the students do in the sentences before?",
+    options: ["They chose to teach and organise camps without being told", "They wrote exams", "They complained to employers"],
+    answer: 0,
+    why: "Teaching schoolchildren and organising camps are things they started on their own.",
+    then: vol([["Students who teach", 1], ["Those who help", 1], ["Employers value", 2]]),
+  },
+  {
+    ask: "kiran",
+    text: "Step 3: so initiative means…",
+    options: ["the ability to start or do useful things on your own without being told", "a type of certificate", "fear of responsibility"],
+    answer: 0,
+    why: "It fits the clue and keeps the meaning of the sentence.",
+    then: meaning("initiative", "the ability to start or do useful things on your own without being told"),
+  },
+  { say: "arjun", text: "Second: “planned sensibly”. Look at the sentence just before it.", board: vol([], [["sensibly"]]) },
+  {
+    ask: "meera",
+    text: "Step 1: what does the sentence before warn about?",
+    options: ["Choose activities that fit the timetable so studies are not affected", "Volunteer as much as possible", "Avoid volunteering"],
+    answer: 0,
+    why: "The warning is about balance: volunteering should not hurt studies.",
+    then: vol([["However, students should", 1]], [["sensibly", 2]]),
+  },
+  {
+    ask: "kiran",
+    text: "Step 2: so “planned sensibly” means planned…",
+    options: ["wisely and practically, in a balanced way", "quickly and carelessly", "secretly"],
+    answer: 0,
+    why: "It matches the balance described just before.",
+    then: meaning("sensibly", "wisely and practically, in a balanced way"),
+  },
+  {
+    ask: "arjun",
+    text: "Last: which title covers the whole passage, not one detail?",
+    options: ["Volunteering: Good for the Community and the Student", "Blood Donation Camps", "Teaching Computer Skills"],
+    answer: 0,
+    why: "Blood donation camps and computer skills are single examples; the passage is about volunteering helping both sides.",
+    board: vol([], [], true),
+    then: card("Title: Volunteering: Good for the Community and the Student", "A1 (a)", 1),
+  },
+  { say: "meera", mood: "happy", text: "Marks: title (1), two word meanings (2), main idea (2)." },
+];
 
 export function VocabDemo() {
-  const [word, setWord] = useState<keyof typeof WORDS>("initiative");
-  const [picks, setPicks] = useState<Record<string, number>>({});
-  const [guess, setGuess] = useState<number | null>(null);
-  const spec = WORDS[word];
-  const picked = picks[word];
-  const option = picked == null ? null : spec.options[picked];
-  const ok = option ? option.ok : null;
-  const tried = option ? spec.sentence.replace(new RegExp(`\\b${word}\\b`), `[${option.text}]`) : spec.sentence;
-
   return (
-    <>
-      <DemoFrame
-        title="Meaning from the sentence around it"
-        caption="The A1 words. The sentence around each word is highlighted in the passage. Pick the closest meaning and read it back inside the sentence."
-        controls={
-          <>
-            <Segmented
-              label="Word"
-              value={word}
-              options={[
-                { value: "initiative", label: "initiative" },
-                { value: "sensibly", label: "sensibly" },
-              ]}
-              onChange={setWord}
-            />
-            <div className="field">
-              <span className="field-label">Closest meaning</span>
-              <div className="en-options" role="group" aria-label="Meanings">
-                {spec.options.map((entry, index) => (
-                  <button key={index} type="button" aria-pressed={picked === index} className={picked === index ? (entry.ok ? "is-ok" : "is-bad") : undefined} onClick={() => setPicks({ ...picks, [word]: index })}>
-                    {entry.text}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <PredictHint spec={VOCAB_PREDICT} guess={guess} onGuess={setGuess} revealed={picks.sensibly != null} />
-          </>
-        }
-        footer={<PromptPanel label={ok ? "Meaning" : "Try it in the sentence"} code={ok ? `${spec.answer}\n${tried}` : tried} highlights={option ? [`[${option.text}]`] : [word]} />}
-      >
-        <div className="en-passage">
-          <p>
-            {sentencesOf(PASSAGES.volunteering[0]).map((sentence, index) => (
-              <span key={index} className={sentence === spec.sentence ? "en-evidence is-context" : "en-evidence is-static"}>
-                {sentence === spec.sentence ? <Marked text={sentence} marks={[word]} className="en-word" /> : sentence}{" "}
-              </span>
-            ))}
-          </p>
-        </div>
-        <p className={ok == null ? "en-sign" : ok ? "en-sign is-ok" : "en-sign is-bad"}>
-          <span className="field-label">In the sentence</span> {tried}
-        </p>
-        <Verdict ok={ok}>{ok == null ? "Pick a meaning; it replaces the word in the sentence." : ok ? spec.answer : "Read it back: does the sentence still make sense? Try another meaning."}</Verdict>
-      </DemoFrame>
-      <PracticeDock
-        topicId="enreading"
-        conceptId="en-rc-vocab"
-        revealed={picked != null}
-        items={[
-          { kind: "choice", prompt: "The best title for the A1 passage is…", options: ["Volunteering: Good for the Community and the Student", "Blood Donation Camps"], answer: 0, explain: "A title should cover the whole passage, not one detail." },
-          { kind: "choice", prompt: "A1 marks: two word meanings carry…", options: ["2 marks", "1 mark"], answer: 0, explain: "Marks: title (1), two word meanings (2), main idea (2)." },
-          { kind: "choice", prompt: "For the main idea, you combine…", options: ["the opening point and the concluding sentence", "two random sentences"], answer: 0, explain: "Combine the opening point and the concluding sentence in your own words." },
-        ]}
-      />
-    </>
+    <ScenePlayer
+      topicId="enreading"
+      conceptId="en-rc-vocab"
+      title="Read around the word"
+      place="classroom"
+      time="10:15 am"
+      cast={["meera", "kiran", "arjun"]}
+      script={VOCAB_SCRIPT}
+      end={{ who: "kiran", great: "Clues found, meanings cracked, title chosen — all from the passage!", keep: "Read the sentences around the word for clues. Try the practice." }}
+      challenges={[
+        { kind: "choice", prompt: "The best title for the A1 passage is…", options: ["Volunteering: Good for the Community and the Student", "Blood Donation Camps"], answer: 0, explain: "A title should cover the whole passage, not one detail." },
+        { kind: "choice", prompt: "A1 marks: two word meanings carry…", options: ["2 marks", "1 mark"], answer: 0, explain: "Marks: title (1), two word meanings (2), main idea (2)." },
+        { kind: "choice", prompt: "For the main idea, you combine…", options: ["the opening point and the concluding sentence", "two random sentences"], answer: 0, explain: "Combine the opening point and the concluding sentence in your own words." },
+      ]}
+    />
+  );
+}
+
+/* ----------------------------------------------------------------- 6. Case study (A2): Part A and Part B — the canteen */
+
+const f = (s: string) => line("food", s);
+const FOOD = [0, 1, 2, 3];
+const A2 = "A2 case study — campus food waste";
+const food = (lit: Lit[] = [], sweep = false) => passage("food", FOOD, { label: A2, lit, sweep });
+
+/** A Part A statement: the 🔍 lights its proof line, then True/False colours it. */
+function caseTF(who: CastId, n: string, statement: string, proof: string, isTrue: boolean, reason: string): Beat {
+  return {
+    ask: who,
+    text: `${n} “${statement}” The 🔍 found this line. True or False?`,
+    options: TF,
+    answer: isTrue ? 0 : 1,
+    why: `${isTrue ? "True" : "False"} — ${reason}`,
+    board: food([[proof]]),
+    then: food([[proof, isTrue ? 1 : 3]]),
+  };
+}
+/** Part B: find the line, then pick the best 2-mark answer. */
+function caseShort(who: [CastId, CastId], question: string, where: string, best: string, weak: [string, string], why: string): Beat[] {
+  const opts = [f(where), f("The team also set up"), f("At Riverdale University")].filter((o, i, a) => a.indexOf(o) === i);
+  return [
+    { ask: who[0], text: `${question} Which line holds the answer?`, options: opts, answer: 0, why: "Find the relevant sentences first.", board: food([], true), then: food([[where]]) },
+    { ask: who[1], text: "Which is the best 2-mark answer?", options: [best, ...weak], answer: 0, why, then: card(best, "Your 2-mark answer", 1) },
+  ];
+}
+
+const CASE_SCRIPT: Beat[] = [
+  { say: "rao", text: "Case study time. Part A (5 × 1) checks exact facts through True/False statements, each supported by a reason from the passage.", board: food([], true) },
+  { say: "meera", text: "Part B (5 × 2) needs short, complete answers: 1–2 sentences in our own words, using passage details. Answers come only from the passage." },
+  {
+    ask: "arjun",
+    text: "A (i) “The student council formed a team that included cafeteria staff and university facilities staff.” Which line matches?",
+    options: [f("The council formed a team"), f("The team first recorded"), f("The team also set up")],
+    answer: 0,
+    why: "This line talks about the same thing as the statement: who was in the team.",
+    then: food([["The council formed a team"]]),
+  },
+  {
+    ask: "meera",
+    text: "Compare every detail. True or False?",
+    options: TF,
+    answer: 0,
+    why: "True — the team included cafeteria staff, student volunteers and the university’s facilities office.",
+    then: food([["The council formed a team", 1]]),
+  },
+  caseTF("rao", "A (ii)", "Students said they wanted larger portions and fewer ingredient details.", "The feedback showed", false, "students wanted smaller portions and clearer information about ingredients."),
+  caseTF("arjun", "A (iii)", "The cafeteria offered a discounted meal during the final hour of service.", "In response", true, "the cafeteria offered a discounted meal during the final hour of service."),
+  caseTF("meera", "A (iv)", "Students were allowed to distribute surplus food without staff supervision.", "Students were not allowed", false, "students were not allowed to handle or distribute food without staff supervision."),
+  caseTF("rao", "A (v)", "The university is considering a collection point near the library.", "The university is now considering", true, "the university is considering adding a collection point near the library."),
+  { say: "arjun", mood: "happy", text: "Part A done — every answer backed by a line. Now Part B: complete sentences, passage details." },
+  ...caseShort(
+    ["meera", "rao"],
+    "B (ii) Name two changes the cafeteria made in response to student feedback.",
+    "In response",
+    "The cafeteria introduced half portions and displayed ingredient labels. It also offered a discounted meal during the final hour of service.",
+    ["Half portions.", "The cafeteria should have served better food."],
+    "Complete sentences with details from the passage. One word is not enough; an opinion is not in the passage.",
+  ),
+  ...caseShort(
+    ["arjun", "meera"],
+    "B (iv) What difficulty continued after three months?",
+    "However, the team found",
+    "Some students continued to buy packaged meals because they had limited time between classes.",
+    ["Packaged meals.", "Students did not like the cafeteria food at all."],
+    "It gives the difficulty and the reason, as the passage says. The third option is not stated in the passage.",
+  ),
+];
+
+export function CaseStudyDemo() {
+  return (
+    <ScenePlayer
+      topicId="enreading"
+      conceptId="en-rc-case"
+      title="Case study: Part A facts, Part B answers"
+      place="canteen"
+      time="12:45 pm"
+      cast={["rao", "meera", "arjun"]}
+      script={CASE_SCRIPT}
+      end={{ who: "meera", great: "Every fact proved and every answer in full sentences — case solved!", keep: "Recheck numbers, names and words such as all or only. Try the practice." }}
+      challenges={[
+        { kind: "choice", prompt: "Part A of a case study is worth…", options: ["5 × 1 = 5 marks", "5 × 2 = 10 marks"], answer: 0, explain: "Part A (5 × 1) checks exact facts through True/False statements." },
+        { kind: "choice", prompt: "A Part B answer should be…", options: ["1–2 complete sentences in your own words", "one word"], answer: 0, explain: "Write 1–2 complete sentences in your own words." },
+        { kind: "choice", prompt: "Each True/False answer should be supported by…", options: ["a reason from the passage", "your opinion"], answer: 0, explain: "Each answer should be supported by a reason from the passage." },
+      ]}
+    />
   );
 }

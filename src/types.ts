@@ -41,9 +41,16 @@ export type TopicId =
   | "mconvert"
   | "msigned"
   | "mbitwise"
-  | "mgcd";
+  | "mgcd"
+  | "qclass"
+  | "qunit"
+  | "qrem"
+  | "qdiv"
+  | "qfactors"
+  | "qhcf"
+  | "qmult";
 
-export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths";
+export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "aptitude";
 
 export type Level = "L1" | "L2" | "L3";
 
@@ -74,7 +81,11 @@ export type AnswerPart =
   | { kind: "table"; headers: string[]; rows: string[][] }
   /** A model paragraph or email: line breaks are kept, and `count` (the word count) sits under it. */
   | { kind: "model"; text: string; count?: string }
-  | { kind: "placeholder" };
+  | { kind: "placeholder" }
+  /** Worked steps, shown as a numbered list. */
+  | { kind: "steps"; items: string[] }
+  /** The final answer line, shown highlighted. */
+  | { kind: "result"; text: string };
 
 export type Question = {
   id: string;

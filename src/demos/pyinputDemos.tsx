@@ -34,6 +34,9 @@ import { VarBoxes, type VarItem } from "./shared/VarBoxes";
 
 const EMPTY: Run = runProgram("");
 
+/** "a str", "an int", "a float". */
+const an = (type: string) => `${/^[aeiou]/.test(type) ? "an" : "a"} ${type}`;
+
 /** Variables as lockers, strings with their quotes. */
 function lockers(env: Record<string, PyValue>, names: string[], look?: string | null): VarItem[] {
   return names
@@ -329,9 +332,9 @@ export function ConvertDemo() {
   const err = run.lines.find((line) => line.kind === "err");
   const note = (key: string) => setTried((current) => new Set(current).add(key));
   const captions = [
-    `Step 1: in goes ${repr(before)}, a ${typeName(before)}.`,
+    `Step 1: in goes ${repr(before)}, ${an(typeName(before))}.`,
     `Step 2: ${fn}() checks it: ${machineNote(fn, before, Boolean(after))}`,
-    after ? `Step 3: out comes ${repr(after)}, now a ${typeName(after)}.` : `Step 3: the machine jams. Python stops with ${err && err.kind === "err" ? err.text : "an error"}.`,
+    after ? `Step 3: out comes ${repr(after)}, now ${an(typeName(after))}.` : `Step 3: the machine jams. Python stops with ${err && err.kind === "err" ? err.text : "an error"}.`,
   ];
 
   return (
@@ -902,7 +905,7 @@ export function FloatDemo() {
       const err = full.lines.find((l) => l.kind === "err");
       list.push({ line: 3, stop: 3, caption: `Step 3: ${conv}("${typed}") cannot convert text with a decimal point → ${err && err.kind === "err" ? err.text : "error"}` });
     } else if (converted) {
-      list.push({ line: 3, stop: 3, caption: `Step 3: ${conv}(c) turns "${typed}" into ${fmt(converted)}, a ${converted.t}; the old string is gone.` });
+      list.push({ line: 3, stop: 3, caption: `Step 3: ${conv}(c) turns "${typed}" into ${fmt(converted)}, ${an(converted.t)}; the old string is gone.` });
       list.push({ line: 4, stop: 4, caption: `Step 4: print(type(c)) now shows <class '${converted.t}'>.` });
       const why = ["× and / go first, left to right", "then the division", "+ comes last"];
       for (let i = 1; i < fsteps.length; i += 1) list.push({ line: 5, stop: i === fsteps.length - 1 ? 5 : 4, formula: i, caption: `Step ${list.length + 1}: ${fsteps[i].note} (${why[i - 1] ?? "next"}).` });

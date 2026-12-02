@@ -28,8 +28,8 @@ export function Header({
   return (
     <header className="header">
       {onMenu ? (
-        <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="topic-nav" onClick={onMenu}>
-          <span aria-hidden="true">☰</span> Contents
+        <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="topic-nav" onClick={onMenu} aria-label="Contents">
+          <span aria-hidden="true">☰</span> <span className="menu-label">Contents</span>
         </button>
       ) : null}
       <Link to={paths.home()} className="brand">

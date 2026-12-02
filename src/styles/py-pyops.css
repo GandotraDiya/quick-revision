@@ -58,3 +58,13 @@
 .po-rel tr { transition: background-color 0.25s, opacity 0.25s; }
 .po-rel tr.is-now { background: var(--look-soft); box-shadow: inset 3px 0 0 var(--look); }
 .po-rel tr.is-later { opacity: 0.55; }
+
+/* The expression line as a light working panel; the part worked out next is amber, the new value green-teal. */
+.ai-unit.is-upgraded .po-expr .py-expr {
+  --accent: #0f6e6a; --look: #8f5a00; --look-soft: #fdf1d6; --bad: #b3403a; --bad-soft: #fcecea;
+  background: var(--panel-bg); color: var(--panel-ink); border: 1px solid var(--panel-border);
+}
+.ai-unit.is-upgraded .po-expr .py-seg.is-hl { background: var(--look-soft); box-shadow: inset 0 -2px 0 var(--look); color: var(--panel-ink); }
+.ai-unit.is-upgraded .po-expr .py-seg.is-fresh { color: var(--accent); }
+.ai-unit.is-upgraded .po-expr .py-expr.is-error { box-shadow: inset 3px 0 0 var(--bad); animation: up-shake 0.4s ease both; }
+.po-rel code { font-size: 0.95rem; }

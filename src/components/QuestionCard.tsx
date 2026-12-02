@@ -89,6 +89,24 @@ export function QuestionCard({
                 </div>
               );
             }
+            if (part.kind === "steps") {
+              return (
+                <ol key={index} className="answer-steps">
+                  {part.items.map((item, itemIndex) => (
+                    <li key={itemIndex}>
+                      <RichText text={item} keywords={question.keywords} />
+                    </li>
+                  ))}
+                </ol>
+              );
+            }
+            if (part.kind === "result") {
+              return (
+                <p key={index} className="answer-result">
+                  <RichText text={part.text} keywords={question.keywords} />
+                </p>
+              );
+            }
             if (part.kind === "code") return <CodeBlock key={index} code={part.code} label={part.label ?? "CSS"} />;
             if (part.kind === "bullets") {
               return (

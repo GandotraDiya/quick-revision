@@ -235,7 +235,7 @@ export function VsJavaDemo() {
     `Step 3: Java line 3, System.out.println(), prints ${message}. This is the line that does the work.`,
     "Step 4: Java line 4 closes the main method. Python does not need it.",
     "Step 5: Java line 5 closes the class. Python does not need it.",
-    `Step 6: Python does the same job in 1 line with print(). Same output: ${message}.`,
+    `Step 6: Python does the same job in 1 line with print(). Same output → ${message}`,
   ];
 
   const javaLines: ViewLine[] = java.map((code, n) => {
@@ -282,7 +282,7 @@ export function VsJavaDemo() {
             <LetterPic done={done} />
             {done ? (
               <p className="board-ok pyintro-msg" role="status" data-proof="outs">
-                Same output, {message}. Python does not need the class definition or the main method declaration. Less code means faster writing, easier reading and fewer chances of mistakes.
+                Same output in both. Python does not need the class definition or the main method declaration. Less code means faster writing, easier reading and fewer chances of mistakes.
               </p>
             ) : (
               <p className="panel-note pyintro-msg" data-proof="outs">

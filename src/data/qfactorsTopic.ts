@@ -1,0 +1,160 @@
+import type { Topic } from "../types";
+import { qfactorsQuestions } from "./qfactors";
+import { checkTopics } from "./ennounsTopic";
+
+const FORMULA = { heading: "Formula", panel: "Formula" };
+const METHOD = { heading: "Method", panel: "Method" };
+
+export const qfactorsTopics: Topic[] = [
+  {
+    id: "qfactors",
+    title: "Factors and Prime Factorisation",
+    summary: "Prime factorisation, why 2 is the only even prime, counting factors with (a + 1)(b + 1)(c + 1), odd and even factors, and the product, sum and perfect-square factors of a number.",
+    counts: { total: 8, foundational: 4, applied: 4, important: 3 },
+    concepts: [
+      {
+        id: "q-fc-prime",
+        title: "Prime factorisation",
+        summary: "Keep dividing by the smallest prime until only primes are left, then group equal primes as powers.",
+        demo: "q-fc-prime",
+        definition: {
+          term: "Prime factorisation",
+          text: "Prime factorisation writes a number as a product of primes, with equal primes grouped as powers. For example, 1260 = 2² × 3² × 5 × 7.",
+        },
+        memory: [
+          "1260 = 2 × 630 = 2 × 2 × 315 = 2² × 3² × 35 = 2² × 3² × 5 × 7.",
+          "630 = 2 × 3² × 5 × 7.",
+          "630 has 4 distinct prime factors: 2, 3, 5, 7.",
+        ],
+        syntax: "1. divide by the smallest prime that fits\n2. repeat on the quotient\n3. stop when the quotient is prime\n4. group equal primes as powers",
+        syntaxLabel: METHOD,
+        questionIds: ["qfactors-f1", "qfactors-f2"],
+        searchTerms: ["prime factorisation", "factor tree", "1260", "630", "distinct prime factors"],
+      },
+      {
+        id: "q-fc-two",
+        title: "Why 2 is the only even prime",
+        summary: "Every even number greater than 2 has at least three factors (1, 2 and itself), so it is composite.",
+        demo: "q-fc-two",
+        definition: {
+          term: "The only even prime",
+          text: "Every even number is divisible by 2. So any even number greater than 2 has at least three factors (1, 2 and itself), which makes it composite. 2 itself has exactly two factors, 1 and 2, so it is prime, and it is the only even prime.",
+        },
+        memory: ["2: factors 1, 2 → prime.", "4: factors 1, 2, 4 → composite.", "Any even n > 2: at least 1, 2 and n."],
+        syntax: "even n > 2  →  factors include 1, 2, n  →  composite",
+        syntaxLabel: METHOD,
+        questionIds: ["qfactors-f3"],
+        searchTerms: ["2", "even prime", "only even prime", "composite"],
+      },
+      {
+        id: "q-fc-count",
+        title: "Number of factors",
+        summary: "If N = pᵃ × qᵇ × rᶜ, the number of factors is (a + 1)(b + 1)(c + 1).",
+        demo: "q-fc-count",
+        definition: {
+          term: "Number of factors",
+          text: "If N = pᵃ × qᵇ × rᶜ, the number of factors is (a + 1)(b + 1)(c + 1). Each factor picks a power of p from 0 to a, of q from 0 to b and of r from 0 to c.",
+        },
+        memory: ["360 = 2³ × 3² × 5.", "(3 + 1)(2 + 1)(1 + 1) = 4 × 3 × 2 = 24.", "1200 = 2⁴ × 3 × 5² → 30 factors."],
+        syntax: "N = pᵃ × qᵇ × rᶜ\nnumber of factors = (a + 1)(b + 1)(c + 1)",
+        syntaxLabel: FORMULA,
+        questionIds: ["qfactors-f4"],
+        alsoShowQuestionIds: ["qfactors-a1"],
+        searchTerms: ["number of factors", "divisors", "(a + 1)(b + 1)(c + 1)", "360", "24"],
+      },
+      {
+        id: "q-fc-oddeven",
+        title: "Odd and even factors",
+        summary: "Odd factors take the power of 2 as 0 only; even factors take the power of 2 from 1 upwards.",
+        demo: "q-fc-oddeven",
+        definition: {
+          term: "Odd and even factors",
+          text: "Even factors must contain at least one 2, and odd factors contain no 2. So for odd factors take the power of 2 as 0 only; for even factors the power of 2 runs from 1 up to its highest power.",
+        },
+        memory: ["1200 = 2⁴ × 3 × 5².", "Odd: 1 × (1 + 1)(2 + 1) = 6.", "Even: 4 × 2 × 3 = 24.", "Check: 24 + 6 = 30."],
+        syntax: "N = 2ᵃ × qᵇ × rᶜ\nodd factors  = (b + 1)(c + 1)\neven factors = a × (b + 1)(c + 1)",
+        syntaxLabel: FORMULA,
+        comparisons: [
+          {
+            title: "Odd vs even factors of 1200",
+            headers: ["", "Power of 2", "Choices", "Count"],
+            rows: [
+              ["Odd", "0 only", "1 × 2 × 3", "6"],
+              ["Even", "1 to 4", "4 × 2 × 3", "24"],
+              ["All", "0 to 4", "5 × 2 × 3", "30"],
+            ],
+            memory: "Odd + even = all.",
+          },
+        ],
+        questionIds: ["qfactors-a1"],
+        searchTerms: ["odd factors", "even factors", "1200", "30", "24", "6"],
+      },
+      {
+        id: "q-fc-product",
+        title: "Product of all factors",
+        summary: "The factors pair up as (f, N/f), each pair multiplying to N, so the product of all d factors is N^(d/2).",
+        demo: "q-fc-product",
+        definition: {
+          term: "Product of factors",
+          text: "For a number N with d factors, the factors pair up as (f, N/f), and each pair multiplies to N. So the product of all factors is N^(d/2).",
+        },
+        memory: ["72 = 2³ × 3², d = 12.", "Product = 72^(12/2) = 72⁶.", "72⁶ = 139,314,069,504."],
+        syntax: "product of all factors = N^(d/2)",
+        syntaxLabel: FORMULA,
+        questionIds: ["qfactors-a2"],
+        searchTerms: ["product of factors", "72", "72⁶", "N^(d/2)", "pairs", "139,314,069,504"],
+      },
+      {
+        id: "q-fc-sum",
+        title: "Sum of all factors",
+        summary: "Multiply one bracket per prime: (1 + p + … + pᵃ)(1 + q + … + qᵇ)(1 + r + … + rᶜ).",
+        demo: "q-fc-sum",
+        definition: {
+          term: "Sum of factors",
+          text: "For N = pᵃ × qᵇ × rᶜ, the sum of factors is (1 + p + … + pᵃ)(1 + q + … + qᵇ)(1 + r + … + rᶜ).",
+        },
+        memory: ["60 = 2² × 3 × 5.", "(1 + 2 + 4)(1 + 3)(1 + 5) = 7 × 4 × 6 = 168.", "Check: 21 + 57 + 90 = 168."],
+        syntax: "sum = (1 + p + … + pᵃ)(1 + q + … + qᵇ)(1 + r + … + rᶜ)",
+        syntaxLabel: FORMULA,
+        questionIds: ["qfactors-a3"],
+        searchTerms: ["sum of factors", "60", "168"],
+      },
+      {
+        id: "q-fc-square",
+        title: "Perfect-square factors",
+        summary: "A factor is a perfect square only if every prime has an even power, so count only the even exponents for each prime.",
+        demo: "q-fc-square",
+        definition: {
+          term: "Perfect-square factors",
+          text: "A factor is a perfect square only if every prime in it has an even power. So for each prime, we count only the even exponents that are allowed.",
+        },
+        memory: ["3600 = 2⁴ × 3² × 5².", "2: 0, 2, 4 (3 choices); 3: 0, 2; 5: 0, 2.", "3 × 2 × 2 = 12 square factors."],
+        syntax: "count = product of (number of even exponents from 0 to e) for each prime",
+        syntaxLabel: METHOD,
+        questionIds: ["qfactors-a4"],
+        searchTerms: ["perfect square", "square factors", "3600", "even exponents", "12"],
+      },
+    ],
+    revision: [
+      { label: "Factorise", text: "1260 = 2² × 3² × 5 × 7. 630 = 2 × 3² × 5 × 7 (4 distinct primes).", conceptId: "q-fc-prime" },
+      { label: "Even prime", text: "Even n > 2 has factors 1, 2 and n → composite. 2 is the only even prime.", conceptId: "q-fc-two" },
+      { label: "Count", text: "(a + 1)(b + 1)(c + 1). 360 = 2³ × 3² × 5 → 24.", conceptId: "q-fc-count" },
+      { label: "Odd / even", text: "1200 = 2⁴ × 3 × 5²: 30 in all, 6 odd, 24 even.", conceptId: "q-fc-oddeven" },
+      { label: "Product", text: "N^(d/2). 72: d = 12 → 72⁶ = 139,314,069,504.", conceptId: "q-fc-product" },
+      { label: "Sum", text: "60: (1 + 2 + 4)(1 + 3)(1 + 5) = 168.", conceptId: "q-fc-sum" },
+      { label: "Squares", text: "Even exponents only. 3600 = 2⁴ × 3² × 5² → 3 × 2 × 2 = 12.", conceptId: "q-fc-square" },
+    ],
+    quickCheck: [
+      { id: "qfactors-q1", prompt: "How many distinct prime factors does 630 have?", options: ["4", "5", "3"], answer: 0, explanation: "2, 3, 5 and 7." },
+      { id: "qfactors-q2", prompt: "1260 = ?", options: ["2² × 3² × 5 × 7", "2 × 3² × 5 × 7", "2² × 3 × 5 × 7"], answer: 0, explanation: "1260 = 2 × 630 = 2 × 2 × 315 …" },
+      { id: "qfactors-q3", prompt: "Why is 4 not prime?", options: ["It has three factors: 1, 2, 4", "It is a square"], answer: 0, explanation: "Any even number above 2 has at least 1, 2 and itself." },
+      { id: "qfactors-q4", prompt: "Number of factors of 360?", options: ["24", "12", "30"], answer: 0, explanation: "(3 + 1)(2 + 1)(1 + 1) = 24." },
+      { id: "qfactors-q5", prompt: "Odd factors of 1200?", options: ["6", "24", "30"], answer: 0, explanation: "Power of 2 = 0 only: 1 × 2 × 3 = 6." },
+      { id: "qfactors-q6", prompt: "Product of all factors of 72?", options: ["72⁶", "72¹²", "72³"], answer: 0, explanation: "d = 12, so 72^(12/2)." },
+      { id: "qfactors-q7", prompt: "Sum of all factors of 60?", options: ["168", "120", "60"], answer: 0, explanation: "7 × 4 × 6 = 168." },
+      { id: "qfactors-q8", prompt: "Perfect-square factors of 3600?", options: ["12", "45", "6"], answer: 0, explanation: "3 × 2 × 2 = 12." },
+    ],
+  },
+];
+
+checkTopics(qfactorsTopics, qfactorsQuestions);

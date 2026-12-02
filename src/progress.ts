@@ -57,11 +57,14 @@ export function revisedCount(topic: Topic, set: ReadonlySet<string>) {
 
 export const POINTS_PER_STAGE = 10;
 
-/** Mini-challenge results per concept: the best score so far. Kept in this browser only. */
+/**
+ * Mini-challenge results per concept: the score of the student's one and only attempt, with each answer,
+ * so the questions stay locked when the student comes back. Kept in this browser only.
+ */
 
 const CHALLENGE_KEY = "qr.challenges";
 
-export type ChallengeResult = { score: number; total: number };
+export type ChallengeResult = { score: number; total: number; results?: (boolean | null)[]; picks?: (number | null)[] };
 
 let challenges: Readonly<Record<string, ChallengeResult>> = read(CHALLENGE_KEY, {});
 
@@ -69,11 +72,12 @@ export function useChallenges(): Readonly<Record<string, ChallengeResult>> {
   return useSyncExternalStore(subscribe, () => challenges);
 }
 
-export function saveChallenges(topicId: TopicId, conceptId: string, score: number, total: number) {
+/** Saves the first complete attempt only. Later calls never overwrite it, so the score is the real one. */
+export function saveChallenges(topicId: TopicId, conceptId: string, score: number, total: number, results: (boolean | null)[], picks: (number | null)[]) {
   const key = revisedKey(topicId, conceptId);
-  const best = challenges[key];
-  if (best && best.total === total && best.score >= score) return;
-  challenges = { ...challenges, [key]: { score, total } };
+  const first = challenges[key];
+  if (first?.results && first.total === total) return;
+  challenges = { ...challenges, [key]: { score, total, results, picks } };
   write(CHALLENGE_KEY, challenges);
   listeners.forEach((listener) => listener());
 }

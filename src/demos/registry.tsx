@@ -149,6 +149,13 @@ import { ElectricityDemo, ElifDemo, IfDemo, IfElseDemo, IndentDemo, VsElifDemo }
 import { AndDemo, LibraryDemo, NotDemo, OrDemo, OrderDemo as LogicOrderDemo, RangeDemo } from "./pylogicDemos";
 import { BillDemo as BillSplitDemo, BodmasDemo, DivisionDemo, EqualsDemo, PrecedenceDemo, RelationalDemo } from "./pyopsDemos";
 import { BuildDemo, ConcatDemo, OpsCardsDemo, RepeatDemo, StrIntDemo, StringTypeDemo } from "./pystringsDemos";
+import { CoprimeDemo, DecimalsSorterDemo, PrimeCompositeDemo, RationalSorterDemo, RepeatingDemo } from "./qclassDemos";
+import { CycleFourDemo, CycleOneDemo, CycleTwoDemo, PowersTableDemo, ProductDemo as UnitProductDemo, SumDemo as UnitSumDemo } from "./qunitDemos";
+import { KnownPowerDemo, LcmPlusRDemo, PlusMinusDemo, RemainderCycleDemo, TwoCyclesDemo } from "./qremDemos";
+import { AbcabcDemo, AddSubtractDemo, CheckerDemo, CombinedDemo, ElevenDemo, MissingDigitsDemo } from "./qdivDemos";
+import { CountDemo as MultCountDemo, GapDemo as MultGapDemo, SmallestDemo, StaircaseDemo } from "./qmultDemos";
+import { BellsDemo, CommonMultiplesDemo, FractionsDemo, OtherNumberDemo, SameRemainderDemo, TilesDemo, VennDemo } from "./qhcfDemos";
+import { EvenPrimeDemo, FactorCountDemo, FactorPairsDemo, FactorSumDemo, FactorTreeDemo, OddEvenDemo, SquareFactorsDemo } from "./qfactorsDemos";
 import { AddDemo, ConvertDemo, FloatDemo, InputDemo, MessageDemo, PredictDemo, TypeCheckDemo } from "./pyinputDemos";
 
 export const demos: Record<string, ComponentType> = {
@@ -410,6 +417,46 @@ export const demos: Record<string, ComponentType> = {
   "m-gc-prime": PrimeDemo,
   "m-gc-euclid": EuclidDemo,
   "m-gc-methods": GcdRaceDemo,
+  "q-cl-rational": RationalSorterDemo,
+  "q-cl-decimals": DecimalsSorterDemo,
+  "q-cl-convert": RepeatingDemo,
+  "q-cl-prime": PrimeCompositeDemo,
+  "q-cl-coprime": CoprimeDemo,
+  "q-un-cycles": PowersTableDemo,
+  "q-un-four": CycleFourDemo,
+  "q-un-two": CycleTwoDemo,
+  "q-un-one": CycleOneDemo,
+  "q-un-sum": UnitSumDemo,
+  "q-un-product": UnitProductDemo,
+  "q-rm-shortcut": PlusMinusDemo,
+  "q-rm-known": KnownPowerDemo,
+  "q-rm-cycles": RemainderCycleDemo,
+  "q-rm-vs": TwoCyclesDemo,
+  "q-rm-lcm": LcmPlusRDemo,
+  "q-dv-rules": CheckerDemo,
+  "q-dv-eleven": ElevenDemo,
+  "q-dv-combined": CombinedDemo,
+  "q-dv-missing": MissingDigitsDemo,
+  "q-dv-1001": AbcabcDemo,
+  "q-dv-least": AddSubtractDemo,
+  "q-fc-prime": FactorTreeDemo,
+  "q-fc-two": EvenPrimeDemo,
+  "q-fc-count": FactorCountDemo,
+  "q-fc-oddeven": OddEvenDemo,
+  "q-fc-product": FactorPairsDemo,
+  "q-fc-sum": FactorSumDemo,
+  "q-fc-square": SquareFactorsDemo,
+  "q-hc-prime": VennDemo,
+  "q-hc-product": OtherNumberDemo,
+  "q-hc-bells": BellsDemo,
+  "q-hc-tiles": TilesDemo,
+  "q-hc-fractions": FractionsDemo,
+  "q-hc-common": CommonMultiplesDemo,
+  "q-hc-remainder": SameRemainderDemo,
+  "q-mu-diff": MultGapDemo,
+  "q-mu-sum": StaircaseDemo,
+  "q-mu-smallest": SmallestDemo,
+  "q-mu-count": MultCountDemo,
 };
 
 /**

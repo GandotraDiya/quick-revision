@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DemoFrame, Readout, Segmented, Slider } from "../components/DemoControls";
 import type { Challenge } from "./genaiPractice";
 import { Chips, PracticeDock, PredictHint, PromptPanel, type PredictSpec } from "./genaiPractice";
@@ -15,7 +15,7 @@ export function expand(digits: string, base: number) {
   return `${terms.join(" + ")} = ${parts.join(" + ")} = ${value}`;
 }
 
-/* ----------------------------------------------------------------- 1. Base switcher (concepts 1, 2, 7) */
+/* ----------------------------------------------------------------- 1. Base switcher (concept 7) */
 
 function BaseSwitcher({
   conceptId,
@@ -106,42 +106,216 @@ function BaseSwitcher({
   );
 }
 
+/* ----------------------------------------------------------------- 1a. What decides a digit's value: base × position */
+
+const WHAT_ORDER: Record<number, string> = { 2: "352", 1: "532", 0: "523" };
+
 export function WhatDemo() {
+  const [base, setBase] = useState(10);
+  const [pos, setPos] = useState(2);
+  const [guess, setGuess] = useState<number | null>(null);
+  const [used, setUsed] = useState(false);
+  const digits = WHAT_ORDER[pos];
+  const n = digits.length;
+  const worth = 3 * base ** pos;
+  const value = fromBase(digits, base) ?? 0;
+  const place = ["ones", base === 10 ? "tens" : `${base}s`, base === 10 ? "hundreds" : `${base * base}s`][pos];
+  const go = (b: number, p: number) => {
+    setBase(b);
+    setPos(p);
+    setUsed(true);
+  };
+
   return (
-    <BaseSwitcher
-      conceptId="m-ns-what"
-      start="352"
-      startBase={10}
-      presets={["352", "25", "101"]}
-      title="Same digits, different base"
-      caption="A digit’s value depends on the base and on its position. Switch the base and watch the weights and the value change. Tap a digit to change it."
-      predict={{ question: "In (352)₈, what is the 3 worth?", options: ["300", "192", "24"], answer: 1, explain: "3 × 8^2 = 3 × 64 = 192." }}
-      challenges={[
-        { kind: "choice", prompt: "In decimal 352, the 3 is worth…", options: ["300", "3", "30"], answer: 0, explain: "3 × 10^2 = 300." },
-        { kind: "choice", prompt: "The value of a digit depends on…", options: ["the base and its position", "only the digit"], answer: 0, explain: "(i) the base (radix) and (ii) the position of the digit." },
-        { kind: "choice", prompt: "Binary uses which digits?", options: ["0 and 1", "0 to 9", "1 and 2"], answer: 0, explain: "Binary uses only 0 and 1." },
-      ]}
-    />
+    <>
+      <DemoFrame
+        title="What decides a digit’s value?"
+        caption="The digits 3, 5 and 2 are the symbols. Move the 3 to another place, or change the base: the same symbol is worth a different amount. Its worth is always digit × base^position."
+        controls={
+          <>
+            <Segmented label="Base" value={String(base)} options={[8, 10, 16].map((b) => ({ value: String(b), label: `base ${b}` }))} onChange={(v) => go(Number(v), pos)} />
+            <Segmented label="Position of the 3" value={String(pos)} options={[2, 1, 0].map((p) => ({ value: String(p), label: `position ${p}` }))} onChange={(v) => go(base, Number(v))} />
+            <PredictHint spec={{ question: "In (352)₈, what is the 3 worth?", options: ["300", "192", "24"], answer: 1, explain: "3 × 8^2 = 3 × 64 = 192." }} guess={guess} onGuess={setGuess} revealed={used} />
+          </>
+        }
+        footer={<PromptPanel label="Working" code={sup(`(${digits}) in base ${base}: the 3 is in position ${pos}\n3 × ${base}^${pos} = 3 × ${base ** pos} = ${worth}\nWhole number: ${expand(digits, base)}`)} highlights={[`= ${worth}`]} />}
+      >
+        <Bits
+          bits={digits.split("")}
+          weights={digits.split("").map((_, i) => sup(`${base}^${n - 1 - i} = ${base ** (n - 1 - i)}`))}
+          states={digits.split("").map((ch) => (ch === "3" ? "ok" : "faint"))}
+          tags={digits.split("").map((ch) => (ch === "3" ? `worth ${worth}` : undefined))}
+          label="Tap a place to move the 3 there"
+          onToggle={(i) => go(base, n - 1 - i)}
+        />
+        <Big state="ok">
+          3 in the {place} place of ({digits})<Sub base={base} /> = 3 × {sup(`${base}^${pos}`)} = <strong>{worth}</strong>
+        </Big>
+        <div className="table-wrap">
+          <table className="m-what-table">
+            <caption className="panel-note">What the 3 is worth: base × position</caption>
+            <thead>
+              <tr>
+                <th scope="col">Base</th>
+                {[2, 1, 0].map((p) => (
+                  <th key={p} scope="col">
+                    position {p}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[8, 10, 16].map((b) => (
+                <tr key={b}>
+                  <th scope="row">{b}</th>
+                  {[2, 1, 0].map((p) => (
+                    <td key={p} className={b === base && p === pos ? "is-on" : undefined}>
+                      <button type="button" className="m-what-cell" aria-pressed={b === base && p === pos} onClick={() => go(b, p)}>
+                        {3 * b ** p}
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="panel-note">
+          Same symbol 3, different value: it depends on (i) the base and (ii) the position. Whole number ({digits})<Sub base={base} /> = {value}.
+        </p>
+      </DemoFrame>
+      <PracticeDock
+        topicId="mnumsys"
+        conceptId="m-ns-what"
+        revealed={used}
+        items={[
+          { kind: "choice", prompt: "In decimal 352, the 3 is worth…", options: ["300", "3", "30"], answer: 0, explain: "3 × 10^2 = 300." },
+          { kind: "choice", prompt: "The value of a digit depends on…", options: ["the base and its position", "only the digit"], answer: 0, explain: "(i) the base (radix) and (ii) the position of the digit." },
+          { kind: "choice", prompt: "Binary uses which digits?", options: ["0 and 1", "0 to 9", "1 and 2"], answer: 0, explain: "Binary uses only 0 and 1." },
+        ]}
+      />
+    </>
   );
 }
 
+/* ----------------------------------------------------------------- 1b. Base and symbols: count until the symbols run out */
+
 export function BaseSymbolsDemo() {
+  const [base, setBase] = useState(8);
+  const [count, setCount] = useState(7);
+  const [playing, setPlaying] = useState(false);
+  const [guess, setGuess] = useState<number | null>(null);
+  const [used, setUsed] = useState(false);
+  const top = DIGITS[base - 1];
+  const shown = toBase(count, base).padStart(3, "0").slice(-3);
+  const last = count % base;
+  const max = base ** 3 - 1;
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(() => {
+      const next = count >= max ? 0 : count + 1;
+      setCount(next);
+      if (next % base === 0) setPlaying(false); // stop right after a roll-over
+    }, 450);
+    return () => window.clearTimeout(id);
+  }, [playing, count, base, max]);
+
+  const note =
+    last === base - 1
+      ? `${top} is the largest symbol in base ${base} (base − 1 = ${base - 1}). Press +1: there is no bigger symbol, so the last digit rolls back to 0 and carries 1.`
+      : last === 0 && count > 0
+        ? `Rolled over: base ${base} has only ${base} symbols (0 to ${top}), so after ${top} the last digit goes back to 0 and 1 is carried to the next place.`
+        : `Base ${base} uses ${base} symbols: 0 to ${top}. Keep counting until the last digit reaches ${top}.`;
+
   return (
-    <BaseSwitcher
-      conceptId="m-ns-base"
-      start="25"
-      startBase={2}
-      presets={["25", "101", "7F"]}
-      showSymbols
-      title="Which symbols does each base allow?"
-      caption="The base is the number of symbols. Pick a base: its symbols light up, and the largest (base − 1) is marked. A digit that is not allowed turns red."
-      predict={{ question: "Can “25” be written in binary?", options: ["Yes", "No: 2 and 5 are not binary symbols"], answer: 1, explain: "Binary uses only 0 and 1." }}
-      challenges={[
-        { kind: "choice", prompt: "The largest symbol in base 16 is…", options: ["F (15)", "16", "9"], answer: 0, explain: "The largest symbol is always base − 1." },
-        { kind: "choice", prompt: "In hexadecimal, C stands for…", options: ["12", "13", "11"], answer: 0, explain: "A = 10, B = 11, C = 12, D = 13, E = 14, F = 15." },
-        { kind: "choice", prompt: "How many symbols does octal use?", options: ["8", "7", "10"], answer: 0, explain: "Octal (base 8): 0, 1, 2, 3, 4, 5, 6, 7." },
-      ]}
-    />
+    <>
+      <DemoFrame
+        title="Count until the symbols run out"
+        caption="A base is the number of symbols. Count up one at a time: the last digit runs through every symbol of the base, and after the largest one (base − 1) it rolls over to 0 and carries."
+        controls={
+          <>
+            <Segmented
+              label="Base"
+              value={String(base)}
+              options={BASES.map((b) => ({ value: String(b), label: `base ${b}` }))}
+              onChange={(v) => {
+                const b = Number(v);
+                setBase(b);
+                setCount(b - 1);
+                setPlaying(false);
+                setUsed(true);
+              }}
+            />
+            <div className="stepper-bar">
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => {
+                  setCount((c) => (c >= max ? 0 : c + 1));
+                  setUsed(true);
+                }}
+              >
+                +1
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setPlaying((p) => !p);
+                  setUsed(true);
+                }}
+              >
+                {playing ? "Pause" : "▶ Count to the next roll-over"}
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setCount(0);
+                  setPlaying(false);
+                }}
+              >
+                Reset
+              </button>
+            </div>
+            <PredictHint spec={{ question: "In octal, what comes after 7?", options: ["8", "10", "0"], answer: 1, explain: "Octal has no symbol 8: after 7 it rolls over to 10, meaning one 8 and no ones." }} guess={guess} onGuess={setGuess} revealed={used && base === 8 && count >= 8} />
+          </>
+        }
+        footer={<PromptPanel label="Working" code={`Base ${base}: number of symbols = ${base}; largest symbol = ${base} − 1 = ${top}${base > 10 ? ` (${top} = ${base - 1})` : ""}\nCount ${count} is written (${toBase(count, base)}) in base ${base}`} highlights={[`largest symbol = ${base} − 1 = ${top}`]} />}
+      >
+        <Bits
+          bits={shown.split("")}
+          weights={[2, 1, 0].map((k) => sup(`${base}^${k} = ${base ** k}`))}
+          states={shown.split("").map((_, i) => (i === 2 ? (last === base - 1 ? "ok" : last === 0 && count > 0 ? "new" : "on") : null))}
+          label={`Counter in base ${base}`}
+        />
+        <Big>
+          count {count} = ({toBase(count, base)})<Sub base={base} />
+        </Big>
+        <div className="m-symbols" aria-label={`Symbols of base ${base}`}>
+          {DIGITS.split("").map((ch, i) => (
+            <span key={ch} className={i >= base ? "m-sym is-out" : i === last ? "m-sym is-top" : "m-sym"} title={i >= 10 ? `${ch} = ${i}` : undefined}>
+              {ch}
+              {i >= 10 && i < base ? <small>{i}</small> : null}
+            </span>
+          ))}
+        </div>
+        <p className="panel-note" role="status">
+          {note}
+        </p>
+      </DemoFrame>
+      <PracticeDock
+        topicId="mnumsys"
+        conceptId="m-ns-base"
+        revealed={used}
+        items={[
+          { kind: "choice", prompt: "The largest symbol in base 16 is…", options: ["F (15)", "16", "9"], answer: 0, explain: "The largest symbol is always base − 1." },
+          { kind: "choice", prompt: "In hexadecimal, C stands for…", options: ["12", "13", "11"], answer: 0, explain: "A = 10, B = 11, C = 12, D = 13, E = 14, F = 15." },
+          { kind: "choice", prompt: "How many symbols does octal use?", options: ["8", "7", "10"], answer: 0, explain: "Octal (base 8): 0, 1, 2, 3, 4, 5, 6, 7." },
+        ]}
+      />
+    </>
   );
 }
 

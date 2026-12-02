@@ -46,6 +46,13 @@ export const topicSlugs: Record<TopicId, string> = {
   msigned: "signed-number-representation-and-overflow",
   mbitwise: "bitwise-operations",
   mgcd: "gcd-and-lcm",
+  qclass: "classification-of-numbers",
+  qunit: "unit-digit-and-cyclicity",
+  qrem: "remainders-and-remainder-cycles",
+  qdiv: "divisibility-rules",
+  qfactors: "factors-and-prime-factorisation",
+  qhcf: "hcf-and-lcm",
+  qmult: "multiples",
 };
 
 export type Section =

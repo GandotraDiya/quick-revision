@@ -466,7 +466,7 @@ function StepDemo({
               }}
               check={exprProblem}
               maxLength={30}
-              examples={options.map((option) => ({ value: option.value, label: `${option.label}: ${option.value}` }))}
+              examples={options.map((option) => ({ value: option.value }))}
             />
             <PredictHint spec={predict} guess={guess} onGuess={setGuess} revealed={revealed} />
           </>
@@ -539,7 +539,7 @@ export function BodmasDemo() {
           options: ["4.0", "13.0"],
           answer: 0,
           explain: "Brackets first: 3 * 2 = 6, 18 / 6 = 3.0, 3.0 + 1 = 4.0.",
-          hint: "Pick the With brackets chip and step through.",
+          hint: "Pick the 18 / (3 * 2) + 1 chip and step through.",
           proof: '[data-proof="expr"]',
         },
       ]}
@@ -551,7 +551,7 @@ export function PrecedenceDemo() {
   return (
     <StepDemo
       title="Powers first, then * / // %, then + -"
-      caption="Step through (a) and (b). The stairs light up the level being worked out. Then type your own calculation."
+      caption="Step through example (a) 2 + 3 ** 2 * 4 // 5 - 1 and (b) 20 % 6 + 10 / 4. The stairs light up the level being worked out. Then type your own calculation."
       options={[
         { value: "2 + 3 ** 2 * 4 // 5 - 1", label: "(a)" },
         { value: "20 % 6 + 10 / 4", label: "(b)" },
@@ -572,7 +572,7 @@ export function PrecedenceDemo() {
           options: ["2", "3", "3.3333333333333335"],
           answer: 0,
           explain: "% gives the remainder: 20 % 6 = 2.",
-          hint: "Take out as many whole 6s from 20 as you can: what is left? Try (b).",
+          hint: "Take out as many whole 6s from 20 as you can: what is left? Try the 20 % 6 + 10 / 4 chip.",
           proof: '[data-proof="log"]',
         },
         {
@@ -581,7 +581,7 @@ export function PrecedenceDemo() {
           options: ["8", "9", "7"],
           answer: 0,
           explain: "9, then 36, then 7, then 9, then 8.",
-          hint: "Pick (a) and step to the end.",
+          hint: "Pick the 2 + 3 ** 2 * 4 // 5 - 1 chip and step to the end.",
           proof: '[data-proof="expr"]',
         },
         {

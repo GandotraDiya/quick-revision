@@ -54,8 +54,8 @@
 .pic .pylogic-rung rect { transition: fill 0.3s, stroke 0.3s; }
 .pic .pylogic-rung.is-now { animation: pylogic-nudge 0.45s ease both; }
 @keyframes pylogic-nudge { 0% { transform: translateX(-6px); } 100% { transform: none; } }
-.ai-unit .pylogic-cards .pylogic-out-t { color: color-mix(in srgb, var(--ok) 55%, var(--panel-ink)); font-weight: 700; }
-.ai-unit .pylogic-cards .pylogic-out-f { color: color-mix(in srgb, var(--bad) 55%, var(--panel-ink)); font-weight: 700; }
+.ai-unit.is-upgraded .pylogic-cards .py-card-out.pylogic-out-t { color: color-mix(in srgb, var(--ok) 55%, var(--panel-ink)); font-weight: 700; }
+.ai-unit.is-upgraded .pylogic-cards .py-card-out.pylogic-out-f { color: color-mix(in srgb, var(--bad) 55%, var(--panel-ink)); font-weight: 700; }
 .pylogic-cards .button-small { justify-self: start; }
 
 /* Range check */

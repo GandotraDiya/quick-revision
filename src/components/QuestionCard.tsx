@@ -3,6 +3,22 @@ import type { Question } from "../types";
 import { CodeBlock } from "./CodeBlock";
 import { RichText } from "./RichText";
 
+/** The statement as written. A run of underscores (____) becomes a visible blank line, and `emphasis` words are bold. */
+function Statement({ text, emphasis = [] }: { text: string; emphasis?: string[] }) {
+  const bold = emphasis.length ? new RegExp(`\\b(${emphasis.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "g") : null;
+  return (
+    <>
+      {text.split(/(_{3,})/).map((piece, index) => {
+        if (/^_{3,}$/.test(piece)) return <span key={index} className="q-blank" role="img" aria-label="blank" />;
+        if (!bold) return piece;
+        return piece.split(bold).map((part, partIndex) =>
+          partIndex % 2 === 1 ? <strong key={`${index}-${partIndex}`}>{part}</strong> : part,
+        );
+      })}
+    </>
+  );
+}
+
 export function QuestionCard({
   question,
   highlighted = false,
@@ -18,7 +34,7 @@ export function QuestionCard({
   const answerId = useId();
 
   return (
-    <article id={question.id} className={highlighted ? "q-card is-target" : "q-card"}>
+    <article id={question.id} data-topic={question.topicId} className={highlighted ? "q-card is-target" : "q-card"}>
       <div className="q-head">
         <span className="q-code">{question.code}</span>
         <span className="tag">{question.classification === "F" ? "Foundational" : "Applied"}</span>
@@ -31,7 +47,14 @@ export function QuestionCard({
           </span>
         ) : null}
       </div>
-      <p className="q-statement">{question.statement}</p>
+      <p className="q-statement">
+        <Statement text={question.statement} emphasis={question.emphasis} />
+      </p>
+      {question.statementCode ? (
+        <div className="q-statement-code">
+          <CodeBlock code={question.statementCode.code} label={question.statementCode.label} />
+        </div>
+      ) : null}
       {question.indexOnly ? (
         <p className="notice">Index title only — full statement not in the supplied PDF.</p>
       ) : null}
@@ -58,7 +81,15 @@ export function QuestionCard({
                 </p>
               );
             }
-            if (part.kind === "code") return <CodeBlock key={index} code={part.code} label="CSS" />;
+            if (part.kind === "model") {
+              return (
+                <div key={index} className="answer-model">
+                  <p className="answer-model-text">{part.text}</p>
+                  {part.count ? <p className="answer-model-count">{part.count}</p> : null}
+                </div>
+              );
+            }
+            if (part.kind === "code") return <CodeBlock key={index} code={part.code} label={part.label ?? "CSS"} />;
             if (part.kind === "bullets") {
               return (
                 <ul key={index}>
@@ -70,9 +101,43 @@ export function QuestionCard({
                 </ul>
               );
             }
+            if (part.kind === "table") {
+              return (
+                <div key={index} className="comparison answer-table">
+                  <div className="table-wrap" tabIndex={0} role="region" aria-label={`${question.code} table`}>
+                    <table>
+                      <thead>
+                        <tr>
+                          {part.headers.map((header, headerIndex) => (
+                            <th key={headerIndex} scope="col">
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {part.rows.map((row, rowIndex) => (
+                          <tr key={rowIndex}>
+                            {row.map((cell, cellIndex) =>
+                              cellIndex === 0 ? (
+                                <th key={cellIndex} scope="row">
+                                  {cell}
+                                </th>
+                              ) : (
+                                <td key={cellIndex}>{cell}</td>
+                              ),
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            }
             if (part.kind === "note") {
               return (
-                <p key={index} className="answer-note">
+                <p key={index} className={part.text.includes("\n") ? "answer-note is-multiline" : "answer-note"}>
                   <RichText text={part.text} keywords={question.keywords} />
                 </p>
               );

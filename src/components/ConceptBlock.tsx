@@ -34,8 +34,8 @@ export function ConceptBlock({ topic, concept }: { topic: Topic; concept: Concep
       <div className={concept.syntax ? "notes notes-two" : "notes"}>
         {concept.syntax ? (
           <section>
-            <h2>Syntax</h2>
-            <CodeBlock code={concept.syntax} label="CSS" />
+            <h2>{concept.syntaxLabel?.heading ?? "Syntax"}</h2>
+            <CodeBlock code={concept.syntax} label={concept.syntaxLabel?.panel ?? "CSS"} />
           </section>
         ) : null}
         <section>

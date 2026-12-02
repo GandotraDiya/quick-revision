@@ -1,0 +1,96 @@
+/* Logical Operators demos (pylogicDemos.tsx). Classes are prefixed pylogic-. */
+
+.pylogic-foot { display: grid; gap: 10px; min-width: 0; }
+.pylogic-io { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; align-items: start; min-width: 0; }
+.pylogic-io > * { min-width: 0; }
+.pylogic-io.is-stack { grid-template-columns: minmax(0, 1fr); }
+
+/* A light working panel for an expression on its way to one value. */
+.pylogic-work { margin: 0; }
+.pylogic-work figcaption { padding: 6px 12px; }
+.ai-unit.is-upgraded .pylogic-work .py-expr { border-radius: 0; background: transparent; color: var(--panel-ink); font-size: 1.02rem; }
+.ai-unit.is-upgraded .pylogic-work .py-seg.is-hl { background: var(--look-soft); box-shadow: inset 0 -2px 0 var(--look); color: var(--panel-ink); }
+.ai-unit.is-upgraded .pylogic-work .py-seg.is-fresh { color: var(--accent-strong); }
+.ai-unit.is-upgraded .pylogic-work .py-expr-note { padding: 0 14px 10px; color: var(--panel-muted); font-size: 0.875rem; }
+
+/* Switches and circuit */
+.pylogic-circuit { display: grid; gap: 10px; width: 100%; }
+.pylogic-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 8px; align-items: center; }
+.pylogic-switches.is-one { grid-template-columns: minmax(0, 1fr) auto; }
+.pylogic-switches .py-switch { min-width: 0; }
+.pylogic-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-family: var(--mono); font-size: 0.95rem; }
+.pylogic-own-note { color: var(--muted); font-family: var(--font); font-size: 0.875rem; }
+.ai-unit .pic.pylogic-pic svg { max-width: 400px; }
+
+.pic .pylogic-wire { fill: none; stroke: var(--line-strong); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s ease; }
+.pic .pylogic-wire.is-live { stroke: var(--ok); stroke-dasharray: 7 6; animation: pylogic-flow 0.9s linear infinite; }
+@keyframes pylogic-flow { to { stroke-dashoffset: -26; } }
+.pic .pylogic-lever { stroke: var(--bad); stroke-width: 4; stroke-linecap: round; transform: rotate(-32deg); transition: transform 0.35s cubic-bezier(.3, 1.4, .5, 1), stroke 0.3s; }
+.pic .pylogic-lever.is-on { stroke: var(--ok); transform: none; }
+.pic .pylogic-sw.is-look circle { stroke: var(--look); stroke-width: 3; }
+.pic .pylogic-sw.is-look text { fill: var(--look); font-weight: 700; }
+.pic .pylogic-glow { fill: var(--look-soft); stroke: none; opacity: 0.9; animation: pylogic-glow 0.5s ease both; }
+@keyframes pylogic-glow { from { opacity: 0; transform: scale(0.6); transform-origin: center; transform-box: fill-box; } }
+.pic .pylogic-bulb.is-look rect { stroke: var(--look); }
+
+.pylogic-truth tbody tr { cursor: pointer; }
+.pylogic-truth tbody tr.is-now td { background: var(--look-soft); }
+.pylogic-truth tbody tr.is-now td:first-child { box-shadow: inset 3px 0 0 var(--look); }
+.pylogic-t { color: var(--ok); font-weight: 700; }
+.pylogic-f { color: var(--bad); font-weight: 700; }
+
+/* Order of evaluation */
+.pylogic-order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 250px); gap: 14px; align-items: start; width: 100%; }
+.pylogic-order-main { display: grid; gap: 8px; min-width: 0; }
+.pylogic-order .py-expr { font-size: 1.05rem; overflow-wrap: anywhere; }
+.pylogic-chain { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: pylogic; }
+.pylogic-chain li {
+  counter-increment: pylogic; display: flex; gap: 8px; align-items: baseline; padding: 3px 8px; border-radius: 6px;
+  background: var(--sunken); font-family: var(--mono); font-size: 0.875rem; overflow-wrap: anywhere; animation: ai-rise 0.35s ease both;
+}
+.pylogic-chain li::before { content: counter(pylogic); color: var(--accent-strong); font-weight: 700; }
+.pylogic-chain li:last-child { background: var(--look-soft); }
+.ai-unit .pic.pylogic-ladder svg { max-width: 250px; }
+.pic .pylogic-rung rect { transition: fill 0.3s, stroke 0.3s; }
+.pic .pylogic-rung.is-now { animation: pylogic-nudge 0.45s ease both; }
+@keyframes pylogic-nudge { 0% { transform: translateX(-6px); } 100% { transform: none; } }
+.ai-unit .pylogic-cards .pylogic-out-t { color: color-mix(in srgb, var(--ok) 55%, var(--panel-ink)); font-weight: 700; }
+.ai-unit .pylogic-cards .pylogic-out-f { color: color-mix(in srgb, var(--bad) 55%, var(--panel-ink)); font-weight: 700; }
+.pylogic-cards .button-small { justify-self: start; }
+
+/* Range check */
+.ai-unit .pic.pylogic-line svg { max-width: 440px; }
+.pic .pylogic-gate { stroke: var(--look); stroke-width: 3; stroke-linecap: round; }
+.pic .pylogic-band { opacity: 0.75; animation: pylogic-grow 0.45s ease both; transform-box: fill-box; transform-origin: left center; }
+.pic .pylogic-band.is-both { opacity: 1; }
+@keyframes pylogic-grow { from { transform: scaleX(0); } }
+.pic .pylogic-marker { transition: transform 0.5s cubic-bezier(.3, 1.2, .5, 1); }
+.pylogic-conds p { padding: 2px 6px; border-radius: 8px; transition: background-color 0.25s; }
+.pylogic-conds .is-look { background: var(--look-soft); box-shadow: 0 0 0 2px var(--look); border-radius: 8px; }
+
+/* Library gate */
+.pylogic-gate { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; }
+.ai-unit .pic.pylogic-gate-pic svg { max-width: 200px; }
+.pic .pylogic-door { transition: transform 0.6s cubic-bezier(.3, 1, .4, 1); transform-box: fill-box; }
+.pic .pylogic-door.is-left { transform-origin: left center; }
+.pic .pylogic-door.is-right { transform-origin: right center; }
+.pic .pylogic-big { font-size: 34px; }
+.pic .pylogic-pop { animation: pylogic-pop 0.4s cubic-bezier(.2, 1.6, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes pylogic-pop { from { transform: scale(0.2); opacity: 0; } }
+.pylogic-answers { display: flex; flex-wrap: wrap; gap: 6px; }
+.pylogic-ans { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 0.9rem; }
+.pylogic-wait { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--look-soft); font-family: var(--mono); font-size: 0.9rem; overflow-wrap: anywhere; }
+.pylogic-shake { animation: up-shake 0.4s ease both; }
+.pylogic-gate .py-expr { overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .pylogic-circuit, .pylogic-gate, .pylogic-order { grid-template-columns: minmax(0, 1fr); }
+  .pylogic-switches { grid-template-columns: minmax(0, 1fr); }
+  .pylogic-switches.is-one { grid-template-columns: minmax(0, 1fr); }
+  .ai-unit .pic.pylogic-gate-pic svg { max-width: 170px; }
+}
+
+.ai-unit.is-upgraded .pylogic-work figcaption { text-transform: none; letter-spacing: 0; font-family: var(--mono); }
+.ai-unit.is-upgraded .pylogic-cards .py-card-out { padding: 4px 8px; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--panel-bg); color: var(--panel-ink); }
+.ai-unit.is-upgraded .pylogic-cards .py-card-out.is-error { background: color-mix(in srgb, var(--bad) 12%, var(--panel-bg)); color: color-mix(in srgb, var(--bad) 55%, var(--panel-ink)); border-color: var(--bad); }
+.pylogic-io.is-stack { grid-template-columns: minmax(0, 1fr); }

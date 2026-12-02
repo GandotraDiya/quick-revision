@@ -1,0 +1,86 @@
+/* Input and Type Conversion demos (pyinputDemos.tsx, pyinputArt.tsx). Classes are prefixed pyinput-. */
+
+.pyinput-foot { display: grid; gap: 10px; min-width: 0; }
+.pyinput-io { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; align-items: start; min-width: 0; }
+.pyinput-io > * { min-width: 0; }
+.pyinput-stack { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.pyinput-wide { width: 100%; }
+.pyinput-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pyinput-picrow { display: grid; gap: 6px; justify-items: center; width: 100%; }
+.pyinput-picrow .sp-replay { justify-self: end; }
+
+/* Pictures */
+.ai-unit .pic.pyinput-pic { width: 100%; }
+.ai-unit .pic.pyinput-pic svg { max-width: 420px; }
+.ai-unit .pic.pyinput-mini svg { max-width: 260px; }
+.ai-unit .pic.pyinput-thermo svg { max-width: 150px; }
+.pic .pyinput-float { fill: var(--alt2-soft); stroke: var(--alt2); stroke-width: 2; }
+.pic .pyinput-tagtext { font-size: 14px; }
+.pic .pyinput-pop { animation: pyinput-pop 0.45s cubic-bezier(.2, 1.5, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes pyinput-pop { from { transform: scale(0.3); opacity: 0; } }
+.pic .pyinput-fly { animation: pyinput-fly 0.55s cubic-bezier(.2, .9, .3, 1.1) both; }
+@keyframes pyinput-fly { from { transform: translateX(-200px); opacity: 0; } 60% { opacity: 1; } }
+.pic .pyinput-travel { fill: var(--look); animation: pyinput-fly 0.6s ease both; }
+.pic .pyinput-blink { animation: pyinput-blink 1.1s ease-in-out infinite; }
+@keyframes pyinput-blink { 50% { opacity: 0.45; } }
+.pic .pyinput-slide { transition: transform 0.5s cubic-bezier(.3, 1, .4, 1), opacity 0.5s; }
+.pic .pyinput-gear.is-on { animation: pyinput-spin 1s linear infinite; }
+@keyframes pyinput-spin { to { transform: rotate(360deg); } }
+.pic .pyinput-jam { animation: up-shake 0.45s ease both; }
+.pic .pyinput-shrink { transform-box: fill-box; transform-origin: left center; animation: pyinput-shrink 0.9s 0.3s ease both; }
+@keyframes pyinput-shrink { to { transform: scaleX(0); } }
+.pic .pyinput-snip { stroke: var(--look); stroke-width: 3; }
+.pic .pyinput-cross { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+.pic .pyinput-level { transition: y 0.6s ease, height 0.6s ease; }
+.pic .pyinput-swing { animation: pyinput-swing 0.6s ease both; }
+@keyframes pyinput-swing { 0% { transform: rotate(-14deg); } 50% { transform: rotate(9deg); } 100% { transform: none; } }
+
+/* Type line under the pictures */
+.pyinput-typeline { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 0.95rem; }
+.pyinput-arrow { color: var(--muted); font-family: var(--mono); }
+.pyinput-dim { color: var(--muted); }
+.pyinput-errchip { padding: 2px 8px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); font-family: var(--mono); font-size: 0.85rem; animation: up-shake 0.4s ease both; }
+
+/* Type badges in these demos: str teal, int blue, float purple (tints, not solid blocks). */
+.ai-unit.is-upgraded :is(.pyinput-typeline, .pyinput-pieces) .py-badge.is-int { background: var(--alt-soft); color: var(--alt); box-shadow: inset 0 0 0 1px var(--alt); }
+.ai-unit.is-upgraded :is(.pyinput-typeline, .pyinput-pieces) .py-badge.is-float { background: var(--alt2-soft); color: var(--alt2); box-shadow: inset 0 0 0 1px var(--alt2); }
+
+/* Light working panel */
+.pyinput-work { margin: 0; }
+.pyinput-work figcaption { padding: 6px 12px; }
+.ai-unit.is-upgraded .pyinput-work .py-expr { border-radius: 0; background: transparent; color: var(--panel-ink); font-size: 1.02rem; }
+.ai-unit.is-upgraded .pyinput-work .py-seg.is-hl { background: var(--look-soft); box-shadow: inset 0 -2px 0 var(--look); color: var(--panel-ink); }
+.ai-unit.is-upgraded .pyinput-work .py-seg.is-fresh { color: var(--accent-strong); }
+.ai-unit.is-upgraded .pyinput-work .py-expr-note { padding: 0 14px 10px; color: var(--panel-muted); font-size: 0.875rem; }
+.ai-unit.is-upgraded .pyinput-work .py-expr-note.is-error { color: var(--bad); }
+
+/* Predict cards */
+.pyinput-chain { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 0.875rem; overflow-wrap: anywhere; animation: ai-rise 0.35s ease both; }
+.pyinput-stepbtn { justify-self: start; }
+.pyinput-shake { animation: up-shake 0.4s ease both; }
+
+/* Add: two sides */
+.pyinput-side { padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.pyinput-side.is-bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.pyinput-side.is-ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+
+/* Message pieces */
+.pyinput-pieces .py-piece { transition: margin 0.4s ease; }
+.pyinput-pieces .py-piece code { font-size: 0.9rem; }
+.pyinput-pieces.is-join .py-piece { animation: pyinput-snap 0.45s ease both; }
+@keyframes pyinput-snap { from { transform: translateY(-8px); opacity: 0.4; } }
+.pyinput-pieces .py-piece.is-fix code { border-color: var(--ok); background: var(--ok-soft); }
+
+/* Thermometer row and bill */
+.pyinput-thermo-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; }
+.pyinput-bill { width: 100%; }
+.pyinput-edge { padding: 10px; border: 1px dashed var(--bad); border-radius: 12px; }
+
+@media (max-width: 640px) {
+  .pyinput-thermo-row { grid-template-columns: 96px minmax(0, 1fr); }
+}
+
+.ai-unit.is-upgraded .pyinput-work figcaption { text-transform: none; letter-spacing: 0; font-family: var(--mono); }
+.ai-unit.is-upgraded .pyinput-cards .py-card-out { padding: 4px 8px; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--panel-bg); color: var(--panel-ink); }
+.ai-unit.is-upgraded .pyinput-cards .py-card-out.is-error { background: color-mix(in srgb, var(--bad) 12%, var(--panel-bg)); color: color-mix(in srgb, var(--bad) 55%, var(--panel-ink)); border-color: var(--bad); }
+.pyinput-io.is-stack { grid-template-columns: minmax(0, 1fr); }

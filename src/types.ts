@@ -15,9 +15,35 @@ export type TopicId =
   | "composition"
   | "prompts"
   | "seating"
-  | "relations";
+  | "relations"
+  | "genai"
+  | "aimodels"
+  | "productivity"
+  | "customgpt"
+  | "rcatf"
+  | "templates"
+  | "pyintro"
+  | "pyvars"
+  | "pyinput"
+  | "pystrings"
+  | "pyops"
+  | "pylogic"
+  | "pyif"
+  | "pynested"
+  | "ennouns"
+  | "endeterminers"
+  | "ensva"
+  | "ensentence"
+  | "enparagraph"
+  | "enemail"
+  | "enreading"
+  | "mnumsys"
+  | "mconvert"
+  | "msigned"
+  | "mbitwise"
+  | "mgcd";
 
-export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning";
+export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths";
 
 export type Level = "L1" | "L2" | "L3";
 
@@ -42,8 +68,12 @@ export type Subject = {
 export type AnswerPart =
   | { kind: "text"; text: string }
   | { kind: "bullets"; items: string[] }
-  | { kind: "code"; code: string }
+  /** `label` names the code panel. Defaults to "CSS". */
+  | { kind: "code"; code: string; label?: string }
   | { kind: "note"; text: string }
+  | { kind: "table"; headers: string[]; rows: string[][] }
+  /** A model paragraph or email: line breaks are kept, and `count` (the word count) sits under it. */
+  | { kind: "model"; text: string; count?: string }
   | { kind: "placeholder" };
 
 export type Question = {
@@ -58,6 +88,10 @@ export type Question = {
   subtopic: string;
   marks?: number;
   statement: string;
+  /** Code shown under the statement, such as the exact output a program must produce. */
+  statementCode?: { code: string; label: string };
+  /** Words shown in bold inside the statement (for "the word in bold" questions). */
+  emphasis?: string[];
   indexOnly?: boolean;
   answer: AnswerPart[];
   keywords: string[];
@@ -78,6 +112,8 @@ export type Concept = {
   definition: { term: string; text: string; syntax?: string };
   memory: string[];
   syntax?: string;
+  /** Heading and code-panel label for `syntax`. Defaults to "Syntax" and "CSS". */
+  syntaxLabel?: { heading: string; panel: string };
   deeper?: string;
   comparisons?: Comparison[];
   questionIds: string[];

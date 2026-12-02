@@ -1,0 +1,23 @@
+import { createContext, useContext } from "react";
+
+/**
+ * Which subject a demo card belongs to. The registry wraps every non-Web demo in a card with a
+ * subject class (subj-py, subj-m, subj-en, subj-ai) and provides this context.
+ * Subjects in UPGRADED get the light panels, the new colours and the teaching challenges.
+ * Add a subject here when its demos have been upgraded.
+ */
+export type SubjectKey = "py" | "m" | "en" | "ai";
+
+export const UPGRADED: ReadonlySet<SubjectKey> = new Set<SubjectKey>(["py"]);
+
+export const UnitContext = createContext<{ subject: SubjectKey | null; upgraded: boolean }>({ subject: null, upgraded: false });
+
+export const useUnit = () => useContext(UnitContext);
+
+export function subjectOfKey(key: string): SubjectKey | null {
+  if (/^py-/.test(key)) return "py";
+  if (/^m-/.test(key)) return "m";
+  if (/^en-/.test(key)) return "en";
+  if (/^(genai|am|pr|cg|rc|tp)-/.test(key)) return "ai";
+  return null;
+}

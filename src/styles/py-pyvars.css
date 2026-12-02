@@ -1,0 +1,133 @@
+/* Variables and Data Types (pyvars) demos. Colours come only from theme tokens.
+ * Type colours: str teal, int blue, float purple, bool neutral (dashed), error red. */
+
+.pv-stage { display: grid; gap: 12px; min-width: 0; }
+.pv-label { margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.pv-mem { min-width: 0; }
+.pv-pic svg { max-width: 260px; }
+.pv-op .ai-art { max-width: 460px; }
+
+/* Type badges and lockers inside these demos. */
+.pv .py-badge.is-str, .pv .vb-type.is-str { background: var(--accent-soft); color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent); }
+.pv .py-badge.is-int, .pv .vb-type.is-int { background: var(--alt-soft); color: var(--alt); box-shadow: inset 0 0 0 1px var(--alt); }
+.pv .py-badge.is-float, .pv .vb-type.is-float { background: var(--alt2-soft); color: var(--alt2); box-shadow: inset 0 0 0 1px var(--alt2); }
+.pv .py-badge.is-bool, .pv .vb-type.is-bool { background: var(--sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pv .py-badge { font-size: 0.85rem; animation: pv-pop-k 0.35s ease both; }
+.pv .vb-type { font-size: 0.85rem; }
+.pv .vb-name { font-size: 0.9rem; }
+
+/* OpArt: two values, +, and the result. */
+.ai-art .pv-tile { stroke-width: 2; }
+.ai-art .pv-tile.is-str { fill: var(--accent-soft); stroke: var(--accent); }
+.ai-art .pv-tile.is-int { fill: var(--alt-soft); stroke: var(--alt); }
+.ai-art .pv-tile.is-float { fill: var(--alt2-soft); stroke: var(--alt2); }
+.ai-art .pv-tile.is-bool { fill: var(--sunken); stroke: var(--line-strong); stroke-dasharray: 5 3; }
+.ai-art .pv-tile.is-look { stroke: var(--look); stroke-width: 3; }
+.ai-art .pv-val { fill: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 600; }
+.ai-art .pv-val.is-big { font-size: 18px; }
+.ai-art .pv-val.is-bad { fill: var(--bad); font-size: 22px; }
+.ai-art .pv-val.is-muted { fill: var(--muted); font-size: 20px; }
+.ai-art .pv-plus { fill: var(--ink); font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.ai-art .pv-plus.is-look { fill: var(--look); }
+.ai-art .pv-plus.is-bad { fill: var(--bad); }
+.ai-art .pv-arrow { fill: none; stroke: var(--line-strong); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ai-art .pv-arrow.is-on { stroke: var(--accent); }
+.ai-art .pv-arrow.is-bad { stroke: var(--bad); }
+.ai-art .pv-result { stroke-width: 2; }
+.ai-art .pv-result.is-str { fill: var(--accent-soft); stroke: var(--accent); }
+.ai-art .pv-result.is-int { fill: var(--alt-soft); stroke: var(--alt); }
+.ai-art .pv-result.is-float { fill: var(--alt2-soft); stroke: var(--alt2); }
+.ai-art .pv-result.is-bool { fill: var(--sunken); stroke: var(--line-strong); }
+.ai-art .pv-result.is-error { fill: var(--bad-soft); stroke: var(--bad); }
+.ai-art .pv-result.is-wait { fill: none; stroke: var(--line-strong); stroke-dasharray: 5 4; }
+
+/* Type tags (SVG). */
+:is(.ai-art, .pic) .pv-tag { stroke-width: 1.5; }
+:is(.ai-art, .pic) .pv-tag.is-str { fill: var(--accent-soft); stroke: var(--accent); }
+:is(.ai-art, .pic) .pv-tag.is-int { fill: var(--alt-soft); stroke: var(--alt); }
+:is(.ai-art, .pic) .pv-tag.is-float { fill: var(--alt2-soft); stroke: var(--alt2); }
+:is(.ai-art, .pic) .pv-tag.is-bool { fill: var(--sunken); stroke: var(--line-strong); }
+:is(.ai-art, .pic) .pv-tag.is-error { fill: var(--bad-soft); stroke: var(--bad); }
+:is(.ai-art, .pic) .pv-tag-text { font-family: var(--mono); font-size: 15px; font-weight: 700; fill: var(--ink); }
+:is(.ai-art, .pic) .pv-tag-text.is-str { fill: var(--accent-strong); }
+:is(.ai-art, .pic) .pv-tag-text.is-int { fill: var(--alt); }
+:is(.ai-art, .pic) .pv-tag-text.is-float { fill: var(--alt2); }
+:is(.ai-art, .pic) .pv-tag-text.is-error { fill: var(--bad); }
+.pic .pv-tag-big { font-size: 17px; }
+.pic .pv-on-main { fill: var(--accent-strong); font-weight: 700; }
+.pic .pv-faded { fill: var(--muted); }
+.pic .pv-cross { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linecap: round; animation: pv-draw 0.4s ease both; stroke-dasharray: 60; }
+
+/* Motion. */
+:is(.ai-art, .pic) .pv-pop { transform-box: fill-box; transform-origin: center; animation: pv-pop-k 0.4s cubic-bezier(.2, 1.4, .4, 1) both; }
+:is(.ai-art, .pic) .pv-in { animation: pv-in-k 0.4s ease both; }
+.ai-art .pv-join { animation: pv-join-k 0.55s cubic-bezier(.3, .9, .3, 1.1) both; }
+:is(.ai-art, .pic) .pv-shake { animation: pv-shake-k 0.45s ease both; }
+.pic .pv-drop { animation: pv-drop-k 0.6s cubic-bezier(.3, .9, .4, 1.15) both; }
+.pic .pv-swing { transform-box: fill-box; transform-origin: 0 50%; animation: pv-swing-k 0.7s ease both; }
+.pic .pv-slide-l { animation: pv-slide-l-k 0.55s ease both; }
+.pic .pv-slide-r { animation: pv-slide-r-k 0.55s ease both; }
+@keyframes pv-pop-k { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes pv-in-k { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes pv-join-k { from { transform: translateX(28px); } to { transform: none; } }
+@keyframes pv-shake-k { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes pv-drop-k { 0% { opacity: 0; transform: translateY(-58px); } 70% { opacity: 1; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
+@keyframes pv-swing-k { 0% { transform: rotate(-18deg); opacity: 0; } 60% { transform: rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes pv-slide-l-k { from { transform: translateX(-18px); } to { transform: none; } }
+@keyframes pv-slide-r-k { from { transform: translateX(18px); } to { transform: none; } }
+@keyframes pv-draw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+
+/* Name checker: one tile per character. */
+.pv-chars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 40px; }
+.pv-char {
+  display: grid; place-items: center; min-width: 30px; height: 38px; padding: 0 6px; border: 2px solid var(--line-strong); border-radius: 7px;
+  background: var(--surface); color: var(--ink); font-family: var(--mono); font-size: 1.05rem; font-weight: 600;
+  transition: border-color 0.25s, background-color 0.25s; animation: pv-in-k 0.3s ease both;
+}
+.pv-char.is-look { border-color: var(--look); background: var(--look-soft); }
+.pv-char.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.pv-char.is-bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); animation: pv-shake-k 0.45s ease both; }
+.pv-rules { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pv-rules li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 0.95rem; transition: background-color 0.25s, border-color 0.25s; }
+.pv-rules li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sunken); color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.pv-rules li.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.pv-rules li.is-ok span { background: var(--ok); color: var(--surface); }
+.pv-rules li.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+.pv-rules li.is-bad span { background: var(--bad); color: var(--surface); }
+.pv-rules li.is-wait { color: var(--muted); }
+.pv-rules li.is-now { box-shadow: 0 0 0 2px var(--look); animation: ai-rise 0.3s ease both; }
+
+/* Four data types. */
+.pv-tboxes .py-tbox.is-str { border-color: var(--accent); }
+.pv-tboxes .py-tbox.is-int { border-color: var(--alt); }
+.pv-tboxes .py-tbox.is-float { border-color: var(--alt2); }
+.pv-tboxes .py-tbox.is-bool { border-color: var(--line-strong); }
+.pv-tboxes .py-tbox { transition: border-color 0.3s, background-color 0.3s; }
+.pv-tboxes .py-tbox input { font-size: 0.95rem; }
+.pv-tboxes .py-tbox-err { font-size: 0.85rem; font-weight: 600; }
+.pv-why { color: var(--muted); font-size: 0.85rem; }
+
+/* type() cards and the "which type?" questions. */
+.pv-cards .py-card { animation: ai-rise 0.3s ease both; }
+.pv-cards .py-card-head code { font-size: 0.95rem; }
+.pv-cards .py-card-note { font-size: 0.875rem; }
+.pv-cards .py-card-out { animation: pv-in-k 0.35s ease both; }
+.pv-ladder { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: pvq; }
+.pv-ladder li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 0.95rem; transition: background-color 0.25s, border-color 0.25s, opacity 0.25s; }
+.pv-ladder-a { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.pv-ladder li.is-no { color: var(--ink-2); }
+.pv-ladder li.is-no .pv-ladder-a { color: var(--muted); }
+.pv-ladder li.is-yes { border-color: var(--ok); background: var(--ok-soft); }
+.pv-ladder li.is-yes .pv-ladder-a { color: var(--ok); }
+.pv-ladder li.is-wait { color: var(--muted); }
+.pv-ladder li.is-skip { opacity: 0.4; }
+.pv-ladder li.is-now { box-shadow: 0 0 0 2px var(--look); animation: ai-rise 0.3s ease both; }
+
+/* Trace table. */
+.pv-trace .table-wrap table { font-size: 0.95rem; }
+.pv-trace tr.is-now { background: var(--look-soft); box-shadow: inset 3px 0 0 var(--look); }
+.pv-trace tbody tr:not(.is-later) td { animation: pv-in-k 0.35s ease both; }
+.pv-op .ai-art { max-width: 400px; }
+.ai-unit.is-upgraded .pv-cards .py-card-out { background: var(--panel-bg); color: var(--panel-ink); border: 1px solid var(--panel-border); font-size: 0.95rem; }
+.ai-unit.is-upgraded .pv-cards .py-card.is-wrong { background: var(--bad-soft); }
+.ai-unit.is-upgraded .pv-cards .py-card.is-wrong .py-card-out { box-shadow: inset 3px 0 0 var(--bad); }

@@ -1,0 +1,61 @@
+/* Introduction to Python and Output: upgraded Try-it demos (pyintroDemos.tsx, pyintroArt.tsx). */
+
+.pyintro-stack { display: grid; gap: 12px; width: 100%; min-width: 0; }
+.pyintro-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: center; width: 100%; min-width: 0; }
+.pyintro-own { display: grid; gap: 6px; min-width: 0; }
+.pyintro-own .field-label { margin: 0; }
+.pyintro-msg { margin: 0; }
+
+/* Light notes and buttons inside the code panels. */
+.ai-unit.is-upgraded .pyintro .py-note { background: var(--sunken); color: var(--muted); font-size: 0.875rem; }
+.ai-unit.is-upgraded .pyintro-actions .py-tool { border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
+.ai-unit.is-upgraded .pyintro-actions .py-tool:hover:not(:disabled) { border-color: var(--accent); }
+.ai-unit.is-upgraded .pyintro-actions .py-fix { padding: 0 12px; font-size: 0.875rem; animation: pyintro-nudge 1.6s ease-in-out 2; }
+.ai-unit.is-upgraded .pyintro-actions .py-row { min-height: 2.2em; }
+
+/* 1. The software trace card: light code chip, the current row in amber. */
+.ai-unit.is-upgraded .pyintro-trace { max-width: none; margin: 0; }
+.ai-unit.is-upgraded .pyintro-trace div { grid-template-columns: 6rem minmax(0, 1fr); padding: 3px 6px; border-radius: 6px; transition: opacity 0.3s, background-color 0.3s; }
+.ai-unit.is-upgraded .pyintro-trace div.is-now { background: var(--look-soft); box-shadow: inset 3px 0 0 var(--look); }
+.ai-unit.is-upgraded .pyintro-trace dt { font-size: 0.875rem; }
+.ai-unit.is-upgraded .pyintro-trace code { padding: 1px 6px; border: 1px solid var(--panel-border); background: var(--panel-bg); color: var(--panel-ink); white-space: pre-wrap; }
+.ai-unit.is-upgraded .pyintro-trace .is-result strong { color: var(--ok); animation: pyintro-pop-in 0.45s cubic-bezier(.2, 1.4, .4, 1) both; display: inline-block; }
+
+/* 2. Java lines that Python does not need are struck through. */
+.pyintro-strike { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+
+/* 4. The quoted text, shown as a string. */
+.pyintro-expr { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 64px; }
+.pyintro-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 0; font-family: var(--mono); font-size: 1.2rem; animation: pyintro-pop-in 0.4s ease both; }
+.pyintro-q { color: var(--alt); font-size: 1.5rem; font-weight: 700; }
+.pyintro-text .py-badge { margin-left: 8px; }
+
+/* Pictures. */
+.pyintro-pic svg { max-width: 320px; }
+.pyintro-pic .pyintro-off { opacity: 0.45; transition: opacity 0.4s ease; }
+.pyintro-pic .pyintro-on { opacity: 1; transition: opacity 0.4s ease; }
+.pyintro-pic .pyintro-fade { opacity: 0.6; }
+.pyintro-pic .pyintro-pop { transform-box: fill-box; transform-origin: center; animation: pyintro-pop-in 0.45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.pyintro-pic .pyintro-bob { transform-box: fill-box; transform-origin: center bottom; animation: pyintro-bob 0.6s ease both; }
+.pyintro-pic .pyintro-steam { animation: pyintro-steam 1.2s ease-in-out 2; }
+.pyintro-pic .pyintro-feed { animation: pyintro-feed 0.45s ease both; }
+.pyintro-pic .pyintro-scan { animation: pyintro-scan 1.4s ease-in-out both; }
+.pyintro-pic .pyintro-flow { stroke: var(--accent); stroke-dasharray: 6 5; animation: pyintro-dash 0.6s linear 3; }
+.pyintro-pic .pyintro-x { stroke: var(--bad); stroke-width: 3; }
+.pyintro-pic .pyintro-tick { stroke: var(--ok); stroke-width: 3; }
+
+@keyframes pyintro-pop-in { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pyintro-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-5px); } }
+@keyframes pyintro-steam { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes pyintro-feed { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes pyintro-scan { 0% { transform: translateX(0); } 50% { transform: translateX(152px); } 100% { transform: translateX(76px); } }
+@keyframes pyintro-dash { to { stroke-dashoffset: -22; } }
+@keyframes pyintro-nudge { 0%, 100% { transform: none; } 50% { transform: scale(1.06); } }
+
+/* The expression box is a light panel: the part being worked out is amber, the new value green. */
+.ai-unit.is-upgraded .pyintro-exprbox { width: 100%; max-width: 420px; }
+.ai-unit.is-upgraded .pyintro-exprbox .py-expr-wrap { padding: 8px 14px 10px; justify-items: center; }
+.ai-unit.is-upgraded .pyintro-exprbox .py-expr { padding: 2px 0; background: transparent; font-size: 1.2rem; text-align: center; }
+.ai-unit.is-upgraded .pyintro-exprbox .py-seg.is-hl { background: var(--look-soft); box-shadow: inset 0 -2px 0 var(--look); color: var(--panel-ink); }
+.ai-unit.is-upgraded .pyintro-exprbox .py-seg.is-fresh { color: var(--ok); }
+.ai-unit.is-upgraded .pyintro-exprbox .py-expr-note { font-size: 0.9rem; }

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { UPGRADED, UnitContext, subjectOfKey, type SubjectKey } from "./shared/unit";
 import {
   BoxModelDemo,
   BoxSizingDemo,
@@ -95,6 +96,60 @@ import {
   TagsDemo,
 } from "./commsDemos";
 import { CircularDemo, CodeDemo, FamilyDemo, LinearDemo, RelationWordsDemo, RowsDemo, StrategyDemo } from "./reasoningDemos";
+import {
+  ContentToolsDemo,
+  DisruptionDemo,
+  GenAiWhatDemo,
+  GenVsTraditionalDemo,
+  HallucinationDemo,
+  ModelsDemo,
+  OpenClosedDemo,
+  ResponsibleUseDemo,
+  TraditionalAiDemo,
+} from "./genaiDemos";
+import {
+  ChooseSourceDemo,
+  ClosedSourceDemo,
+  FineTuneDemo,
+  HospitalDemo,
+  MatchNeedsDemo,
+  OpenSourceDemo,
+  RaceDemo,
+  ReasoningDemo,
+} from "./aimodelsDemos";
+import {
+  CitationsDemo,
+  DeepResearchDemo,
+  PerplexityDemo,
+  ScreenSafeDemo,
+  ScreenShareDemo,
+  SearchVsDeepDemo,
+  TogetherDemo,
+  VoiceDemo,
+} from "./productivityDemos";
+import { AgentModeDemo, BuilderDemo, CustomGptDemo, CustomVsAgentDemo, SafeAgentDemo, WhichOneDemo } from "./customgptDemos";
+import { AudienceDemo, ContextDemo, PromptEngineeringDemo, RcatfBuilderDemo, RoleToneDemo, TemplateDemo, WeakPromptDemo } from "./rcatfDemos";
+import { IterationDemo, McqIterateDemo, OneOffDemo, ParamsDemo, PlaceholderDemo, TemplateFillDemo } from "./templatesDemos";
+import { NameErrorDemo, PrintDemo, QuotesDemo, SoftwareDemo, TicketDemo, VsJavaDemo } from "./pyintroDemos";
+import { FourTypesDemo, NamingDemo, ReassignDemo, TypeOfDemo, UsageDemo, VariablesDemo, WhyTypesDemo } from "./pyvarsDemos";
+import { LeapDemo, LoginDemo, NestedBlockDemo, SignTreeDemo, TraceDemo } from "./pynestedDemos";
+import { NounTypesDemo, PossessiveDemo, PronounFormsDemo, PronounsDemo, WordFunctionDemo } from "./ennounsDemos";
+import { ArticlesDemo, CountableDemo, DeterminerTypesDemo, FewLittleDemo, MuchManyDemo } from "./endeterminersDemos";
+import { BasicRuleDemo, EachEveryDemo, NearerSubjectDemo, PluralDemo, RealSubjectDemo, SpecialSubjectsDemo } from "./ensvaDemos";
+import { CombineDemo, ParagraphOrderDemo, QuestionDemo, RearrangeDemo, SentenceTypesDemo, SvoDemo } from "./ensentenceDemos";
+import { CompareDemo, LinkingDemo, OpinionDemo, ParagraphBuilderDemo, ParagraphPartsDemo, WordCounterDemo } from "./enparagraphDemos";
+import { ComplaintEmailDemo, EmailCounterDemo, EmailPartsDemo, RequestEmailDemo, SubjectLineDemo, ToneDemo } from "./enemailDemos";
+import { CaseStudyDemo, FactOpinionDemo, MainIdeaDemo, SkimScanDemo, TrueFalseDemo, VocabDemo } from "./enreadingDemos";
+import { EuclidDemo, GcdDefDemo, ListingDemo, MultiplesDemo, PrimeDemo, ProductDemo, RaceDemo as GcdRaceDemo } from "./mgcdDemos";
+import { CountBitsDemo, LogicLabDemo, MaskDemo, NotDemo as BitNotDemo, ShiftDemo, SwapDemo } from "./mbitwiseDemos";
+import { FourMeaningsDemo, InvertAddDemo, OnesDemo, OverflowDemo as SignedOverflowDemo, RangeDemo as SignedRangeDemo, SameRangeDemo, SignMagnitudeDemo, SubtractDemo, ThreeFormsDemo } from "./msignedDemos";
+import { BinToDecDemo, ChmodDemo, ColourDemo, DecToBinDemo, FractionDemo, GroupingDemo, HexBitsDemo, OctHexDemo } from "./mconvertDemos";
+import { BaseSymbolsDemo, BinaryFullDemo, BitsDemo, CompareDemo as FourSystemsCompareDemo, ComponentsDemo, LargestDemo, PlaceValueDemo, SameDigitsDemo, WhatDemo } from "./mnumsysDemos";
+import { ElectricityDemo, ElifDemo, IfDemo, IfElseDemo, IndentDemo, VsElifDemo } from "./pyifDemos";
+import { AndDemo, LibraryDemo, NotDemo, OrDemo, OrderDemo as LogicOrderDemo, RangeDemo } from "./pylogicDemos";
+import { BillDemo as BillSplitDemo, BodmasDemo, DivisionDemo, EqualsDemo, PrecedenceDemo, RelationalDemo } from "./pyopsDemos";
+import { BuildDemo, ConcatDemo, OpsCardsDemo, RepeatDemo, StrIntDemo, StringTypeDemo } from "./pystringsDemos";
+import { AddDemo, ConvertDemo, FloatDemo, InputDemo, MessageDemo, PredictDemo, TypeCheckDemo } from "./pyinputDemos";
 
 export const demos: Record<string, ComponentType> = {
   "box-model": BoxModelDemo,
@@ -183,4 +238,199 @@ export const demos: Record<string, ComponentType> = {
   "rel-words": RelationWordsDemo,
   "rel-family": FamilyDemo,
   "rel-code": CodeDemo,
+  "genai-what": GenAiWhatDemo,
+  "genai-traditional": TraditionalAiDemo,
+  "genai-content": ContentToolsDemo,
+  "genai-hallucination": HallucinationDemo,
+  "genai-disruption": DisruptionDemo,
+  "genai-vs": GenVsTraditionalDemo,
+  "genai-responsible": ResponsibleUseDemo,
+  "genai-models": ModelsDemo,
+  "genai-open": OpenClosedDemo,
+  "am-open": OpenSourceDemo,
+  "am-closed": ClosedSourceDemo,
+  "am-choose": ChooseSourceDemo,
+  "am-finetuned": FineTuneDemo,
+  "am-pretrained-vs": HospitalDemo,
+  "am-reasoning": ReasoningDemo,
+  "am-reasoning-vs": RaceDemo,
+  "am-match": MatchNeedsDemo,
+  "pr-search": CitationsDemo,
+  "pr-deep": DeepResearchDemo,
+  "pr-vs": SearchVsDeepDemo,
+  "pr-perplexity": PerplexityDemo,
+  "pr-screen": ScreenShareDemo,
+  "pr-screen-safe": ScreenSafeDemo,
+  "pr-voice": VoiceDemo,
+  "pr-together": TogetherDemo,
+  "cg-custom": CustomGptDemo,
+  "cg-agent": AgentModeDemo,
+  "cg-vs": CustomVsAgentDemo,
+  "cg-build": BuilderDemo,
+  "cg-which": WhichOneDemo,
+  "cg-safe": SafeAgentDemo,
+  "rc-pe": PromptEngineeringDemo,
+  "rc-framework": RcatfBuilderDemo,
+  "rc-acg": AudienceDemo,
+  "rc-context": ContextDemo,
+  "rc-roletone": RoleToneDemo,
+  "rc-weak": WeakPromptDemo,
+  "rc-template": TemplateDemo,
+  "tp-template": TemplateFillDemo,
+  "tp-placeholder": PlaceholderDemo,
+  "tp-iteration": IterationDemo,
+  "tp-oneoff": OneOffDemo,
+  "tp-params": ParamsDemo,
+  "tp-iterate": McqIterateDemo,
+  "py-software": SoftwareDemo,
+  "py-vs-java": VsJavaDemo,
+  "py-print": PrintDemo,
+  "py-quotes": QuotesDemo,
+  "py-nameerror": NameErrorDemo,
+  "py-format": TicketDemo,
+  "py-variables": VariablesDemo,
+  "py-naming": NamingDemo,
+  "py-why": WhyTypesDemo,
+  "py-four": FourTypesDemo,
+  "py-typeof": TypeOfDemo,
+  "py-reassign": ReassignDemo,
+  "py-usage": UsageDemo,
+  "py-input": InputDemo,
+  "py-convert": ConvertDemo,
+  "py-predict": PredictDemo,
+  "py-add": AddDemo,
+  "py-message": MessageDemo,
+  "py-float": FloatDemo,
+  "py-typecheck": TypeCheckDemo,
+  "py-st-type": StringTypeDemo,
+  "py-st-concat": ConcatDemo,
+  "py-st-strint": StrIntDemo,
+  "py-st-repeat": RepeatDemo,
+  "py-st-ops": OpsCardsDemo,
+  "py-st-build": BuildDemo,
+  "py-op-div": DivisionDemo,
+  "py-op-eq": EqualsDemo,
+  "py-op-bodmas": BodmasDemo,
+  "py-op-prec": PrecedenceDemo,
+  "py-op-rel": RelationalDemo,
+  "py-op-bill": BillSplitDemo,
+  "py-lg-and": AndDemo,
+  "py-lg-or": OrDemo,
+  "py-lg-not": NotDemo,
+  "py-lg-order": LogicOrderDemo,
+  "py-lg-range": RangeDemo,
+  "py-lg-library": LibraryDemo,
+  "py-if-if": IfDemo,
+  "py-if-indent": IndentDemo,
+  "py-if-else": IfElseDemo,
+  "py-if-elif": ElifDemo,
+  "py-if-vs": VsElifDemo,
+  "py-if-order": ElectricityDemo,
+  "py-ns-block": NestedBlockDemo,
+  "py-ns-sign": SignTreeDemo,
+  "py-ns-trace": TraceDemo,
+  "py-ns-and": LoginDemo,
+  "py-ns-leap": LeapDemo,
+  "en-nn-types": NounTypesDemo,
+  "en-nn-pronouns": PronounsDemo,
+  "en-nn-function": WordFunctionDemo,
+  "en-nn-forms": PronounFormsDemo,
+  "en-nn-possessive": PossessiveDemo,
+  "en-dt-types": DeterminerTypesDemo,
+  "en-dt-articles": ArticlesDemo,
+  "en-dt-much": MuchManyDemo,
+  "en-dt-few": FewLittleDemo,
+  "en-dt-count": CountableDemo,
+  "en-sva-basic": BasicRuleDemo,
+  "en-sva-nearer": NearerSubjectDemo,
+  "en-sva-each": EachEveryDemo,
+  "en-sva-special": SpecialSubjectsDemo,
+  "en-sva-real": RealSubjectDemo,
+  "en-sva-plural": PluralDemo,
+  "en-se-svo": SvoDemo,
+  "en-se-types": SentenceTypesDemo,
+  "en-se-rearrange": RearrangeDemo,
+  "en-se-order": ParagraphOrderDemo,
+  "en-se-combine": CombineDemo,
+  "en-se-question": QuestionDemo,
+  "en-pa-parts": ParagraphPartsDemo,
+  "en-pa-linking": LinkingDemo,
+  "en-pa-topic": ParagraphBuilderDemo,
+  "en-pa-opinion": OpinionDemo,
+  "en-pa-compare": CompareDemo,
+  "en-pa-marks": WordCounterDemo,
+  "en-em-parts": EmailPartsDemo,
+  "en-em-subject": SubjectLineDemo,
+  "en-em-request": RequestEmailDemo,
+  "en-em-urgent": ToneDemo,
+  "en-em-leave": EmailCounterDemo,
+  "en-em-complaint": ComplaintEmailDemo,
+  "en-rc-skim": SkimScanDemo,
+  "en-rc-tf": TrueFalseDemo,
+  "en-rc-fact": FactOpinionDemo,
+  "en-rc-main": MainIdeaDemo,
+  "en-rc-vocab": VocabDemo,
+  "en-rc-case": CaseStudyDemo,
+  "m-ns-what": WhatDemo,
+  "m-ns-base": BaseSymbolsDemo,
+  "m-ns-place": PlaceValueDemo,
+  "m-ns-bits": BitsDemo,
+  "m-ns-largest": LargestDemo,
+  "m-ns-components": ComponentsDemo,
+  "m-ns-same": SameDigitsDemo,
+  "m-ns-compare": FourSystemsCompareDemo,
+  "m-ns-binary": BinaryFullDemo,
+  "m-cv-octal": ChmodDemo,
+  "m-cv-hex": ColourDemo,
+  "m-cv-hexbits": HexBitsDemo,
+  "m-cv-b2d": BinToDecDemo,
+  "m-cv-d2b": DecToBinDemo,
+  "m-cv-octhex": OctHexDemo,
+  "m-cv-group": GroupingDemo,
+  "m-cv-frac": FractionDemo,
+  "m-sg-sm": SignMagnitudeDemo,
+  "m-sg-ones": OnesDemo,
+  "m-sg-twos": InvertAddDemo,
+  "m-sg-range": SignedRangeDemo,
+  "m-sg-same": SameRangeDemo,
+  "m-sg-three": ThreeFormsDemo,
+  "m-sg-sub": SubtractDemo,
+  "m-sg-read": FourMeaningsDemo,
+  "m-sg-overflow": SignedOverflowDemo,
+  "m-bw-logic": LogicLabDemo,
+  "m-bw-not": BitNotDemo,
+  "m-bw-shift": ShiftDemo,
+  "m-bw-mask": MaskDemo,
+  "m-bw-count": CountBitsDemo,
+  "m-bw-swap": SwapDemo,
+  "m-gc-gcd": GcdDefDemo,
+  "m-gc-lcm": MultiplesDemo,
+  "m-gc-product": ProductDemo,
+  "m-gc-list": ListingDemo,
+  "m-gc-prime": PrimeDemo,
+  "m-gc-euclid": EuclidDemo,
+  "m-gc-methods": GcdRaceDemo,
 };
+
+/**
+ * AI Tools and Computer Programming demos render the demo and its "Try a challenge" strip as one card.
+ * The wrapper is applied here so the shared concept page (also used by Web Technologies) does not change.
+ */
+function asUnit(Demo: ComponentType, subject: SubjectKey): ComponentType {
+  const upgraded = UPGRADED.has(subject);
+  const value = { subject, upgraded };
+  const Unit = () => (
+    <UnitContext.Provider value={value}>
+      <div className={upgraded ? `ai-unit subj-${subject} is-upgraded` : `ai-unit subj-${subject}`}>
+        <Demo />
+      </div>
+    </UnitContext.Provider>
+  );
+  Unit.displayName = `AiUnit(${Demo.displayName ?? Demo.name})`;
+  return Unit;
+}
+
+for (const key of Object.keys(demos)) {
+  const subject = subjectOfKey(key);
+  if (subject) demos[key] = asUnit(demos[key], subject);
+}

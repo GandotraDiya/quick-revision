@@ -1,0 +1,60 @@
+/* Arithmetic and Relational Operators (pyops) demos. Colours come only from theme tokens. */
+
+.po-stage { display: grid; gap: 12px; min-width: 0; }
+.po-pic svg { max-width: 280px; }
+.pic .po-pop { transform-box: fill-box; transform-origin: center; animation: po-pop-k 0.4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.pic .po-now { fill: var(--look); }
+.pic .po-dash { stroke-dasharray: 4 4; }
+.pic .po-tilt { transition: transform 0.5s cubic-bezier(.3, .9, .3, 1.2); }
+.pic .po-move { transition: transform 0.5s ease; }
+@keyframes po-pop-k { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes po-in-k { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* Sweets and coins. */
+.po .py-kid { border-color: var(--line-strong); }
+.po .py-kid small { font-size: 0.9rem; color: var(--ink-2); }
+.po .py-kid-sweets { max-width: 90px; }
+.po .py-sweet { width: 14px; height: 14px; animation: po-in-k 0.35s ease both; }
+.po .py-sweet.is-left { box-shadow: inset 0 0 0 2px var(--look); }
+.po-jar { transition: border-color 0.3s, background-color 0.3s; }
+.po-jar.is-done { border-color: var(--look); background: var(--look-soft); animation: po-pop-k 0.4s ease both; }
+.po-trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.po-trio p { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 0.95rem; }
+.po-trio p.is-mine { border-color: var(--accent); background: var(--accent-soft); }
+.po-trio b { font-family: var(--mono); color: var(--accent-strong); }
+.po-trio code { margin-left: auto; font-weight: 700; color: var(--muted); }
+.po-trio code.is-on { color: var(--ink); animation: po-pop-k 0.4s ease both; }
+.po-coins { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px; }
+.po .po-coin-stack { background: var(--accent-soft); color: var(--accent-strong); border: 2px solid var(--accent); box-shadow: 0 3px 0 var(--accent), 0 6px 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+.po .po-coin { background: var(--look-soft); box-shadow: inset 0 0 0 2px var(--look); }
+.po-left { border-color: var(--look) !important; background: var(--look-soft); }
+.po-wait { margin: 0; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 8px; color: var(--muted); font-size: 0.95rem; text-align: center; }
+.po-measures dt, .po-measures dd { font-size: 0.9rem; }
+
+/* = and ==. */
+.po-eq { display: grid; gap: 10px; justify-items: center; }
+.po-assign { padding-top: 4px; }
+.po .po-val { background: var(--look-soft); color: var(--ink); border: 2px solid var(--look); }
+.po-box { display: grid; justify-items: center; gap: 2px; min-width: 90px; padding: 6px 12px 8px; border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); transition: box-shadow 0.3s; }
+.po-box.is-look { box-shadow: 0 0 0 3px var(--look); }
+.po-box-label { color: var(--muted); font-family: var(--mono); font-size: 0.9rem; font-weight: 600; }
+.po-box-value { min-width: 54px; padding: 2px 10px; border-radius: 6px; background: var(--sunken); font-size: 1.15rem; font-weight: 700; text-align: center; animation: po-in-k 0.45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.po-scale { display: grid; gap: 4px; width: 100%; }
+.po-verdict { margin: 0; font-size: 1rem; }
+
+/* Expressions. */
+.po-expr .py-expr { font-size: 1.15rem; }
+.po-expr .py-expr-note, .po-expr .py-expr-label { font-size: 0.9rem; }
+.po .py-steplog { font-size: 0.9rem; }
+.po .py-steplog li span { font-size: 0.85rem; }
+.po-ladder svg { max-width: 300px; }
+.pic .po-rung { transition: fill 0.3s, stroke 0.3s; }
+.pic .po-rung.is-on { animation: po-pop-k 0.35s ease both; }
+.pic .po-rung-text { fill: var(--ink-2); }
+
+/* Relational table. */
+.po-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.po-rel { font-size: 0.95rem; }
+.po-rel tr { transition: background-color 0.25s, opacity 0.25s; }
+.po-rel tr.is-now { background: var(--look-soft); box-shadow: inset 3px 0 0 var(--look); }
+.po-rel tr.is-later { opacity: 0.55; }

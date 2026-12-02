@@ -1,0 +1,47 @@
+/* Topic: Nested Conditional Statements (pynested). Shared stage parts (.pyif-*) come from py-pyif.css via pyifDemos. */
+
+/* ------------------------------------------------------------------ nested boxes */
+.ai-unit.is-upgraded .pynested-nest .py-nest-head { font-size: 0.95rem; }
+.ai-unit.is-upgraded .pynested-nest .py-nest-level { font-size: 0.8rem; background: var(--sunken); color: var(--muted); border: 1px solid var(--line); }
+.ai-unit.is-upgraded .pynested-nest.is-true,
+.ai-unit.is-upgraded .pynested-nest .py-nest.is-true { border-color: var(--ok); }
+.ai-unit.is-upgraded .pynested-nest .py-nest-leaf { font-size: 0.95rem; transition: background-color 0.3s, border-color 0.3s; }
+.ai-unit.is-upgraded .pynested-nest .py-nest-leaf.is-run { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); animation: pyif-light 0.45s ease both; }
+.ai-unit.is-upgraded .pynested-nest .py-nest-leaf.is-run .py-nest-level { background: var(--surface); color: var(--ok); border-color: var(--ok); }
+.ai-unit.is-upgraded .pynested-nest .is-now { outline: 2px solid var(--look); outline-offset: 2px; border-radius: 8px; background: var(--look-soft); }
+
+/* ------------------------------------------------------------------ decision tree */
+.ai-unit.is-upgraded .pynested-tree svg { max-width: 360px; }
+.pynested-tree .pynested-edge { fill: none; stroke: var(--line-strong); stroke-width: 2.5; stroke-linecap: round; transition: stroke 0.3s, opacity 0.3s; }
+.pynested-tree .pynested-edge.is-on { stroke: var(--ok); stroke-width: 4; stroke-dasharray: 140; animation: pynested-draw 0.55s ease both; }
+.pynested-tree .pynested-edge.is-off { stroke-dasharray: 3 6; opacity: 0.5; }
+.pynested-tree .pynested-node { transition: opacity 0.3s; }
+.pynested-tree .pynested-ink { fill: var(--ink); }
+.pynested-tree .pynested-now { stroke: var(--look); stroke-width: 3; }
+@keyframes pynested-draw { from { stroke-dashoffset: 140; } to { stroke-dashoffset: 0; } }
+
+/* ------------------------------------------------------------------ trace log */
+.ai-unit.is-upgraded .pynested-log { font-size: 0.9rem; }
+.ai-unit.is-upgraded .pynested-log li span { font-size: 0.85rem; }
+.ai-unit.is-upgraded .pynested-log li.is-new { background: var(--look-soft); box-shadow: inset 3px 0 0 var(--look); }
+
+/* ------------------------------------------------------------------ login */
+.pynested-login { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.pynested-login .py-side { padding: 8px; border-radius: 12px; }
+.pynested-login .is-nested { border: 1.5px solid var(--accent); }
+.pynested-login .is-and { border: 1.5px solid var(--alt); }
+.ai-unit.is-upgraded .pynested-login .py-verdict.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.pynested-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+
+/* ------------------------------------------------------------------ leap checks */
+.ai-unit.is-upgraded .pynested-checks .py-check { font-size: 0.95rem; }
+.ai-unit.is-upgraded .pynested-checks .py-check-work { font-size: 0.9rem; }
+.ai-unit.is-upgraded .pynested-checks .py-check.is-now { outline: 2px solid var(--look); outline-offset: 2px; }
+.ai-unit.is-upgraded .pynested-checks .py-check.is-wait { opacity: 0.6; }
+.ai-unit.is-upgraded .pynested-table { font-size: 0.9rem; }
+.ai-unit.is-upgraded .pynested-table .py-t { color: var(--ok); font-weight: 600; }
+.ai-unit.is-upgraded .pynested-table .py-f { color: var(--bad); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pynested-tree .pynested-edge.is-on { stroke-dasharray: none; }
+}

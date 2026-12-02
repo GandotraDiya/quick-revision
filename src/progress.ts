@@ -57,6 +57,27 @@ export function revisedCount(topic: Topic, set: ReadonlySet<string>) {
 
 export const POINTS_PER_STAGE = 10;
 
+/** Mini-challenge results per concept: the best score so far. Kept in this browser only. */
+
+const CHALLENGE_KEY = "qr.challenges";
+
+export type ChallengeResult = { score: number; total: number };
+
+let challenges: Readonly<Record<string, ChallengeResult>> = read(CHALLENGE_KEY, {});
+
+export function useChallenges(): Readonly<Record<string, ChallengeResult>> {
+  return useSyncExternalStore(subscribe, () => challenges);
+}
+
+export function saveChallenges(topicId: TopicId, conceptId: string, score: number, total: number) {
+  const key = revisedKey(topicId, conceptId);
+  const best = challenges[key];
+  if (best && best.total === total && best.score >= score) return;
+  challenges = { ...challenges, [key]: { score, total } };
+  write(CHALLENGE_KEY, challenges);
+  listeners.forEach((listener) => listener());
+}
+
 const lastPaths: Partial<Record<TopicId, string>> = read(LAST_KEY, {});
 
 export function rememberTopicPath(topicId: TopicId, path: string) {

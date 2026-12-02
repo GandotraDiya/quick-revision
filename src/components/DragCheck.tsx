@@ -15,10 +15,16 @@ export function DragCheck({
   options,
   slots,
   answerNote,
+  onSubmit,
+  onReset,
 }: {
   options: DragOption[];
   slots: DragSlot[];
   answerNote?: string;
+  /** Optional: told the score when the student submits. */
+  onSubmit?: (correct: number, total: number) => void;
+  /** Optional: told when the student presses Try again. */
+  onReset?: () => void;
 }) {
   const [placed, setPlaced] = useState<Record<string, string | null>>({});
   const [checked, setChecked] = useState(false);
@@ -93,6 +99,7 @@ export function DragCheck({
     setChecked(false);
     setSelected(null);
     clearDrag();
+    onReset?.();
   }
 
   return (
@@ -252,7 +259,11 @@ export function DragCheck({
             </button>
           </>
         ) : (
-          <button type="button" className="button button-primary" onClick={() => setChecked(true)}>
+          <button type="button" className="button button-primary" onClick={() => {
+              setChecked(true);
+              onSubmit?.(correctCount, slots.length);
+            }}
+          >
             Submit
           </button>
         )}

@@ -1,0 +1,195 @@
+import type { Question } from "../types";
+
+export const pystringsQuestions: Question[] = [
+  {
+    id: "pystrings-f1",
+    topicId: "pystrings",
+    conceptId: "py-st-type",
+    code: "F1",
+    classification: "F",
+    important: true,
+    subtopic: "String data type",
+    marks: 2,
+    statement: "Describe what a String data type is and provide two examples of valid strings in Python.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "A String is a stream of characters enclosed within single quotes ' ' or double quotes \" \".",
+          "It can contain capital letters, small letters, digits, special characters and spaces.",
+          "Example 1: 'Hello World!'",
+          'Example 2: "some@example.com"',
+          'Even "1234" is a string, because it is inside quotes.',
+        ],
+      },
+    ],
+    keywords: ["stream of characters", "single quotes", "double quotes", '"1234"'],
+  },
+  {
+    id: "pystrings-f2",
+    topicId: "pystrings",
+    conceptId: "py-st-concat",
+    code: "F2",
+    classification: "F",
+    important: false,
+    subtopic: "String concatenation",
+    marks: 2,
+    statement: "What is string concatenation? Give an example.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Concatenation means joining two or more strings into one string using the + operator.",
+          "No space is added automatically; a space must be included inside the quotes if needed.",
+          'Example: print("Good" + " " + "Morning") displays Good Morning.',
+        ],
+      },
+    ],
+    keywords: ["joining", "+ operator", "No space is added automatically"],
+  },
+  {
+    id: "pystrings-f3",
+    topicId: "pystrings",
+    conceptId: "py-st-strint",
+    code: "F3",
+    classification: "F",
+    important: false,
+    subtopic: "Concatenating str with int",
+    marks: 2,
+    statement: 'What happens when you run print("Age:" + 18) in Python? How can it be corrected?',
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          'Python stops with TypeError: can only concatenate str (not "int") to str.',
+          "Reason: + can join a string with another string, but not a string with an integer.",
+          'Fix: convert the number with str(): print("Age:" + str(18)) displays Age: 18.',
+        ],
+      },
+    ],
+    keywords: ["TypeError", "str()"],
+  },
+  {
+    id: "pystrings-a1",
+    topicId: "pystrings",
+    conceptId: "py-st-repeat",
+    code: "A1",
+    classification: "A",
+    important: true,
+    subtopic: "String repetition with *",
+    marks: 5,
+    statement:
+      "Demonstrate how the * operator is used with strings in Python by writing a program that surrounds a user-provided word with two # symbols on each side, separated by spaces. For example, the input Code should give # # Code # #.",
+    answer: [
+      {
+        kind: "text",
+        text: "Concept: When * is used between a string and an integer, it repeats the string that many times. This is called string repetition. Combined with + (concatenation), it lets us build patterns around text without typing every symbol.",
+      },
+      { kind: "text", text: "Steps:" },
+      {
+        kind: "bullets",
+        items: [
+          "Read the word with input().",
+          'Build the left side: "# " * 2 repeats "# " two times and gives "# # ".',
+          'Build the right side: " #" * 2 repeats " #" two times and gives " # #".',
+          "Join left side + word + right side using +.",
+          "Print the result.",
+        ],
+      },
+      { kind: "text", text: "Example:" },
+      {
+        kind: "code",
+        label: "Python",
+        code: 'word = input()              # user types Code\nleft = "# " * 2\nright = " #" * 2\nresult = left + word + right\nprint(result)',
+      },
+      { kind: "text", text: "Output:" },
+      { kind: "code", label: "Output", code: "# # Code # #" },
+      { kind: "text", text: "If the user types Python, the output is # # Python # #." },
+    ],
+    keywords: ["repeats the string", "string repetition", "concatenation"],
+  },
+  {
+    id: "pystrings-a2",
+    topicId: "pystrings",
+    conceptId: "py-st-ops",
+    code: "A2",
+    classification: "A",
+    important: true,
+    subtopic: "+ and * with numbers vs strings",
+    marks: 5,
+    statement:
+      'Compare the behaviour of + and * when used with numbers and with strings. Give the output of 3 + 4, "3" + "4", 3 * 4 and "3" * 4, and explain what happens with "3" + 4.',
+    answer: [
+      {
+        kind: "text",
+        text: "Concept: The same operator can behave differently depending on the data type of its values. With numbers, + adds and * multiplies. With strings, + joins (concatenation) and * repeats (repetition, used as string × integer). Mixing a string and a number with + is not allowed.",
+      },
+      { kind: "text", text: "Steps:" },
+      {
+        kind: "bullets",
+        items: [
+          "3 + 4: both are integers, so Python adds them and gives 7.",
+          '"3" + "4": both are strings, so Python joins them and gives 34.',
+          "3 * 4: both are integers, so Python multiplies them and gives 12.",
+          '"3" * 4: a string and an integer, so Python repeats "3" four times and gives 3333.',
+          '"3" + 4: a string and an integer with + gives TypeError: can only concatenate str (not "int") to str.',
+        ],
+      },
+      {
+        kind: "table",
+        headers: ["Expression", "Types", "Result"],
+        rows: [
+          ["3 + 4", "int, int", "7 (addition)"],
+          ['"3" + "4"', "str, str", "34 (joining)"],
+          ["3 * 4", "int, int", "12 (multiplication)"],
+          ['"3" * 4', "str, int", "3333 (repetition)"],
+        ],
+      },
+      { kind: "text", text: "Example:" },
+      { kind: "code", label: "Python", code: 'print(3 + 4)\nprint("3" + "4")\nprint(3 * 4)\nprint("3" * 4)' },
+      { kind: "text", text: "Output:" },
+      { kind: "code", label: "Output", code: "7\n34\n12\n3333" },
+      { kind: "text", text: "So the data type decides whether + adds or joins, and whether * multiplies or repeats." },
+    ],
+    keywords: ["adds", "multiplies", "joins", "repeats", "TypeError"],
+  },
+  {
+    id: "pystrings-a3",
+    topicId: "pystrings",
+    conceptId: "py-st-build",
+    code: "A3",
+    classification: "A",
+    important: false,
+    subtopic: "Building strings by concatenation",
+    marks: 5,
+    statement:
+      "Write a program that reads a student's first name, last name and roll number from the user, and prints the full name and a college email ID in the form firstname.lastname.rollno@joy.edu. Show the output for Ravi, Kumar and 27.",
+    answer: [
+      {
+        kind: "text",
+        text: "Concept: String concatenation joins strings using the + operator. Python does not add any space or symbol between the joined strings, so every space, dot and @ must be written inside quotes. Since input() already returns strings, the roll number can be joined directly without conversion.",
+      },
+      { kind: "text", text: "Steps:" },
+      {
+        kind: "bullets",
+        items: [
+          "Read the first name, last name and roll number with three input() calls.",
+          'Full name: first + " " + last — the " " adds the space between the two names.',
+          'Email: first + "." + last + "." + roll + "@joy.edu".',
+          "Print both strings with labels.",
+          "For Ravi, Kumar, 27: full name is Ravi Kumar; email is Ravi.Kumar.27@joy.edu.",
+        ],
+      },
+      { kind: "text", text: "Example:" },
+      {
+        kind: "code",
+        label: "Python",
+        code: 'first = input()     # user types Ravi\nlast = input()      # user types Kumar\nroll = input()      # user types 27\nfull_name = first + " " + last\nemail = first + "." + last + "." + roll + "@joy.edu"\nprint("Name: " + full_name)\nprint("Email: " + email)',
+      },
+      { kind: "text", text: "Output:" },
+      { kind: "code", label: "Output", code: "Name: Ravi Kumar\nEmail: Ravi.Kumar.27@joy.edu" },
+      { kind: "text", text: "If the roll number had been converted with int(), it would have to be changed back with str() before joining." },
+    ],
+    keywords: ["concatenation", "inside quotes", "without conversion"],
+  },
+];

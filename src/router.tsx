@@ -53,6 +53,11 @@ export const topicSlugs: Record<TopicId, string> = {
   qfactors: "factors-and-prime-factorisation",
   qhcf: "hcf-and-lcm",
   qmult: "multiples",
+  dprefix: "prefix-sum-sliding-window-and-two-pointers",
+  dlists: "linked-lists",
+  dstacks: "stacks-and-queues",
+  dtrees: "binary-trees-and-binary-search-trees",
+  dheaps: "heaps-and-priority-queues",
 };
 
 export type Section =

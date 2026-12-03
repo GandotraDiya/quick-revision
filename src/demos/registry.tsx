@@ -157,6 +157,11 @@ import { CountDemo as MultCountDemo, GapDemo as MultGapDemo, SmallestDemo, Stair
 import { BellsDemo, CommonMultiplesDemo, FractionsDemo, OtherNumberDemo, SameRemainderDemo, TilesDemo, VennDemo } from "./qhcfDemos";
 import { EvenPrimeDemo, FactorCountDemo, FactorPairsDemo, FactorSumDemo, FactorTreeDemo, OddEvenDemo, SquareFactorsDemo } from "./qfactorsDemos";
 import { AddDemo, ConvertDemo, FloatDemo, InputDemo, MessageDemo, PredictDemo, TypeCheckDemo } from "./pyinputDemos";
+import { EquilibriumDemo, InPlaceDemo, PairDemo, PrefixDemo as DaaPrefixDemo, SuffixDemo, WindowDemo } from "./dprefixDemos";
+import { ArrayStackDemo, CircularQueueDemo, LinkedStackQueueDemo, NextSmallerDemo, StackAppsDemo, StackQueueDemo, TwoStructuresDemo } from "./dstacksDemos";
+import { BstInsertDemo, BstQueriesDemo, BstSearchDemo, HeightDemo, LeavesDemo, TraversalDemo } from "./dtreesDemos";
+import { HeapArrayDemo, HeapBuildDemo, HeapDeleteDemo, HeapInsertDemo, HeapsortDemo, KHeapDemo, MergeKDemo, SecondSmallestDemo } from "./dheapsDemos";
+import { ArrayVsListDemo, DeleteDemo, InsertDemo, MergeDemo, NodeDemo, ReverseDemo, SlowFastDemo, TraverseDemo } from "./dlistsDemos";
 
 export const demos: Record<string, ComponentType> = {
   "box-model": BoxModelDemo,
@@ -457,6 +462,41 @@ export const demos: Record<string, ComponentType> = {
   "q-mu-sum": StaircaseDemo,
   "q-mu-smallest": SmallestDemo,
   "q-mu-count": MultCountDemo,
+  "daa-p-prefix": DaaPrefixDemo,
+  "daa-p-suffix": SuffixDemo,
+  "daa-p-equil": EquilibriumDemo,
+  "daa-p-window": WindowDemo,
+  "daa-p-pair": PairDemo,
+  "daa-p-inplace": InPlaceDemo,
+  "daa-l-node": NodeDemo,
+  "daa-l-array": ArrayVsListDemo,
+  "daa-l-insert": InsertDemo,
+  "daa-l-delete": DeleteDemo,
+  "daa-l-traverse": TraverseDemo,
+  "daa-l-reverse": ReverseDemo,
+  "daa-l-slowfast": SlowFastDemo,
+  "daa-l-merge": MergeDemo,
+  "daa-s-lifo": StackQueueDemo,
+  "daa-s-array": ArrayStackDemo,
+  "daa-s-linked": LinkedStackQueueDemo,
+  "daa-s-circular": CircularQueueDemo,
+  "daa-s-apps": StackAppsDemo,
+  "daa-s-nse": NextSmallerDemo,
+  "daa-s-two": TwoStructuresDemo,
+  "daa-t-terms": HeightDemo,
+  "daa-t-trav": TraversalDemo,
+  "daa-t-bst": BstSearchDemo,
+  "daa-t-insert": BstInsertDemo,
+  "daa-t-queries": BstQueriesDemo,
+  "daa-t-leaves": LeavesDemo,
+  "daa-h-array": HeapArrayDemo,
+  "daa-h-insert": HeapInsertDemo,
+  "daa-h-delete": HeapDeleteDemo,
+  "daa-h-build": HeapBuildDemo,
+  "daa-h-sort": HeapsortDemo,
+  "daa-h-k": KHeapDemo,
+  "daa-h-merge": MergeKDemo,
+  "daa-h-second": SecondSmallestDemo,
 };
 
 /**

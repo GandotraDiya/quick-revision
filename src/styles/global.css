@@ -342,7 +342,7 @@ mark { background: var(--star-soft); color: inherit; border-radius: 3px; padding
 .q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.8rem; }
 .q-code {
   display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 6px;
-  border-radius: 6px; background: var(--ink); color: #fff;
+  border-radius: 6px; background: var(--ink); color: var(--surface);
   font-family: var(--mono); font-size: 0.76rem; font-weight: 500;
 }
 .tag { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 99px; color: var(--ink-2); }

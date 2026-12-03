@@ -1,0 +1,236 @@
+import type { Topic } from "../types";
+import { dheapsQuestions } from "./dheaps";
+import { checkTopics } from "./ennounsTopic";
+import { PSEUDO, qc } from "./daaShared";
+
+export const dheapsTopics: Topic[] = [
+  {
+    id: "dheaps",
+    title: "Heaps and Priority Queues",
+    summary: "A heap is a complete binary tree stored in an array: parent (i − 1) / 2, children 2i + 1 and 2i + 2. Insert bubbles up, deleting the root sinks down, a whole array heapifies bottom-up in O(n), heapsort sorts in place, and a size-k heap answers k problems in O(n log k).",
+    counts: { total: 15, foundational: 0, applied: 15, important: 0 },
+    concepts: [
+      {
+        id: "daa-h-array",
+        title: "Heap as an array: parent and child indexes",
+        summary: "The tree is stored level by level in an array, so no pointers are needed: the left child of index i is 2i + 1, the right child is 2i + 2, and the parent is (i − 1) / 2.",
+        demo: "daa-h-array",
+        definition: {
+          term: "Array heap",
+          text: "A heap is a complete binary tree kept in an array level by level. For index i: left child 2i + 1, right child 2i + 2, parent (i − 1) / 2. In a max heap every node is ≥ both children; only internal nodes (indexes 0 to (n − 2)/2) have children.",
+          syntax: "left = 2i+1   right = 2i+2   parent = (i-1)/2",
+        },
+        memory: [
+          "Complexity: checking a whole array is O(n); reaching a parent or child is O(1).",
+          "Left child of index i: 2i + 1. Right child: 2i + 2. Parent: (i − 1) / 2.",
+          "[90, 15, 10, 7, 12, 2] is a max heap; [9, 15, 10] is not (9 < 15).",
+          "Only indexes 0 to (n − 2)/2 have children.",
+        ],
+        syntax: "for i = 0 to (n-2)/2:\n    l = 2i+1; r = 2i+2\n    if l < n and a[i] < a[l]: return false\n    if r < n and a[i] < a[r]: return false\nreturn true",
+        syntaxLabel: PSEUDO,
+        comparisons: [
+          {
+            title: "Max heap vs min heap",
+            headers: ["", "Max heap", "Min heap"],
+            rows: [
+              ["Rule", "Parent ≥ children", "Parent ≤ children"],
+              ["Root", "The largest value", "The smallest value"],
+              ["Heapify swaps with", "The larger child", "The smaller child"],
+            ],
+            memory: "Max heap: biggest on top. Min heap: smallest on top.",
+          },
+        ],
+        questionIds: ["dheaps-q9"],
+        alsoShowQuestionIds: ["dheaps-q1"],
+        searchTerms: ["heap", "array heap", "parent index", "left child 2i+1", "right child 2i+2", "complete binary tree", "check max heap"],
+      },
+      {
+        id: "daa-h-insert",
+        title: "Insert: heapify up, in max heaps and min heaps",
+        summary: "Put the new value at the end so the tree stays complete, then swap it with its parent while it is larger (max heap) or smaller (min heap).",
+        demo: "daa-h-insert",
+        definition: {
+          term: "Heapify up",
+          text: "Place x at the end to keep the tree complete, then swap it up while it is larger than its parent (max heap) or smaller than its parent (min heap), with parent(i) = (i − 1) / 2.",
+          syntax: "while i > 0 and heap[parent(i)] < heap[i]: swap; i = parent(i)",
+        },
+        memory: [
+          "Complexity: O(log n), at most one swap per level.",
+          "Max heap [50, 30, 40, 10, 20], insert 45 → [50, 30, 45, 10, 20, 40].",
+          "Min heap [2, 5, 8, 9, 7], insert 4 → [2, 5, 4, 9, 7, 8].",
+          "Max heap: stop when the parent is larger. Min heap: stop when the parent is smaller.",
+        ],
+        syntax: "heap[size] = x; i = size; size = size + 1\nwhile i > 0 and heap[parent(i)] < heap[i]:\n    swap heap[parent(i)] and heap[i]\n    i = parent(i)",
+        syntaxLabel: PSEUDO,
+        questionIds: ["dheaps-q1", "dheaps-q11"],
+        searchTerms: ["heap insert", "heapify up", "bubble up", "sift up", "max heap insert", "min heap insert"],
+      },
+      {
+        id: "daa-h-delete",
+        title: "Delete the root: heapify down",
+        summary: "Take the root, move the last element to the top, shrink the heap, then sink it down by swapping with the larger child (max heap) or the smaller child (min heap).",
+        demo: "daa-h-delete",
+        definition: {
+          term: "Heapify down",
+          text: "Compare the node with its children; if a child is larger (max heap), swap with the larger child and continue from there. A min heap uses the smaller child.",
+          syntax: "largest = i; l = 2i+1; r = 2i+2",
+        },
+        memory: [
+          "Complexity: O(log n).",
+          "[50, 30, 40, 10, 20, 35]: remove 50 → [35, 30, 40, 10, 20] → [40, 30, 35, 10, 20].",
+          "[3, 9, 8, 4, 5], heapify at 0 → [9, 3, 8, 4, 5] → [9, 5, 8, 4, 3].",
+          "Min heap [1, 3, 5, 9, 7]: remove 1 → [7, 3, 5, 9] → [3, 7, 5, 9].",
+        ],
+        syntax: "heapify(heap, n, i):\n    largest = i; l = 2i+1; r = 2i+2\n    if l < n and heap[l] > heap[largest]: largest = l\n    if r < n and heap[r] > heap[largest]: largest = r\n    if largest != i:\n        swap heap[i], heap[largest]\n        heapify(heap, n, largest)",
+        syntaxLabel: PSEUDO,
+        comparisons: [
+          {
+            title: "Heapify up vs heapify down",
+            headers: ["", "Heapify up (insert)", "Heapify down (delete root)"],
+            rows: [
+              ["Starts at", "The last index", "The root, index 0"],
+              ["Compares with", "The parent, (i − 1) / 2", "The children, 2i + 1 and 2i + 2"],
+              ["Max heap swaps when", "Parent < node", "A child > node (with the larger child)"],
+              ["Time", "O(log n)", "O(log n)"],
+            ],
+            memory: "Insert climbs up; delete sinks down.",
+          },
+        ],
+        questionIds: ["dheaps-q2", "dheaps-q6", "dheaps-q14"],
+        searchTerms: ["delete root", "extract max", "extract min", "heapify down", "sift down", "larger child", "smaller child"],
+      },
+      {
+        id: "daa-h-build",
+        title: "Building a heap bottom-up",
+        summary: "Leaves are already heaps, so heapify each internal node from index n/2 − 1 back to 0. This builds a max heap (or a min heap) in O(n).",
+        demo: "daa-h-build",
+        definition: {
+          term: "Bottom-up heap building",
+          text: "Leaves are already heaps, so heapify each internal node from the last one (index n/2 − 1) back to the root. A min heap uses the min-heap comparison (parent ≤ children), so a max heap can be turned into a min heap the same way.",
+          syntax: "for i = n/2 - 1 down to 0: heapify(heap, n, i)",
+        },
+        memory: [
+          "Complexity: O(n).",
+          "[4, 10, 3, 5, 1] → max heap [10, 5, 3, 4, 1].",
+          "[9, 4, 7, 1, 2] → min heap [1, 2, 7, 4, 9].",
+          "Max heap [9, 7, 5, 3, 1] → min heap [1, 3, 5, 9, 7].",
+        ],
+        syntax: "for i = n/2 - 1 down to 0:\n    heapify(heap, n, i)",
+        syntaxLabel: PSEUDO,
+        questionIds: ["dheaps-q7", "dheaps-q10", "dheaps-q12"],
+        searchTerms: ["build heap", "heapify", "bottom-up", "n/2 - 1", "convert max heap to min heap", "O(n) build"],
+      },
+      {
+        id: "daa-h-sort",
+        title: "Heapsort",
+        summary: "Build a max heap, then repeatedly swap the root (the largest) with the last element of the heap and heapify the smaller heap. The sorted part grows at the end.",
+        demo: "daa-h-sort",
+        definition: {
+          term: "Heapsort",
+          text: "Build a max heap; then repeatedly swap the largest element (root) with the last element of the heap and heapify the smaller heap.",
+        },
+        memory: [
+          "Complexity: O(n log n) time, O(1) extra space.",
+          "[4, 10, 3] → max heap [10, 4, 3] → [3, 4, 10] → heapify [4, 3, 10] → [3, 4, 10] sorted.",
+          "Each round puts the current largest at the end of the heap part.",
+        ],
+        syntax: "for i = n/2 - 1 down to 0: heapify(a, n, i)\nfor i = n-1 down to 1:\n    swap a[0] and a[i]\n    heapify(a, i, 0)",
+        syntaxLabel: PSEUDO,
+        questionIds: ["dheaps-q3"],
+        searchTerms: ["heapsort", "heap sort", "in-place sort", "O(n log n)"],
+      },
+      {
+        id: "daa-h-k",
+        title: "Heaps for k problems: kth smallest, k smallest, k closest",
+        summary: "A heap of size k keeps only the k best values so far: a max heap keeps the k smallest (its top is the kth smallest), and ordering it by distance |v − x| keeps the k closest.",
+        demo: "daa-h-k",
+        definition: {
+          term: "Size-k heap",
+          text: "Keep the k smallest values seen so far in a max heap; its top is the largest of them, i.e. the kth smallest. A smaller new value replaces the top. For the k closest values, order the heap by distance |v − x|.",
+        },
+        memory: [
+          "Complexity: O(n log k).",
+          "[7, 10, 4, 3, 20, 15], k = 3 → 3rd smallest 7.",
+          "[12, 3, 17, 8, 1], k = 2 → the 2 smallest are 1 and 3.",
+          "[1, 5, 8, 10, 12], x = 9, k = 2 → closest 8 and 10.",
+        ],
+        syntax: "for each element x in array:\n    if heap size < k: push x\n    else if x < heap top: pop; push x\nreturn heap top",
+        syntaxLabel: PSEUDO,
+        comparisons: [
+          {
+            title: "Which heap for which problem",
+            headers: ["Problem", "Heap", "Answer"],
+            rows: [
+              ["Kth smallest (Q4)", "Max heap of size k", "The top"],
+              ["K smallest (Q13)", "Max heap of size k", "All elements in the heap"],
+              ["K closest to x (Q8)", "Max heap of size k by |v − x|", "Values left in the heap"],
+              ["Second smallest (Q15)", "Min heap of all values", "Root after removing the root"],
+              ["Merge K lists (Q5)", "Min heap of list heads", "Pop order"],
+            ],
+            memory: "Keep the k smallest → max heap (throw out the biggest).",
+          },
+        ],
+        questionIds: ["dheaps-q4", "dheaps-q8", "dheaps-q13"],
+        searchTerms: ["kth smallest", "k smallest", "k closest", "priority queue", "size k heap"],
+      },
+      {
+        id: "daa-h-merge",
+        title: "Merge K sorted lists with a min heap",
+        summary: "Put the head of every list into a min heap. Pop the smallest node, append it to the result, and push the next node from the same list. The heap never holds more than one node per list.",
+        demo: "daa-h-merge",
+        definition: {
+          term: "K-way merge",
+          text: "A min heap holds one node from each list: the smallest one not yet merged. Popping the root gives the next value of the merged list, and the popped node's next node takes its place.",
+          syntax: "node = pop smallest; tail.next = node; push node.next",
+        },
+        memory: [
+          "Complexity: O(N log K), N = total nodes, K = lists.",
+          "Lists 1 → 4, 2 → 5, 3 → 6: pops 1, 2, 3, 4, 5, 6 → 1 → 2 → 3 → 4 → 5 → 6.",
+          "The heap holds at most K nodes, one per list.",
+          "A dummy node avoids a special case for the first append.",
+        ],
+        syntax: "for each list i: if head[i] != NULL: push head[i] into min heap (by data)\ndummy = new node; tail = dummy\nwhile heap not empty:\n    node = pop smallest\n    tail.next = node; tail = node\n    if node.next != NULL: push node.next\ntail.next = NULL\nreturn dummy.next",
+        syntaxLabel: PSEUDO,
+        questionIds: ["dheaps-q5"],
+        searchTerms: ["merge k sorted lists", "k-way merge", "min heap of heads", "priority queue merge", "O(N log K)"],
+      },
+      {
+        id: "daa-h-second",
+        title: "Second smallest with a min heap",
+        summary: "Build a min heap so the smallest value is the root. Remove the root, move the last value up and heapify down: the new root is the second smallest.",
+        demo: "daa-h-second",
+        definition: {
+          term: "Second smallest",
+          text: "After building a min heap, the root is the smallest. Removing it (last value to the root, then heapify down with the smaller child) brings the next smallest value to the root. If the smallest appears twice, that value is returned again.",
+          syntax: "build min heap; remove root; return heap[0]",
+        },
+        memory: [
+          "Complexity: O(n): building is O(n), one removal is O(log n).",
+          "[6, 2, 9, 4] → min heap [2, 4, 9, 6] → remove 2 → [6, 4, 9] → [4, 6, 9] → second smallest 4.",
+          "[5, 1, 1, 8] returns 1: the smallest value appears twice.",
+        ],
+        syntax: "build min heap from the array\nmin = heap[0]; heap[0] = heap[size-1]; size = size - 1\nheapify-down(0) using min-heap comparison\nreturn heap[0]",
+        syntaxLabel: PSEUDO,
+        questionIds: ["dheaps-q15"],
+        searchTerms: ["second smallest", "second minimum", "min heap", "remove root", "extract min"],
+      },
+    ],
+    revision: [
+      { label: "Indexes", text: "left 2i + 1, right 2i + 2, parent (i − 1) / 2.", conceptId: "daa-h-array" },
+      { label: "Insert", text: "Add at the end, swap up. [50, 30, 40, 10, 20] + 45 → [50, 30, 45, 10, 20, 40].", conceptId: "daa-h-insert" },
+      { label: "Delete root", text: "Last to root, sink down with the larger child. O(log n).", conceptId: "daa-h-delete" },
+      { label: "Build", text: "Heapify from n/2 − 1 down to 0: [4, 10, 3, 5, 1] → [10, 5, 3, 4, 1]. O(n).", conceptId: "daa-h-build" },
+      { label: "Heapsort", text: "Build, then swap root to the end and heapify the rest. O(n log n), O(1) space.", conceptId: "daa-h-sort" },
+      { label: "Size-k heap", text: "Max heap of size k keeps the k smallest; its top is the kth smallest. O(n log k).", conceptId: "daa-h-k" },
+      { label: "Merge K lists", text: "Min heap of list heads: pop the smallest, push its next. 1 → 4, 2 → 5, 3 → 6 → 1 → 2 → 3 → 4 → 5 → 6. O(N log K).", conceptId: "daa-h-merge" },
+      { label: "Second smallest", text: "Build a min heap, remove the root, heapify: [6, 2, 9, 4] → 4.", conceptId: "daa-h-second" },
+    ],
+    quickCheck: [
+      qc("dheaps-qc1", "In an array heap, the left child of index i is at:", ["i/2", "2i+1", "2i+2", "i−1"], 1, "With the root at index 0, the children of i are 2i + 1 (left) and 2i + 2 (right), and the parent is (i − 1) / 2."),
+      qc("dheaps-qc2", "Building a heap bottom-up from n elements takes:", ["O(n)", "O(n log n)", "O(log n)", "O(n²)"], 0, "Leaves are already heaps, so only internal nodes from n/2 − 1 down to 0 are heapified; the total work is O(n)."),
+      qc("dheaps-qc3", "To find the kth largest element efficiently, we keep a:", ["Max heap of size n", "Min heap of size k", "Stack of size k", "Queue of size k"], 1, "It mirrors the kth smallest (a max heap of size k): to keep the k largest, the heap must throw out the smallest, so it is a min heap whose top is the kth largest."),
+    ],
+  },
+];
+
+checkTopics(dheapsTopics, dheapsQuestions);

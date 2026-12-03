@@ -67,6 +67,16 @@ import { qhcfQuestions } from "./qhcf";
 import { qhcfTopics } from "./qhcfTopic";
 import { qmultQuestions } from "./qmult";
 import { qmultTopics } from "./qmultTopic";
+import { dprefixQuestions } from "./dprefix";
+import { dprefixTopics } from "./dprefixTopic";
+import { dlistsQuestions } from "./dlists";
+import { dlistsTopics } from "./dlistsTopic";
+import { dstacksQuestions } from "./dstacks";
+import { dstacksTopics } from "./dstacksTopic";
+import { dtreesQuestions } from "./dtrees";
+import { dtreesTopics } from "./dtreesTopic";
+import { dheapsQuestions } from "./dheaps";
+import { dheapsTopics } from "./dheapsTopic";
 
 export const subjects: Subject[] = [
   {
@@ -154,6 +164,14 @@ export const subjects: Subject[] = [
     footnote: "Progress is saved in this browser only.",
     topics: [...qclassTopics, ...qunitTopics, ...qremTopics, ...qdivTopics, ...qfactorsTopics, ...qhcfTopics, ...qmultTopics],
   },
+  {
+    id: "daa",
+    slug: "design-and-analysis-of-algorithms",
+    title: "Design and Analysis of Algorithms",
+    lede: "Revise one concept at a time: watch the algorithm run step by step, read the answer-key wording, then open the questions that test it.",
+    footnote: "Progress is saved in this browser only.",
+    topics: [...dprefixTopics, ...dlistsTopics, ...dstacksTopics, ...dtreesTopics, ...dheapsTopics],
+  },
 ];
 
 export const subjectById = Object.fromEntries(subjects.map((subject) => [subject.id, subject])) as Record<
@@ -166,7 +184,7 @@ export const subjectBySlug = Object.fromEntries(subjects.map((subject) => [subje
   Subject
 >;
 
-export const questions: Question[] = [...webQuestions, ...genaiQuestions, ...aimodelsQuestions, ...productivityQuestions, ...customgptQuestions, ...rcatfQuestions, ...templatesQuestions, ...pyintroQuestions, ...pyvarsQuestions, ...pyinputQuestions, ...pystringsQuestions, ...pyopsQuestions, ...pylogicQuestions, ...pyifQuestions, ...pynestedQuestions, ...ennounsQuestions, ...endeterminersQuestions, ...ensvaQuestions, ...ensentenceQuestions, ...enparagraphQuestions, ...enemailQuestions, ...enreadingQuestions, ...mnumsysQuestions, ...mconvertQuestions, ...msignedQuestions, ...mbitwiseQuestions, ...mgcdQuestions, ...qclassQuestions, ...qunitQuestions, ...qremQuestions, ...qdivQuestions, ...qfactorsQuestions, ...qhcfQuestions, ...qmultQuestions];
+export const questions: Question[] = [...webQuestions, ...genaiQuestions, ...aimodelsQuestions, ...productivityQuestions, ...customgptQuestions, ...rcatfQuestions, ...templatesQuestions, ...pyintroQuestions, ...pyvarsQuestions, ...pyinputQuestions, ...pystringsQuestions, ...pyopsQuestions, ...pylogicQuestions, ...pyifQuestions, ...pynestedQuestions, ...ennounsQuestions, ...endeterminersQuestions, ...ensvaQuestions, ...ensentenceQuestions, ...enparagraphQuestions, ...enemailQuestions, ...enreadingQuestions, ...mnumsysQuestions, ...mconvertQuestions, ...msignedQuestions, ...mbitwiseQuestions, ...mgcdQuestions, ...qclassQuestions, ...qunitQuestions, ...qremQuestions, ...qdivQuestions, ...qfactorsQuestions, ...qhcfQuestions, ...qmultQuestions, ...dprefixQuestions, ...dlistsQuestions, ...dstacksQuestions, ...dtreesQuestions, ...dheapsQuestions];
 
 export const questionById: Record<string, Question> = Object.fromEntries(
   questions.map((question) => [question.id, question]),

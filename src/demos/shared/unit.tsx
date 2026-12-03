@@ -6,15 +6,16 @@ import { createContext, useContext } from "react";
  * Subjects in UPGRADED get the light panels, the new colours and the teaching challenges.
  * Add a subject here when its demos have been upgraded.
  */
-export type SubjectKey = "py" | "m" | "en" | "ai" | "qa";
+export type SubjectKey = "py" | "m" | "en" | "ai" | "qa" | "daa";
 
-export const UPGRADED: ReadonlySet<SubjectKey> = new Set<SubjectKey>(["py", "qa"]);
+export const UPGRADED: ReadonlySet<SubjectKey> = new Set<SubjectKey>(["py", "qa", "daa"]);
 
 export const UnitContext = createContext<{ subject: SubjectKey | null; upgraded: boolean }>({ subject: null, upgraded: false });
 
 export const useUnit = () => useContext(UnitContext);
 
 export function subjectOfKey(key: string): SubjectKey | null {
+  if (/^daa-/.test(key)) return "daa";
   if (/^py-/.test(key)) return "py";
   if (/^q-/.test(key)) return "qa";
   if (/^m-/.test(key)) return "m";

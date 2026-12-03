@@ -48,9 +48,14 @@ export type TopicId =
   | "qdiv"
   | "qfactors"
   | "qhcf"
-  | "qmult";
+  | "qmult"
+  | "dprefix"
+  | "dlists"
+  | "dstacks"
+  | "dtrees"
+  | "dheaps";
 
-export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "aptitude";
+export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "aptitude" | "daa";
 
 export type Level = "L1" | "L2" | "L3";
 

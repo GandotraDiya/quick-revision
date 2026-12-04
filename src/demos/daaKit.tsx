@@ -19,9 +19,39 @@ export type Frame<S> = {
   /** Pseudocode line(s) that run in this step (0-based). -1 for none. */
   line: number | number[];
   caption: string;
+  /** The reasoning behind this step (why it is safe, why this branch, why it can stop), not just what happens. */
+  why?: string;
   vars: [string, string | number][];
   state: S;
 };
+
+/**
+ * The concept behind a demo, shown above the steps so the student reads the idea before watching it run:
+ * `idea` = the one insight the algorithm is built on, `correct` = why it always gives the right answer
+ * (the invariant), `cost` = where its running time comes from.
+ */
+export type Idea = { idea: string; correct: string; cost?: string };
+
+export function DzIdea({ idea }: { idea: Idea }) {
+  return (
+    <section className="dz-idea" aria-label="Key idea" data-proof="idea">
+      <p>
+        <b>Key idea</b>
+        {idea.idea}
+      </p>
+      <p>
+        <b>Why it works</b>
+        {idea.correct}
+      </p>
+      {idea.cost ? (
+        <p>
+          <b>Cost</b>
+          {idea.cost}
+        </p>
+      ) : null}
+    </section>
+  );
+}
 
 /* ----------------------------------------------------------------- input parsing */
 
@@ -265,6 +295,11 @@ function Player<S>({
       </div>
       <div className="dz-draw">{render(frame, steps.index, frames)}</div>
       <StepPlayer steps={steps} caption={frame.caption} label="Algorithm steps" />
+      {frame.why ? (
+        <p className="dz-why" aria-live="polite">
+          <b>Why</b> {frame.why}
+        </p>
+      ) : null}
       <label className="dz-speed">
         <span>Speed</span>
         <input type="range" min={1} max={5} step={1} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} aria-valuetext={["very slow", "slow", "normal", "fast", "very fast"][speed - 1]} />
@@ -299,11 +334,14 @@ export function AlgoDemo<S>({
   challenges,
   runKey,
   isDefault,
+  idea,
 }: {
   topicId: TopicId;
   conceptId: string;
   title: string;
   caption: string;
+  /** The concept behind the steps (key idea, why it is correct, cost), shown above the drawing. */
+  idea?: Idea;
   code: string;
   codeLabel?: string;
   frames: Frame<S>[];
@@ -332,6 +370,7 @@ export function AlgoDemo<S>({
           </>
         }
       >
+        {idea ? <DzIdea idea={idea} /> : null}
         <Player key={runKey} frames={frames} code={code} codeLabel={codeLabel} render={render} headline={headline} onMoved={onMoved} />
       </DemoFrame>
       <PracticeDock topicId={topicId} conceptId={conceptId} revealed={revealed} items={challenges} />

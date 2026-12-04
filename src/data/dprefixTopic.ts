@@ -13,15 +13,18 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-prefix",
         title: "Prefix sum array and range queries",
-        summary: "prefix[i] is the sum of arr[0..i]. Build it once in O(n); then any range sum is one subtraction.",
+        summary: "Problem: many range-sum queries on one array. Idea: store running totals once, prefix[i] = sum of arr[0..i]. A range sum is then the difference of two totals: O(n) to build, O(1) per query.",
         demo: "daa-p-prefix",
         definition: {
           term: "Prefix sum array",
-          text: "A prefix sum array stores at index i the sum of arr[0..i], so prefix[i] = prefix[i-1] + arr[i]. It lets any range sum be found in O(1): Sum(l, r) = prefix[r] − prefix[l−1].",
+          text: "A prefix sum array stores at index i the sum of arr[0..i]. Each cell reuses the one before it, prefix[i] = prefix[i-1] + arr[i], so the whole array is built in one pass. A range l..r is “everything up to r” minus “everything before l”, so Sum(l, r) = prefix[r] − prefix[l−1]: the shared start cancels and only arr[l..r] is left.",
           syntax: "Sum(l, r) = prefix[r] − prefix[l−1]",
         },
+        deeper:
+          "Why it is correct: prefix[r] = arr[0] + … + arr[l−1] + arr[l] + … + arr[r], and prefix[l−1] = arr[0] + … + arr[l−1]. Subtracting removes exactly the first l elements, leaving arr[l] + … + arr[r]. Why it is faster: looping over a range costs up to n additions, and it is paid again for every query, so q queries cost O(n·q). Prefix sums pay n − 1 additions once and then 1 subtraction per query, O(n + q). For n = q = 10⁵ that is about 10¹⁰ steps against 2 × 10⁵. The trade-off is O(n) extra space for the prefix array, and it only works while the array does not change.",
         memory: [
-          "Complexity: O(n) to build, O(1) per query.",
+          "Complexity: O(n) to build (one addition per cell), O(1) per query (one subtraction).",
+          "Why: prefix[r] − prefix[l−1] cancels the shared part arr[0..l−1].",
           "arr = [3, 1, 4, 2] → prefix = [3, 4, 8, 10].",
           "arr = [4, 2, 7, 1, 5, 3] → prefix = [4, 6, 13, 14, 19, 22]. Sum(1, 3) = 14 − 4 = 10. Sum(2, 5) = 22 − 6 = 16.",
           "When l = 0, Sum(0, r) is just prefix[r].",
@@ -48,15 +51,16 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-suffix",
         title: "Suffix sum array",
-        summary: "suffix[i] is the sum of arr[i..n-1]. It is built from the right, and a range sum is again one subtraction.",
+        summary: "The mirror of prefix sums: suffix[i] is the sum of arr[i..n-1]. Each cell reuses the one to its right, so it is built from the right in O(n), and a range sum is again one subtraction, O(1).",
         demo: "daa-p-suffix",
         definition: {
           term: "Suffix sum array",
-          text: "A suffix sum array stores, at each index i, the sum of arr[i..n-1]. After one pass, any range sum is found with one subtraction instead of a loop.",
+          text: "A suffix sum array stores, at each index i, the sum of arr[i..n-1]. It is built from the right because suffix[i] = suffix[i+1] + arr[i] needs the cell on its right first. A range l..r is “everything from l to the end” minus “everything after r”, so Sum(l, r) = suffix[l] − suffix[r+1]: the shared tail cancels.",
           syntax: "Sum(l, r) = suffix[l] − suffix[r+1]",
         },
         memory: [
-          "Complexity: building O(n); each query O(1).",
+          "Complexity: building O(n) (one addition per cell); each query O(1) (one subtraction).",
+          "Why: suffix[l] − suffix[r+1] cancels the shared tail arr[r+1..n-1].",
           "Build from the right: suffix[n-1] = arr[n-1], then i = n-2 down to 0.",
           "arr = [2, 4, 1, 3] → suffix = [10, 8, 4, 3].",
           "Sum(1, 2) = suffix[1] − suffix[3] = 8 − 3 = 5.",
@@ -83,15 +87,17 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-equil",
         title: "Equilibrium index with a running prefix sum",
-        summary: "Keep leftSum as you walk. The right sum is total − leftSum − a[i], so one pass finds the balance point.",
+        summary: "Find an index whose left sum equals its right sum. Keep leftSum as a running total; the right side is never added up, because it is just total − leftSum − a[i]. One pass, O(n), instead of O(n²).",
         demo: "daa-p-equil",
         definition: {
           term: "Equilibrium index",
-          text: "An index where the sum of elements on its left equals the sum on its right. If total is the sum of all elements and leftSum is the sum before index i, then the right sum is total − leftSum − a[i].",
+          text: "An index where the sum of elements on its left equals the sum on its right (a[i] itself is on neither side). Every element is left of i, at i, or right of i, so leftSum + a[i] + rightSum = total. Rearranged, rightSum = total − leftSum − a[i]: once total is known, the right side costs two subtractions instead of a loop.",
           syntax: "rightSum = total − leftSum − a[i]",
         },
+        deeper:
+          "Naive method: for every i, add up the left side and the right side from scratch. That is about n additions per index, O(n²) in all. The running-sum method adds each element to leftSum exactly once as the pivot passes it, and gets rightSum from the total, so it is one pass for the total plus one pass for the pivot: O(n) time and O(1) extra space. It is correct because the identity leftSum + a[i] + rightSum = total holds at every i, and every index is tried in order, so the first balancing index is returned and −1 only when none balances.",
         memory: [
-          "Complexity: O(n) time, O(1) extra space.",
+          "Complexity: O(n) time, O(1) extra space; adding both sides afresh at every i would be O(n²).",
           "a = [1, 3, 5, 2, 2], total = 13.",
           "i = 2: leftSum = 4, rightSum = 13 − 4 − 5 = 4 → equilibrium index 2.",
           "a[i] itself is on neither side.",
@@ -105,15 +111,18 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-window",
         title: "Sliding window of fixed size k",
-        summary: "Slide a block of k consecutive elements one step at a time: add the new element and remove the one that leaves.",
+        summary: "For every block of k consecutive elements: neighbouring blocks share k − 1 elements, so slide the block one step by adding the element that enters and removing the one that leaves. O(n) instead of O(n·k).",
         demo: "daa-p-window",
         definition: {
           term: "Sliding window",
-          text: "A sliding window keeps a block of consecutive elements and moves it one step at a time, updating the result by adding the new element and removing the old one. It is used for contiguous subarrays of fixed size k.",
+          text: "A sliding window keeps a block of k consecutive elements and moves it one step at a time. Two neighbouring windows differ in only two elements, so the new sum is the old sum + the element entering − the element leaving, instead of re-adding all k. It is used for contiguous subarrays of fixed size k (maximum, minimum or count of window sums).",
           syntax: "window = window + a[i] − a[i−k]",
         },
+        deeper:
+          "Why the update is correct: if window = a[i−k] + … + a[i−1], then window + a[i] − a[i−k] = a[i−k+1] + … + a[i], which is exactly the next window. The loop produces all n − k + 1 windows, so the max, min or count is taken over every window; sliding saves work but never skips a window. Cost: k additions for the first window, then 2 operations for each of the other n − k windows, so O(n). The brute force re-adds k elements for each of the n − k + 1 windows, O(n·k). For n = 10⁵ and k = 10³ that is about 10⁸ steps against 2 × 10⁵.",
         memory: [
-          "Complexity: O(n) time, O(1) extra space; the brute force is O(n·k).",
+          "Complexity: O(n) time, O(1) extra space; the brute force is O(n·k) because it re-adds k elements per window.",
+          "Why: neighbouring windows share k − 1 elements, so only the one entering and the one leaving change.",
           "[2, 1, 5, 1, 3, 2], k = 3: window sums 8, 7, 9, 6 → maximum = 9 (elements 5, 1, 3).",
           "[4, 2, 7, 1, 3], k = 2: windows 6, 9, 8, 4 → minimum sum = 4 (elements 1 and 3).",
           "[3, 1, 4, 2, 5], k = 3, T = 9: sums 8, 7, 11 → count = 1.",
@@ -139,16 +148,19 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-pair",
         title: "Two pointers on a sorted array: pair sum",
-        summary: "Start with l at the left end and r at the right end. Too small → move l right; too big → move r left.",
+        summary: "Find two values that add up to S in a sorted array. Start l at the left end and r at the right end. Too small → move l right; too big → move r left. Each move rules out one value for good, so one pass, O(n), replaces checking all O(n²) pairs.",
         demo: "daa-p-pair",
         definition: {
           term: "Two-pointer pair sum",
-          text: "In a sorted array, a pointer at each end can move inwards: if the sum is too small, move the left pointer right; if too large, move the right pointer left. The array must be sorted, so no pair is skipped.",
+          text: "In a sorted array, put l at the smallest value and r at the largest. If a[l] + a[r] < S, then a[l] is too small even with the largest partner, so move l right. If a[l] + a[r] > S, then a[r] is too big even with the smallest partner, so move r left. Sorting is what makes each move safe: no possible pair is ever skipped.",
           syntax: "sum < S → l = l + 1;  sum > S → r = r − 1",
         },
+        deeper:
+          "Correctness argument: a value is thrown away only when it cannot be part of any pair with sum S. When sum < S, every remaining partner of a[l] is at most a[r], so a[l] + (any partner) ≤ a[l] + a[r] < S. When sum > S, every remaining partner of a[r] is at least a[l], so a[r] + (any partner) ≥ a[l] + a[r] > S. So if a valid pair exists, neither of its values is ever dropped, and the pointers must meet it before they meet each other. Cost: every step moves l or r one place inwards, so there are at most n − 1 steps: O(n). Two nested loops check n(n − 1)/2 pairs: for n = 1000 that is 499,500 checks against at most 999. If the array is not sorted, sorting first costs O(n log n), which is still better than O(n²).",
         memory: [
-          "Complexity: O(n) time, O(1) extra space.",
-          "Condition: the array must be sorted.",
+          "Complexity: O(n) time, O(1) extra space (at most n − 1 pointer moves).",
+          "Condition: the array must be sorted, otherwise a move can skip the answer.",
+          "Why: too small → a[l] fails even with the biggest partner; too big → a[r] fails even with the smallest.",
           "Checking every pair is O(n²); for n = 1000, about 500,000 pair checks vs at most 999 pointer moves.",
           "a = [1, 3, 4, 6, 9], S = 10: 1 + 9 = 10 → pair (1, 9) found in the first step.",
         ],
@@ -174,14 +186,17 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-inplace",
         title: "Two pointers in place: remove duplicates, reverse",
-        summary: "Slow and fast pointers keep the unique part at the front; swapping the two ends reverses the array. Both use O(1) extra space.",
+        summary: "Change the array without a second array. Remove duplicates: fast scans ahead and slow marks the end of the unique part. Reverse: swap mirror pairs from the two ends inwards. Both O(n) time, O(1) extra space.",
         demo: "daa-p-inplace",
         definition: {
           term: "In-place two pointers",
-          text: "In a sorted array, duplicates are next to each other: a slow pointer marks the end of the unique part while a fast pointer scans ahead. To reverse, swap the first and last elements, then move both pointers inwards until they meet.",
+          text: "In a sorted array, copies of a value sit next to each other, so a value is new exactly when it differs from the last value kept, a[slow]. A fast pointer scans ahead and each new value is copied to a[slow + 1]; a[0..slow] always holds the unique values so far. To reverse, note that index i must end up at n − 1 − i: swap a[l] with its mirror a[r], then move both pointers inwards until they meet.",
         },
+        deeper:
+          "Remove duplicates is correct because of an invariant: after every step, a[0..slow] holds each value seen so far exactly once, in order. A copy never destroys unread data, because slow never passes fast. It needs a sorted array: on [1, 2, 1] the second 1 differs from a[slow] = 2 and would be kept. Reverse is correct because, before each swap, everything outside l..r is already in its final place; each swap fixes one more mirror pair, and stopping when l ≥ r means no pair is swapped twice (which would undo it). Both scan the array once, O(n), and use only a couple of index variables, O(1) extra space, compared with O(n) for building a new array.",
         memory: [
           "Complexity: O(n) time, O(1) extra space (both algorithms).",
+          "Why compare only with a[slow]: the array is sorted, so a repeat can only be a repeat of the last value kept.",
           "a = [1, 1, 2, 3, 3, 3, 4] → first 4 positions become [1, 2, 3, 4]; returns 4.",
           "Remove duplicates returns slow + 1, the number of unique elements.",
           "Reverse [10, 20, 30, 40, 50]: swap 10↔50, swap 20↔40, l = r = 2 stops → [50, 40, 30, 20, 10].",

@@ -36,6 +36,14 @@
 .dz-big b { color: var(--accent-strong); }
 .dz-note-line { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
+/* Key idea (above the steps) and the Why line (under each step's caption): the concept, not just the moves. */
+.dz-idea { display: grid; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--accent); border-left-width: 4px; border-radius: 12px; background: var(--accent-soft); }
+.dz-idea p { margin: 0; color: var(--ink); font-size: 0.95rem; line-height: 1.5; }
+.dz-idea b { display: inline-block; min-width: 7.5em; margin-right: 6px; color: var(--accent-strong); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+@media (max-width: 560px) { .dz-idea b { display: block; min-width: 0; } }
+.dz-why { margin: 0; padding: 8px 12px; border-left: 4px solid var(--look-fill); border-radius: 8px; background: var(--look-soft); color: var(--ink); font-size: 0.95rem; line-height: 1.5; }
+.dz-why b { margin-right: 4px; color: var(--look); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+
 /* Speed slider. */
 .dz-speed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--ink-2); }
 .dz-speed input { flex: 1 1 140px; max-width: 240px; accent-color: var(--accent); min-height: 36px; }

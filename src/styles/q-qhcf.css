@@ -1,0 +1,6 @@
+/* HCF and LCM: the prime-power table (lowest power → HCF, highest power → LCM). */
+.qh-pow th, .qh-pow td { text-align: center; }
+.qh-pow tbody th { background: var(--sunken); color: var(--ink-2); font-weight: 700; }
+.qh-pow td.qh-extra { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
+.qh-pow tr.qh-pow-total td, .qh-pow tr.qh-pow-total th { border-top: 2px solid var(--line-strong); font-weight: 700; }
+.qh-pow-note { padding: 6px 10px; border-top: 1px solid var(--line); }

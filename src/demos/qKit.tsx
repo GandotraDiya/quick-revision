@@ -262,6 +262,19 @@ export function QChips({ items, label }: { items: { text: ReactNode; tone?: stri
   );
 }
 
+/**
+ * The one idea that links every concept in a topic, plus what this concept does with it. Shown at the top of
+ * each demo in the topic, so the demos read as one story instead of separate tricks.
+ * Example: idea="the nth multiple of 9 is n groups of 9", children="Here we compare two group counts."
+ */
+export function QIdea({ idea, children }: { idea: ReactNode; children?: ReactNode }) {
+  return (
+    <p className="qm-idea" data-proof="idea">
+      <b>Same idea in every question here:</b> {idea}. {children ? <span>{children}</span> : null}
+    </p>
+  );
+}
+
 /** Toolbar row at the top of a stage (Replay etc.). */
 export function QBar({ children }: { children: ReactNode }) {
   return <div className="qa-bar">{children}</div>;

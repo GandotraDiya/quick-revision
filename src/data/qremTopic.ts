@@ -9,27 +9,40 @@ export const qremTopics: Topic[] = [
   {
     id: "qrem",
     title: "Remainders and Remainder Cycles",
-    summary: "Reducing large powers with remainders: the 1 and −1 shortcut, a known power ≡ 1, remainder cycles, power cycles vs remainder cycles, and LCM + r.",
+    summary: "One idea runs through the topic: a remainder is what is left after removing whole groups of the divisor, so whole groups can always be thrown away. The 1 and −1 shortcut, a known power ≡ 1, remainder cycles, power cycles vs remainder cycles, and LCM + r.",
     counts: { total: 6, foundational: 2, applied: 4, important: 3 },
     concepts: [
       {
         id: "q-rm-shortcut",
         title: "The 1 and −1 shortcut",
-        summary: "If a ≡ r (mod m) then aⁿ ≡ rⁿ (mod m). Write the base as divisor + 1 or divisor − 1 and the power is easy.",
+        summary: "Throw away the whole groups of m: if a ≡ r (mod m) then aⁿ ≡ rⁿ (mod m). Write the base as groups of the divisor + 1 or − 1 and the power is easy.",
         demo: "q-rm-shortcut",
         definition: {
           term: "Remainder shortcut",
-          text: "If a ≡ r (mod m), then aⁿ ≡ rⁿ (mod m). Choosing r as 1 or −1 makes large powers very easy to reduce.",
+          text: "If a ≡ r (mod m), then aⁿ ≡ rⁿ (mod m). Choosing r as 1 or −1 makes large powers very easy to reduce. Why: a is whole groups of m plus r, and when you multiply, every part with a group in it is still whole groups of m, so only rⁿ is left over.",
         },
         memory: [
           "7 = 6 + 1, so 7 ≡ 1 (mod 6): 7¹⁰⁰ ≡ 1.",
           "5 = 6 − 1, so 5 ≡ −1 (mod 6): 5⁴⁰ ≡ (−1)⁴⁰ = 1.",
           "Odd power of −1 gives −1: 5⁴¹ ≡ −1 ≡ 5.",
           "2 ≡ −1 (mod 3): 2⁶⁰ ≡ 1, so 2⁶⁰ − 1 is divisible by 3.",
+          "Check: 7, 49, 343, 2401 all leave 1 when divided by 6.",
         ],
         syntax: "a ≡ r (mod m)  ⇒  aⁿ ≡ rⁿ (mod m)\n1ⁿ = 1\n(−1)ⁿ = 1 if n is even, −1 if n is odd\n−1 ≡ m − 1 (mod m)",
         syntaxLabel: FORMULA,
         comparisons: [
+          {
+            title: "One idea, five questions",
+            headers: ["Concept", "Which whole groups you throw away", "Example"],
+            rows: [
+              ["The 1 and −1 shortcut", "The base is groups of m, plus or minus 1, so it acts like 1 or −1", "7 = 6 + 1 → 7¹⁰⁰ ≡ 1 (mod 6)"],
+              ["Known power ≡ 1", "That power is groups of m plus 1, so it drops out", "5¹⁰ = 5⁶ × 5⁴ ≡ 5⁴ = 625 → 2"],
+              ["Remainder cycles", "Keep only the remainder at each hop; they must repeat", "3 mod 7: 3, 2, 6, 4, 5, 1 → 3¹⁰⁰ ≡ 4"],
+              ["Power vs remainder cycle", "Groups of 10 give the units digit; groups of m give another cycle", "3⁴⁵: units digit 3; 3⁴⁵ ≡ 3 (mod 8)"],
+              ["LCM + r", "Number − r is whole groups of every divisor", "LCM 60 + 4 = 64"],
+            ],
+            memory: "Throw away whole groups of the divisor; only what is left over matters.",
+          },
           {
             title: "Base ≡ 1 vs base ≡ −1",
             headers: ["", "Base ≡ 1", "Base ≡ −1"],
@@ -47,11 +60,11 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-known",
         title: "Using a known power ≡ 1",
-        summary: "When some power of the base is ≡ 1, split the big power into that power times a small leftover.",
+        summary: "When some power of the base is whole groups of the divisor plus 1 (≡ 1), it drops out. Split the big power into that power times a small leftover.",
         demo: "q-rm-known",
         definition: {
           term: "Known power ≡ 1",
-          text: "If a power such as 5⁶ is ≡ 1 (mod 7), split the large power into 5⁶ times a smaller power. The 5⁶ part becomes 1, so only the smaller power is left to work out.",
+          text: "If a power such as 5⁶ is ≡ 1 (mod 7), split the large power into 5⁶ times a smaller power. The 5⁶ part is whole groups of 7 plus 1, so it acts like 1, and only the smaller power is left to work out.",
         },
         memory: ["5¹⁰ = 5⁶ × 5⁴ ≡ 1 × 5⁴ (mod 7).", "5⁴ = 625.", "625 = 7 × 89 + 2 → remainder 2."],
         syntax: "5¹⁰ = 5⁶ × 5⁴\n    ≡ 1 × 5⁴ (mod 7)\n    = 625 = 7 × 89 + 2  → 2",
@@ -62,11 +75,11 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-cycles",
         title: "Remainder cycles",
-        summary: "The remainders of a number’s powers repeat in a cycle. Divide the exponent by the cycle length and use the remainder.",
+        summary: "Each power’s remainder is the last remainder × the base, with the groups of the divisor thrown away. Only so many remainders exist, so they repeat in a cycle. Divide the exponent by the cycle length and use the remainder.",
         demo: "q-rm-cycles",
         definition: {
           term: "Remainder cycle",
-          text: "When a number’s powers are divided by 7, the remainders repeat in a cycle. Finding the cycle length lets us reduce a large exponent.",
+          text: "When a number’s powers are divided by 7, the remainders repeat in a cycle. Finding the cycle length lets us reduce a large exponent. Why it repeats: each remainder is the last one × 3, with the 7s thrown away (2 × 3 = 6, 6 × 3 = 18 = 14 + 4), and there are only 7 possible remainders.",
         },
         memory: ["3 mod 7: 3, 2, 6, 4, 5, 1 (length 6).", "100 ÷ 6 = 16 remainder 4.", "3¹⁰⁰ ≡ 3⁴ ≡ 4 (mod 7)."],
         syntax: "1. list base¹, base², … mod m until it reaches 1\n2. cycle length L\n3. exponent ÷ L → remainder r\n4. answer = base^r mod m",
@@ -85,7 +98,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-vs",
         title: "Power cycle vs remainder cycle",
-        summary: "A power cycle is the remainder on division by 10 (the units digit). A remainder cycle uses another divisor, so its length can differ.",
+        summary: "Same idea, different group size. Throwing away groups of 10 leaves the units digit (the power cycle). Throwing away groups of another divisor gives a remainder cycle, whose length can differ.",
         demo: "q-rm-vs",
         definition: {
           term: "Power vs remainder cycle",
@@ -113,7 +126,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-lcm",
         title: "Same remainder with several divisors: LCM + r",
-        summary: "If a number leaves remainder r with each divisor, number − r is a common multiple. The smallest such number is LCM + r.",
+        summary: "If a number leaves remainder r with each divisor, number − r is whole groups of every divisor: a common multiple. The smallest such number is LCM + r.",
         demo: "q-rm-lcm",
         definition: {
           term: "LCM + r",

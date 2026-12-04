@@ -424,7 +424,7 @@ export function ScenePlayer({
   end,
   challenges,
   startProp,
-  voice = false,
+  voice = true,
 }: {
   topicId: TopicId;
   conceptId: string;
@@ -438,7 +438,7 @@ export function ScenePlayer({
   challenges: Challenge[];
   /** The scene's prop before the first sentence card arrives (e.g. "dim"). */
   startProp?: string;
-  /** Offer the 🔊 Sound toggle: lines are read aloud with the browser's built-in speech. */
+  /** Offer the 🔊 Sound toggle (on for every English scene; pass false to hide it): lines are read aloud with the browser's built-in speech. */
   voice?: boolean;
 }) {
   const asks = script.filter((b): b is Extract<Beat, { ask: CastId }> => "ask" in b);

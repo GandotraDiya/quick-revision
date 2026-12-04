@@ -14,12 +14,13 @@ function prefixFrames(arr: number[], l: number, r: number): Frame<BuildState>[] 
   arr.forEach((value, i) => p.push(i === 0 ? value : p[i - 1] + value));
   const partial = (upto: number) => p.map((value, i) => (i <= upto ? value : null));
   const frames: Frame<BuildState>[] = [
-    { line: 0, caption: `prefix[0] = arr[0] = ${arr[0]}.`, vars: [["n", n], ["i", 0], ["prefix[i]", p[0]]], state: { built: partial(0), i: 0, query: false } },
+    { line: 0, caption: `prefix[0] = arr[0] = ${arr[0]}.`, why: "prefix[i] means “the sum of arr[0] … arr[i]”. With only one element, that sum is the element itself.", vars: [["n", n], ["i", 0], ["prefix[i]", p[0]]], state: { built: partial(0), i: 0, query: false } },
   ];
   for (let i = 1; i < n; i++) {
     frames.push({
       line: [1, 2],
       caption: `i = ${i}: prefix[${i}] = prefix[${i - 1}] + arr[${i}] = ${p[i - 1]} + ${arr[i]} = ${p[i]}.`,
+      why: `prefix[${i - 1}] already holds arr[0] + … + arr[${i - 1}], so we reuse it and add just one new element instead of adding ${i + 1} numbers again. That reuse is why building takes only n − 1 additions.`,
       vars: [["n", n], ["i", i], ["prefix[i]", p[i]]],
       state: { built: partial(i), i, query: false },
     });
@@ -28,6 +29,10 @@ function prefixFrames(arr: number[], l: number, r: number): Frame<BuildState>[] 
   frames.push({
     line: 3,
     caption: l > 0 ? `Sum(${l}, ${r}) = prefix[${r}] − prefix[${l - 1}] = ${p[r]} − ${p[l - 1]} = ${sum}: one subtraction, no loop.` : `l = 0, so Sum(0, ${r}) = prefix[${r}] = ${sum}.`,
+    why:
+      l > 0
+        ? `prefix[${r}] is arr[0..${r}] and prefix[${l - 1}] is arr[0..${l - 1}]. Their difference removes the shared start arr[0..${l - 1}], leaving exactly arr[${l}..${r}].`
+        : `The range starts at 0, so there is no earlier part to remove: prefix[${r}] is already the answer.`,
     vars: [["l", l], ["r", r], ["prefix[r]", p[r]], ["prefix[l-1]", l > 0 ? p[l - 1] : "–"], ["Sum", sum]],
     state: { built: p, i: -1, query: true },
   });
@@ -70,6 +75,11 @@ export function PrefixDemo() {
       conceptId="daa-p-prefix"
       title="Prefix sums: build once, answer any range"
       caption="The prefix row builds one cell at a time underneath the array. Then pick l and r: the range lights up and Sum(l, r) is one subtraction, prefix[r] − prefix[l−1]. The counter compares looping over each range with prefix sums."
+      idea={{
+        idea: "Do the adding once, up front. prefix[i] stores the total of everything from the start to i, so any range total can be read off instead of re-added.",
+        correct: "A range l..r is “everything up to r” minus “everything before l”. The shared start cancels, so prefix[r] − prefix[l−1] is exactly arr[l] + … + arr[r].",
+        cost: "Building is one pass, O(n). After that each query is one subtraction, O(1). Looping instead costs up to O(n) per query, so with q queries prefix sums turn O(n·q) into O(n + q).",
+      }}
       code={PREFIX_CODE}
       frames={frames}
       runKey={arr.join()}
@@ -165,12 +175,13 @@ function suffixFrames(arr: number[], l: number, r: number): Frame<BuildState>[] 
   for (let i = n - 1; i >= 0; i--) s[i] = i === n - 1 ? arr[i] : s[i + 1] + arr[i];
   const partial = (from: number) => s.map((value, i) => (i >= from ? value : null));
   const frames: Frame<BuildState>[] = [
-    { line: 0, caption: `suffix[${n - 1}] = arr[${n - 1}] = ${arr[n - 1]}: start at the right end.`, vars: [["n", n], ["i", n - 1], ["suffix[i]", s[n - 1]]], state: { built: partial(n - 1), i: n - 1, query: false } },
+    { line: 0, caption: `suffix[${n - 1}] = arr[${n - 1}] = ${arr[n - 1]}: start at the right end.`, why: `suffix[i] means “the sum from arr[i] to the end”. From the last index there is only one element left, so the sum is that element. We start at the right because every other cell depends on the cell to its right.`, vars: [["n", n], ["i", n - 1], ["suffix[i]", s[n - 1]]], state: { built: partial(n - 1), i: n - 1, query: false } },
   ];
   for (let i = n - 2; i >= 0; i--) {
     frames.push({
       line: [1, 2],
       caption: `i = ${i}: suffix[${i}] = suffix[${i + 1}] + arr[${i}] = ${s[i + 1]} + ${arr[i]} = ${s[i]}.`,
+      why: `suffix[${i + 1}] already holds arr[${i + 1}] + … + arr[${n - 1}]. The sum from ${i} to the end is that same sum with arr[${i}] added in front, so one addition is enough.`,
       vars: [["n", n], ["i", i], ["suffix[i]", s[i]]],
       state: { built: partial(i), i, query: false },
     });
@@ -179,6 +190,10 @@ function suffixFrames(arr: number[], l: number, r: number): Frame<BuildState>[] 
   frames.push({
     line: 4,
     caption: r < n - 1 ? `Sum(${l}, ${r}) = suffix[${l}] − suffix[${r + 1}] = ${s[l]} − ${s[r + 1]} = ${sum}.` : `r = n − 1, so Sum(${l}, ${r}) = suffix[${l}] = ${sum}.`,
+    why:
+      r < n - 1
+        ? `suffix[${l}] is arr[${l}..${n - 1}] and suffix[${r + 1}] is arr[${r + 1}..${n - 1}]. Their difference removes the shared tail arr[${r + 1}..${n - 1}], leaving exactly arr[${l}..${r}].`
+        : `The range already runs to the last index, so there is no tail to remove: suffix[${l}] is the answer.`,
     vars: [["l", l], ["r", r], ["suffix[l]", s[l]], ["suffix[r+1]", r < n - 1 ? s[r + 1] : "–"], ["Sum", sum]],
     state: { built: s, i: -1, query: true },
   });
@@ -201,7 +216,12 @@ export function SuffixDemo() {
       topicId="dprefix"
       conceptId="daa-p-suffix"
       title="Suffix sums: the same idea, built from the right"
-      caption="suffix[i] holds the sum from index i to the end. Watch it fill from right to left, then pick l and r: Sum(l, r) = suffix[l] − suffix[r + 1]."
+      caption="suffix[i] holds the sum from index i to the end. Watch it fill from right to left, each cell reusing the one on its right. Then pick l and r: Sum(l, r) = suffix[l] − suffix[r + 1], because the part after r cancels out."
+      idea={{
+        idea: "The mirror image of prefix sums. suffix[i] stores the total from i to the end, so each cell is the cell on its right plus one element.",
+        correct: "A range l..r is “everything from l to the end” minus “everything after r”. The shared tail cancels, so suffix[l] − suffix[r + 1] is exactly arr[l] + … + arr[r].",
+        cost: "One right-to-left pass with one addition per cell builds it in O(n) time and O(n) space. Each range query is then one subtraction, O(1).",
+      }}
       code={SUFFIX_CODE}
       frames={frames}
       runKey={arr.join()}
@@ -266,13 +286,14 @@ function eqFrames(a: number[]): Frame<EqState>[] {
   const total = a.reduce((x, y) => x + y, 0);
   let left = 0;
   const frames: Frame<EqState>[] = [
-    { line: 0, caption: `total = ${a.join(" + ")} = ${total}; leftSum = 0.`, vars: [["total", total], ["leftSum", 0], ["i", "–"], ["rightSum", "–"]], state: { i: -1, left: 0, right: null, found: null, done: false } },
+    { line: 0, caption: `total = ${a.join(" + ")} = ${total}; leftSum = 0.`, why: "Knowing the total once means we never have to add up the right side. Before index 0 there is nothing on the left, so leftSum starts at 0.", vars: [["total", total], ["leftSum", 0], ["i", "–"], ["rightSum", "–"]], state: { i: -1, left: 0, right: null, found: null, done: false } },
   ];
   for (let i = 0; i < a.length; i++) {
     const right = total - left - a[i];
     frames.push({
       line: [1, 2],
       caption: `i = ${i}: rightSum = ${total} − ${left} − ${a[i]} = ${right}.`,
+      why: `Every element is either left of i, at i, or right of i, so left + a[i] + right = total. Rearranged, right = total − left − a[i]: two subtractions instead of adding the ${a.length - i - 1} element${a.length - i - 1 === 1 ? "" : "s"} after i.`,
       vars: [["total", total], ["leftSum", left], ["i", i], ["rightSum", right]],
       state: { i, left, right, found: null, done: false },
     });
@@ -280,6 +301,7 @@ function eqFrames(a: number[]): Frame<EqState>[] {
       frames.push({
         line: 3,
         caption: `leftSum = rightSum = ${left}: the seesaw balances. Return ${i}.`,
+        why: `This is exactly the definition of an equilibrium index. We return the first one found, because the scan goes from left to right.`,
         vars: [["total", total], ["leftSum", left], ["i", i], ["rightSum", right]],
         state: { i, left, right, found: i, done: true },
       });
@@ -289,12 +311,13 @@ function eqFrames(a: number[]): Frame<EqState>[] {
     frames.push({
       line: [3, 4],
       caption: `${left} ≠ ${right}, not balanced, so leftSum = ${left} + ${a[i]} = ${next} and move on.`,
+      why: `When the pivot moves to i + 1, a[${i}] moves onto the left side. Adding it keeps leftSum equal to “sum of everything before the pivot” with one addition, like a running prefix sum.`,
       vars: [["total", total], ["leftSum", next], ["i", i], ["rightSum", right]],
       state: { i, left, right, found: null, done: false },
     });
     left = next;
   }
-  frames.push({ line: 5, caption: "No index balances, so return -1.", vars: [["total", total], ["leftSum", left], ["i", "–"], ["rightSum", "–"]], state: { i: -1, left, right: null, found: null, done: true } });
+  frames.push({ line: 5, caption: "No index balances, so return -1.", why: "Every index from 0 to n − 1 was tried as the pivot and none balanced, so no equilibrium index exists.", vars: [["total", total], ["leftSum", left], ["i", "–"], ["rightSum", "–"]], state: { i: -1, left, right: null, found: null, done: true } });
   return frames;
 }
 
@@ -308,7 +331,12 @@ export function EquilibriumDemo() {
       topicId="dprefix"
       conceptId="daa-p-equil"
       title="Equilibrium index: a seesaw on each index"
-      caption="The pivot moves index by index. The left pan holds leftSum, the right pan holds rightSum = total − leftSum − a[i]. When they are equal the beam is level and that index is the answer."
+      caption="The pivot moves index by index. The left pan holds leftSum, kept as a running total; the right pan is worked out as total − leftSum − a[i] instead of being re-added. When they are equal the beam is level and that index is the answer."
+      idea={{
+        idea: "We never add up the right side. Once the total is known, the right side is whatever is left over: total − leftSum − a[i].",
+        correct: "Left part + a[i] + right part always equals the total, so the formula gives the true right sum at every i. Every index is tried in order, so the first balancing index is found, and −1 is returned only if none balances.",
+        cost: "One pass for the total and one pass for the pivot: O(n) time. Only total and leftSum are stored: O(1) extra space. Adding both sides from scratch at every i would be O(n²).",
+      }}
       code={EQ_CODE}
       frames={frames}
       runKey={a.join()}
@@ -397,6 +425,10 @@ function winFrames(a: number[], k: number, mode: WinMode, T: number): Frame<WinS
     {
       line: mode === "count" ? [0, 1] : 0,
       caption: mode === "count" ? `First window ${a.slice(0, k).join(" + ")} = ${window}. ${window} ${window >= T ? "≥" : "<"} ${T}, so count = ${count}.` : `First window ${a.slice(0, k).join(" + ")} = ${window}; ${name} = ${window}.`,
+      why:
+        mode === "count"
+          ? `The first window has nothing to reuse, so its ${k} elements are added once. It must be tested against T too, or a qualifying first window would be missed.`
+          : `The first window has nothing to reuse, so its ${k} elements are added once. It is the only window seen so far, so it is the ${mode === "max" ? "largest" : "smallest"} so far.`,
       vars: vars("–"),
       state: { start: 0, sums: [...sums], best, bestAt, count, out: null, inn: null, done: false },
     },
@@ -416,6 +448,10 @@ function winFrames(a: number[], k: number, mode: WinMode, T: number): Frame<WinS
     frames.push({
       line: mode === "count" ? [3, 4] : [2, 3],
       caption: `Slide: ${before} + ${a[i]} − ${a[i - k]} = ${window}. ${tail}`,
+      why:
+        k > 1
+          ? `The old window ${i - k}..${i - 1} and the new window ${i - k + 1}..${i} share ${k - 1} element${k - 1 === 1 ? "" : "s"} (${a.slice(i - k + 1, i).join(", ")}). Only a[${i - k}] = ${a[i - k]} leaves and a[${i}] = ${a[i]} enters, so two operations give the new sum instead of re-adding all ${k}.`
+          : `With k = 1 each window is a single element: a[${i - k}] = ${a[i - k]} leaves and a[${i}] = ${a[i]} enters.`,
       vars: vars(i),
       state: { start: i - k + 1, sums: [...sums], best, bestAt, count, out: i - k, inn: i, done: false },
     });
@@ -423,6 +459,7 @@ function winFrames(a: number[], k: number, mode: WinMode, T: number): Frame<WinS
   frames.push({
     line: mode === "count" ? 5 : 4,
     caption: mode === "count" ? `Window sums ${sums.join(", ")}. Return count = ${count}.` : `Window sums ${sums.join(", ")}. Return ${name} = ${best} (elements ${a.slice(bestAt, bestAt + k).join(", ")}).`,
+    why: `There are exactly n − k + 1 = ${n - k + 1} windows of size ${k}, and the loop produced every one of them, so ${mode === "count" ? "the count covers all windows" : `${best} really is the ${mode === "max" ? "largest" : "smallest"} window sum`}. Sliding skips the re-adding, never a window.`,
     vars: vars("–"),
     state: { start: mode === "count" ? n - k : bestAt, sums: [...sums], best, bestAt, count, out: null, inn: null, done: true },
   });
@@ -451,7 +488,12 @@ export function WindowDemo() {
       topicId="dprefix"
       conceptId="daa-p-window"
       title="Sliding window: + the new element, − the old one"
-      caption="The amber frame is the window of k elements. Each slide adds the element that comes in (+) and removes the one that leaves (−). The bars are the window sums; the best one turns green. The counter compares this with re-adding k elements for every window."
+      caption="The amber frame is the window of k elements. Neighbouring windows overlap in k − 1 elements, so each slide only adds the element that comes in (+) and removes the one that leaves (−). The bars are the window sums; the best one turns green. The counter compares this with re-adding k elements for every window."
+      idea={{
+        idea: "Two neighbouring windows share all but two elements. So the next window sum is the old sum + the element entering − the element leaving.",
+        correct: "If window = a[i−k] + … + a[i−1], then window + a[i] − a[i−k] = a[i−k+1] + … + a[i], which is exactly the next window. The loop visits all n − k + 1 windows, so no window is missed.",
+        cost: "k additions for the first window, then 2 operations for each of the other n − k windows: O(n) time, O(1) extra space. Re-adding every window costs k each, O(n·k).",
+      }}
       code={WIN_CODE[mode]}
       codeLabel={mode === "max" ? "Pseudocode (Q12, with max for Q6)" : mode === "min" ? "Pseudocode (Q12)" : "Pseudocode (Q14)"}
       frames={frames}
@@ -548,23 +590,23 @@ function pairFrames(a: number[], S: number): Frame<PairState>[] {
   let l = 0;
   let r = a.length - 1;
   let checks = 0;
-  const frames: Frame<PairState>[] = [{ line: 0, caption: `l = 0 at the smallest (${a[0]}), r = ${r} at the largest (${a[r]}).`, vars: [["l", l], ["r", r], ["sum", "–"], ["S", S]], state: { l, r, sum: null, found: false, done: false, checks } }];
+  const frames: Frame<PairState>[] = [{ line: 0, caption: `l = 0 at the smallest (${a[0]}), r = ${r} at the largest (${a[r]}).`, why: "Because the array is sorted, the two ends give us control: moving l right can only make the sum bigger, and moving r left can only make it smaller. Every candidate pair lies between l and r.", vars: [["l", l], ["r", r], ["sum", "–"], ["S", S]], state: { l, r, sum: null, found: false, done: false, checks } }];
   while (l < r) {
     const sum = a[l] + a[r];
     checks++;
     if (sum === S) {
-      frames.push({ line: [1, 2, 3], caption: `sum = ${a[l]} + ${a[r]} = ${sum} = S: return (${a[l]}, ${a[r]}).`, vars: [["l", l], ["r", r], ["sum", sum], ["S", S]], state: { l, r, sum, found: true, done: true, checks } });
+      frames.push({ line: [1, 2, 3], caption: `sum = ${a[l]} + ${a[r]} = ${sum} = S: return (${a[l]}, ${a[r]}).`, why: `The question only asks for one pair, so we can stop at the first match. It took ${checks} sum${checks === 1 ? "" : "s"}, not every pair.`, vars: [["l", l], ["r", r], ["sum", sum], ["S", S]], state: { l, r, sum, found: true, done: true, checks } });
       return frames;
     }
     if (sum < S) {
-      frames.push({ line: [2, 4], caption: `sum = ${a[l]} + ${a[r]} = ${sum} < ${S}: too small, so move l right.`, vars: [["l", l], ["r", r], ["sum", sum], ["S", S]], state: { l, r, sum, found: false, done: false, checks } });
+      frames.push({ line: [2, 4], caption: `sum = ${a[l]} + ${a[r]} = ${sum} < ${S}: too small, so move l right.`, why: `${a[r]} is the largest value still in play, and even ${a[l]} + ${a[r]} is below ${S}. So ${a[l]} cannot reach ${S} with any partner: it is safe to drop it for good.`, vars: [["l", l], ["r", r], ["sum", sum], ["S", S]], state: { l, r, sum, found: false, done: false, checks } });
       l++;
     } else {
-      frames.push({ line: [2, 5], caption: `sum = ${a[l]} + ${a[r]} = ${sum} > ${S}: too big, so move r left.`, vars: [["l", l], ["r", r], ["sum", sum], ["S", S]], state: { l, r, sum, found: false, done: false, checks } });
+      frames.push({ line: [2, 5], caption: `sum = ${a[l]} + ${a[r]} = ${sum} > ${S}: too big, so move r left.`, why: `${a[l]} is the smallest value still in play, and even ${a[l]} + ${a[r]} is above ${S}. So ${a[r]} is too big with every partner: it is safe to drop it for good.`, vars: [["l", l], ["r", r], ["sum", sum], ["S", S]], state: { l, r, sum, found: false, done: false, checks } });
       r--;
     }
   }
-  frames.push({ line: 6, caption: `l = r = ${l}: the pointers met, so no pair adds up to ${S}.`, vars: [["l", l], ["r", r], ["sum", "–"], ["S", S]], state: { l, r, sum: null, found: false, done: true, checks } });
+  frames.push({ line: 6, caption: `l = r = ${l}: the pointers met, so no pair adds up to ${S}.`, why: "Each move threw away one value that could not be in any answer. When l meets r only one element is left, and a pair needs two, so no valid pair was skipped.", vars: [["l", l], ["r", r], ["sum", "–"], ["S", S]], state: { l, r, sum: null, found: false, done: true, checks } });
   return frames;
 }
 
@@ -591,7 +633,12 @@ export function PairDemo() {
       topicId="dprefix"
       conceptId="daa-p-pair"
       title="Pair sum: l and r walk inwards"
-      caption="l starts at the left end and r at the right end of a sorted array. Too small → l moves right; too big → r moves left; equal → found. The counter compares this with checking every pair in two nested loops."
+      caption="l starts at the left end and r at the right end of a sorted array. Too small → l moves right; too big → r moves left; equal → found. Each move rules out one value for good, which is why one pass is enough. The counter compares this with checking every pair in two nested loops."
+      idea={{
+        idea: "In a sorted array, one comparison can rule out a whole value. If a[l] + a[r] is too small, a[l] is too small even with the biggest partner; if too big, a[r] is too big even with the smallest.",
+        correct: "A value is dropped only when it cannot be part of any pair with sum S. So if a pair exists, its two values are never dropped and the pointers must reach it before they meet.",
+        cost: "Every step moves l or r one place inwards, so there are at most n − 1 steps: O(n) time and O(1) extra space. Nested loops check n(n − 1)/2 pairs: O(n²). (If the array is not sorted, sorting first costs O(n log n).)",
+      }}
       code={PAIR_CODE}
       frames={frames}
       runKey={`${a.join()}|${S}`}
@@ -639,7 +686,7 @@ export function PairDemo() {
       predict={{ question: "a = [1, 3, 4, 6, 9], S = 10. When does Q15's loop find a pair?", options: ["In the first step: 1 + 9 = 10", "In the third step: 4 + 6 = 10"], answer: 0, explain: "1 + 9 already equals 10, so it returns (1, 9) at once. 4 + 6 is another pair with the same sum." }}
       challenges={[
         { kind: "choice", prompt: "a = [1, 3, 4, 6, 9], S = 13. First sum 1 + 9 = 10. What happens next?", options: ["l moves right", "r moves left", "Both stop"], answer: 0, explain: "10 < 13 is too small, so l moves right to a larger value. Then 3 + 9 = 12, then 4 + 9 = 13 found.", hint: "Try the S = 13 chip.", proof: '[data-proof="array"]' },
-        { kind: "choice", prompt: "Why must the array be sorted?", options: ["So moving l right always increases the sum and moving r left always decreases it", "So the pair is always at the two ends"], answer: 0, explain: "Sorted order makes every pointer move safe, so no pair is skipped.", hint: "Think about what a[l + 1] is compared with a[l].", proof: '[data-proof="array"]' },
+        { kind: "choice", prompt: "Why must the array be sorted?", options: ["So moving l right always increases the sum and moving r left always decreases it", "So the pair is always at the two ends"], answer: 0, explain: "Sorted order is what lets one comparison rule out a whole value: a[l] too small even with the largest partner, or a[r] too big even with the smallest. So every pointer move is safe and no pair is skipped.", hint: "Read “Why it works” in the Key idea panel.", proof: '[data-proof="idea"]' },
         { kind: "choice", prompt: "For n = 1000, checking every pair takes about…", options: ["500,000 pair checks", "999 checks", "1,000 checks"], answer: 0, explain: "n(n − 1)/2 ≈ 500,000 for nested loops, vs at most 999 pointer moves.", hint: "Compare the bars in the counter.", proof: '[data-proof="ops"]' },
       ]}
     />
@@ -657,18 +704,18 @@ type IpState = { a: number[]; p1: number; p2: number; swap: [number, number] | n
 function dupFrames(input: number[]): Frame<IpState>[] {
   const a = [...input];
   let slow = 0;
-  const frames: Frame<IpState>[] = [{ line: [0, 1], caption: "slow = 0: a[0] is the start of the unique part.", vars: [["slow", 0], ["fast", "–"], ["a[slow]", a[0]], ["a[fast]", "–"]], state: { a: [...a], p1: 0, p2: -1, swap: null, write: null, done: false } }];
+  const frames: Frame<IpState>[] = [{ line: [0, 1], caption: "slow = 0: a[0] is the start of the unique part.", why: "The rule we keep all the way: a[0..slow] holds each value seen so far exactly once. A single element has no duplicates, so the rule is true at the start.", vars: [["slow", 0], ["fast", "–"], ["a[slow]", a[0]], ["a[fast]", "–"]], state: { a: [...a], p1: 0, p2: -1, swap: null, write: null, done: false } }];
   for (let fast = 1; fast < a.length; fast++) {
     if (a[fast] !== a[slow]) {
-      frames.push({ line: [2, 3], caption: `fast = ${fast}: a[fast] = ${a[fast]} ≠ a[slow] = ${a[slow]}, a new value.`, vars: [["slow", slow], ["fast", fast], ["a[slow]", a[slow]], ["a[fast]", a[fast]]], state: { a: [...a], p1: slow, p2: fast, swap: null, write: null, done: false } });
+      frames.push({ line: [2, 3], caption: `fast = ${fast}: a[fast] = ${a[fast]} ≠ a[slow] = ${a[slow]}, a new value.`, why: `The array is sorted, so all copies of ${a[slow]} sit together and nothing smaller can appear later. A value different from the last unique value a[slow] has therefore never been kept before.`, vars: [["slow", slow], ["fast", fast], ["a[slow]", a[slow]], ["a[fast]", a[fast]]], state: { a: [...a], p1: slow, p2: fast, swap: null, write: null, done: false } });
       slow++;
       a[slow] = a[fast];
-      frames.push({ line: [4, 5], caption: `slow = ${slow}; a[${slow}] = ${a[fast]}. The unique part is now ${show(a.slice(0, slow + 1))}.`, vars: [["slow", slow], ["fast", fast], ["a[slow]", a[slow]], ["a[fast]", a[fast]]], state: { a: [...a], p1: slow, p2: fast, swap: null, write: slow, done: false } });
+      frames.push({ line: [4, 5], caption: `slow = ${slow}; a[${slow}] = ${a[fast]}. The unique part is now ${show(a.slice(0, slow + 1))}.`, why: `Position ${slow} is the first free slot after the unique part. Overwriting it is safe: slow never passes fast, so fast has already read whatever was there.`, vars: [["slow", slow], ["fast", fast], ["a[slow]", a[slow]], ["a[fast]", a[fast]]], state: { a: [...a], p1: slow, p2: fast, swap: null, write: slow, done: false } });
     } else {
-      frames.push({ line: [2, 3], caption: `fast = ${fast}: a[fast] = a[slow] = ${a[fast]}, a duplicate: skip it.`, vars: [["slow", slow], ["fast", fast], ["a[slow]", a[slow]], ["a[fast]", a[fast]]], state: { a: [...a], p1: slow, p2: fast, swap: null, write: null, done: false } });
+      frames.push({ line: [2, 3], caption: `fast = ${fast}: a[fast] = a[slow] = ${a[fast]}, a duplicate: skip it.`, why: `${a[fast]} is already the last value kept, so copying it would repeat it. slow stays put and only fast moves on.`, vars: [["slow", slow], ["fast", fast], ["a[slow]", a[slow]], ["a[fast]", a[fast]]], state: { a: [...a], p1: slow, p2: fast, swap: null, write: null, done: false } });
     }
   }
-  frames.push({ line: 6, caption: `Return slow + 1 = ${slow + 1}: the first ${slow + 1} positions are ${show(a.slice(0, slow + 1))}.`, vars: [["slow", slow], ["fast", "–"], ["return", slow + 1], ["a[fast]", "–"]], state: { a: [...a], p1: slow, p2: -1, swap: null, write: null, done: true, result: slow + 1 } });
+  frames.push({ line: 6, caption: `Return slow + 1 = ${slow + 1}: the first ${slow + 1} positions are ${show(a.slice(0, slow + 1))}.`, why: `slow is an index, so the unique part a[0..${slow}] has slow + 1 elements. Whatever is left after it is old data and is simply ignored.`, vars: [["slow", slow], ["fast", "–"], ["return", slow + 1], ["a[fast]", "–"]], state: { a: [...a], p1: slow, p2: -1, swap: null, write: null, done: true, result: slow + 1 } });
   return frames;
 }
 
@@ -676,17 +723,17 @@ function revFrames(input: number[]): Frame<IpState>[] {
   const a = [...input];
   let l = 0;
   let r = a.length - 1;
-  const frames: Frame<IpState>[] = [{ line: 0, caption: `l = 0, r = ${r}.`, vars: [["l", l], ["r", r], ["a[l]", a[l]], ["a[r]", a[r]]], state: { a: [...a], p1: l, p2: r, swap: null, write: null, done: false } }];
+  const frames: Frame<IpState>[] = [{ line: 0, caption: `l = 0, r = ${r}.`, why: `Reversing sends the element at index i to index n − 1 − i. The two ends (0 and ${r}) are such a mirror pair, so we start there.`, vars: [["l", l], ["r", r], ["a[l]", a[l]], ["a[r]", a[r]]], state: { a: [...a], p1: l, p2: r, swap: null, write: null, done: false } }];
   while (l < r) {
     const x = a[l];
     const y = a[r];
     [a[l], a[r]] = [a[r], a[l]];
-    frames.push({ line: [1, 2], caption: `${l} < ${r}: swap ${x}↔${y} → ${show(a)}.`, vars: [["l", l], ["r", r], ["a[l]", a[l]], ["a[r]", a[r]]], state: { a: [...a], p1: l, p2: r, swap: [l, r], write: null, done: false } });
+    frames.push({ line: [1, 2], caption: `${l} < ${r}: swap ${x}↔${y} → ${show(a)}.`, why: `${l} + ${r} = n − 1, so indices ${l} and ${r} are mirror positions. One swap puts both ${y} and ${x} in their final places, with only one temporary variable.`, vars: [["l", l], ["r", r], ["a[l]", a[l]], ["a[r]", a[r]]], state: { a: [...a], p1: l, p2: r, swap: [l, r], write: null, done: false } });
     l++;
     r--;
-    frames.push({ line: 3, caption: `Move both inwards: l = ${l}, r = ${r}.`, vars: [["l", l], ["r", r], ["a[l]", a[l] ?? "–"], ["a[r]", a[r] ?? "–"]], state: { a: [...a], p1: l, p2: r, swap: null, write: null, done: false } });
+    frames.push({ line: 3, caption: `Move both inwards: l = ${l}, r = ${r}.`, why: "Everything outside l..r is now final. What is left in the middle is the same problem, only smaller.", vars: [["l", l], ["r", r], ["a[l]", a[l] ?? "–"], ["a[r]", a[r] ?? "–"]], state: { a: [...a], p1: l, p2: r, swap: null, write: null, done: false } });
   }
-  frames.push({ line: 1, caption: `${l === r ? `l = r = ${l}` : `l = ${l} > r = ${r}`}: l < r is false, so stop. Result ${show(a)}.`, vars: [["l", l], ["r", r], ["a[l]", a[l] ?? "–"], ["a[r]", a[r] ?? "–"]], state: { a: [...a], p1: l, p2: r, swap: null, write: null, done: true } });
+  frames.push({ line: 1, caption: `${l === r ? `l = r = ${l}` : `l = ${l} > r = ${r}`}: l < r is false, so stop. Result ${show(a)}.`, why: l === r ? "The middle element is its own mirror, so it is already in place. Swapping any further would start undoing the earlier swaps." : "Every mirror pair has been swapped exactly once. Swapping any further would start undoing the earlier swaps.", vars: [["l", l], ["r", r], ["a[l]", a[l] ?? "–"], ["a[r]", a[r] ?? "–"]], state: { a: [...a], p1: l, p2: r, swap: null, write: null, done: true } });
   return frames;
 }
 
@@ -702,7 +749,20 @@ export function InPlaceDemo() {
       topicId="dprefix"
       conceptId="daa-p-inplace"
       title="In place: slow/fast pointers and swapping ends"
-      caption="Remove duplicates: fast scans ahead; slow marks the end of the unique part, which turns green. Reverse: the two end boxes swap, then l and r move inwards until they meet. No second array is used."
+      caption="Remove duplicates: fast scans ahead; slow marks the end of the unique part, which turns green and stays correct after every step. Reverse: each swap fixes one mirror pair for good, then l and r move inwards until they meet. No second array is used."
+      idea={
+        mode === "dup"
+          ? {
+              idea: "In a sorted array, copies of a value sit side by side. So a value is new exactly when it differs from the last value kept, a[slow]; one comparison decides it.",
+              correct: "After every step, a[0..slow] holds each value seen so far exactly once, in order. slow never passes fast, so a write never destroys a value that has not been read yet. When fast reaches the end, a[0..slow] is the full answer.",
+              cost: "fast visits each index once and each visit does one comparison and at most one copy: O(n) time. Only two indexes are stored: O(1) extra space, instead of the O(n) a second array would need.",
+            }
+          : {
+              idea: "Reversing sends index i to index n − 1 − i. Swapping a[l] with its mirror a[r] puts two elements in their final place at once.",
+              correct: "Before each swap, everything outside l..r is already in its final place. Each swap fixes the next mirror pair, and the loop stops when l meets r, so every pair is swapped exactly once and none is swapped back.",
+              cost: "About n / 2 swaps (⌊n/2⌋ exactly): O(n) time. One temporary variable for the swap: O(1) extra space.",
+            }
+      }
       code={mode === "dup" ? DUP_CODE : REV_CODE}
       codeLabel={mode === "dup" ? "Pseudocode (Q11)" : "Pseudocode (Q13)"}
       frames={frames}
@@ -759,7 +819,7 @@ export function InPlaceDemo() {
       }
       predict={{ question: "a = [1, 1, 2, 3, 3, 3, 4]. How many unique elements will it return?", options: ["4", "7", "3"], answer: 0, explain: "The unique values are 1, 2, 3, 4, so slow ends at index 3 and it returns 3 + 1 = 4." }}
       challenges={[
-        { kind: "choice", prompt: "Remove duplicates on [1, 1, 2, 3, 3, 3, 4] returns…", options: ["4", "7", "3"], answer: 0, explain: "The first 4 positions become [1, 2, 3, 4]; it returns slow + 1 = 4.", hint: "Play the Remove duplicates mode to the end.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Remove duplicates compares a[fast] only with a[slow], not with every kept value. Why is that enough?", options: ["The array is sorted, so all copies of a value sit next to each other", "a[slow] is always the largest value in the whole array", "It is not enough: some duplicates can remain"], answer: 0, explain: "Sorted order puts equal values side by side, so a repeat of any kept value can only be a repeat of the last one kept, a[slow]. On an unsorted array this method would fail.", hint: "Read “Key idea” in the Remove duplicates mode.", proof: '[data-proof="idea"]' },
         { kind: "choice", prompt: "When does slow move?", options: ["Only when a[fast] differs from a[slow]", "Every time fast moves"], answer: 0, explain: "A duplicate is skipped; only a new value is copied to a[slow + 1].", hint: "Watch the amber slow arrow while fast moves on.", proof: '[data-proof="array"]' },
         { kind: "choice", prompt: "Reversing [10, 20, 30, 40, 50] takes how many swaps?", options: ["2", "5", "4"], answer: 0, explain: "Swap 10↔50, swap 20↔40; then l = r = 2 stops the loop.", hint: "Switch to Reverse and count the swap steps.", proof: '[data-proof="array"]' },
       ]}

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import "../styles/q-qhcf.css";
+import { useState, type ReactNode } from "react";
 import { DemoFrame, Segmented, Slider } from "../components/DemoControls";
 import { PracticeDock, PredictHint, PromptPanel } from "./genaiPractice";
-import { QBar, QChips, QResult, factorStr, factorise, fmt, gcd, gcdAll, lcm, lcmAll, powersStr, toInt } from "./qKit";
+import { QBar, QChips, QIdea, QResult, factorStr, factorise, fmt, gcd, gcdAll, lcm, lcmAll, powersStr, pw, toInt } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
 
@@ -26,6 +27,76 @@ function primeTable(list: number[]) {
 }
 const hcfStr = (list: number[]) => powersStr(primeTable(list).map(({ p, e }) => [p, Math.min(...e)] as [number, number]));
 const lcmStr = (list: number[]) => powersStr(primeTable(list).map(({ p, e }) => [p, Math.max(...e)] as [number, number]));
+
+/* ----------------------------------------------------------------- the one idea behind every HCF / LCM question */
+
+/**
+ * Every concept here is read off the same table of prime powers: the HCF takes the lowest power of each prime, the LCM
+ * the highest. The strip names that idea and says which side of the table this question uses.
+ */
+function SameIdea({ children }: { children: ReactNode }) {
+  return <QIdea idea="write each number as prime powers; the HCF takes the lowest power of each prime, the LCM the highest">{children}</QIdea>;
+}
+
+const pp = (p: number, e: number) => (e === 0 ? "—" : e === 1 ? String(p) : pw(p, e));
+
+/**
+ * The prime-power table: one row per prime, one column per number, then the lowest (HCF) and highest (LCM) power.
+ * `sum` adds a column with the powers added together (what a × b uses), to show why a × b = HCF × LCM or why the
+ * product is bigger than the LCM.
+ */
+function PowerTable({ list, show = ["hcf", "lcm"], proof, caption }: { list: number[]; show?: ("hcf" | "lcm" | "sum")[]; proof?: string; caption?: ReactNode }) {
+  const rows = primeTable(list);
+  const H = gcdAll(list);
+  const L = lcmAll(list);
+  return (
+    <div className="qa-table-wrap" data-proof={proof}>
+      <table className="qa-table qh-pow">
+        <thead>
+          <tr>
+            <th scope="col">prime</th>
+            {list.map((n, i) => (
+              <th key={i} scope="col">
+                in {fmt(n)}
+              </th>
+            ))}
+            {show.includes("hcf") ? <th scope="col">HCF: lowest</th> : null}
+            {show.includes("lcm") ? <th scope="col">LCM: highest</th> : null}
+            {show.includes("sum") ? <th scope="col">{list.map(fmt).join(" × ")}: added</th> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ p, e }) => {
+            const lo = Math.min(...e);
+            const hi = Math.max(...e);
+            const sum = e.reduce((x, y) => x + y, 0);
+            return (
+              <tr key={p}>
+                <th scope="row">{p}</th>
+                {e.map((x, i) => (
+                  <td key={i}>{pp(p, x)}</td>
+                ))}
+                {show.includes("hcf") ? <td className="is-ok">{pp(p, lo)}</td> : null}
+                {show.includes("lcm") ? <td className="is-main">{pp(p, hi)}</td> : null}
+                {show.includes("sum") ? <td className={sum > hi && !show.includes("hcf") ? "qh-extra" : undefined}>{pp(p, sum)}</td> : null}
+              </tr>
+            );
+          })}
+          <tr className="qh-pow-total">
+            <th scope="row">=</th>
+            {list.map((n, i) => (
+              <td key={i}>{fmt(n)}</td>
+            ))}
+            {show.includes("hcf") ? <td className="is-ok">{fmt(H)}</td> : null}
+            {show.includes("lcm") ? <td className="is-main">{fmt(L)}</td> : null}
+            {show.includes("sum") ? <td>{fmt(list.reduce((x, y) => x * y, 1))}</td> : null}
+          </tr>
+        </tbody>
+      </table>
+      {caption ? <p className="qa-note qh-pow-note">{caption}</p> : null}
+    </div>
+  );
+}
 
 /* ----------------------------------------------------------------- 1. Prime-factor Venn (HCF and LCM by prime factorisation) */
 
@@ -69,6 +140,7 @@ export function VennDemo() {
             <p className="qa-mono">{a} = {factorStr(a)} · {b} = {factorStr(b)}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here we see it as a picture: the overlap holds the lowest power of each shared prime (the HCF); the whole picture holds the highest power of every prime (the LCM).</SameIdea>
           <div className={`qh-venn${at >= 1 ? " is-sorted" : ""}`} data-proof="venn" role="group" aria-label={`Venn diagram of the primes of ${a} and ${b}`}>
             <div className="qh-zone is-a">
               <p className="qa-box-label">only {a}</p>
@@ -161,7 +233,7 @@ export function OtherNumberDemo() {
     <>
       <DemoFrame
         title="Find the other number: HCF 12, LCM 360, a = 60"
-        caption="The product of two numbers always equals HCF × LCM. Choose what is missing, enter the other three, and the scale balances to find it. Then the factorisation checks the answer."
+        caption="The product of two numbers always equals HCF × LCM. Choose what is missing, enter the other three, and the scale balances to find it. The last step shows why: 60 = 2² × 3 × 5 and 72 = 2³ × 3². For 2, the HCF takes 2² and the LCM takes 2³; together that is 2⁵, the same as in 60 × 72. Every prime splits the same way."
         controls={
           <>
             <Segmented label="Missing" value={unknown} options={[{ value: "b", label: "b" }, { value: "lcm", label: "LCM" }, { value: "hcf", label: "HCF" }]} onChange={(u) => { setUnknown(u); setText(ORDER[u].sample); replay.replay(); }} />
@@ -176,6 +248,7 @@ export function OtherNumberDemo() {
             <p>a × b = HCF × LCM</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here we use both at once: for each prime, one number has the lower power and the other the higher. The HCF gets the lower, the LCM the higher, so HCF × LCM uses exactly the same powers as a × b.</SameIdea>
           <div className="qh-scale" data-proof="scale">
             <div className="qa-box is-main">
               <p className="qa-box-label">a × b</p>
@@ -199,6 +272,14 @@ export function OtherNumberDemo() {
             ) : (
               <QResult state="bad">{fmt(known)} ÷ {divisor} is not whole: these values cannot all be true.</QResult>
             )
+          ) : null}
+          {at >= 3 && whole && Number.isInteger(b) && b > 0 ? (
+            <PowerTable
+              list={[a, b]}
+              show={["hcf", "lcm", "sum"]}
+              proof="why"
+              caption={`Why it balances: in each row, lowest + highest = the two powers added. So ${hcfStr([a, b])} × ${lcmStr([a, b])} uses the same primes as ${a} × ${fmt(b)}.`}
+            />
           ) : null}
           {at >= 3 && whole ? (
             <div className="qa-two" data-proof="verify">
@@ -285,6 +366,7 @@ export function BellsDemo() {
             <p>Timeline from 9:00 a.m.</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here we need the LCM: the meeting time must be a multiple of every interval, so it takes the highest power of each prime{at >= bells.length ? ` (${lcmStr(bells)})` : ""}.</SameIdea>
           <div className="qh-bells" data-proof="timeline">
             {bells.map((x, i) =>
               i <= at ? (
@@ -308,6 +390,7 @@ export function BellsDemo() {
             </div>
             {at >= bells.length ? <span className="qh-meet" aria-hidden="true" /> : null}
           </div>
+          {at >= bells.length ? <PowerTable list={bells} show={["lcm"]} proof="powers" caption={`Highest power of each prime: ${lcmStr(bells)} = ${L}. A smaller time would miss a power, so some bell would not ring then.`} /> : null}
           {at >= bells.length ? (
             <QResult proof="answer">
               LCM = {lcmStr(bells)} = <b>{L} min</b> → together at <b>{clock(L)}</b>
@@ -385,6 +468,9 @@ export function TilesDemo() {
             <p className="qa-mono">{H} cm × {W} cm floor</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            Here we need the HCF: the tile side must go into both lengths, so it can only use the lowest power of each prime ({H} = {factorStr(H)}, {W} = {factorStr(W)}).
+          </SameIdea>
           <figure className="qh-floor" data-proof="floor">
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${cols} by ${rows} tiles of ${s} cm${fits ? ", fits exactly" : ", gaps left"}`}>
               <rect x={0} y={0} width={W} height={H} className="qh-floor-bg" />
@@ -395,6 +481,7 @@ export function TilesDemo() {
               {H - rows * s > 0 ? <rect x={0} y={rows * s} width={cols * s} height={H - rows * s} className="qh-gap" /> : null}
             </svg>
           </figure>
+          {at >= 1 ? <PowerTable list={[H, W]} show={["hcf"]} proof="powers" caption={`Lowest power of each prime: ${hcfStr(floor)} = ${best} cm. Any bigger side would need a power one of the lengths does not have.`} /> : null}
           {fits ? (
             <QResult state={s === best ? "ok" : "wait"} proof="answer">
               {s} cm fits: {rows} × {cols} = <b>{rows * cols}</b> tiles{s === best ? " · the largest (HCF)" : ` · a larger tile (${best} cm) also fits`}
@@ -500,6 +587,7 @@ export function FractionsDemo() {
             <p className="qa-mono">{fr.map((f) => f.raw).join(", ")}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here the same two rules run on the top and the bottom. The HCF piece must fit into each fraction: small top (HCF), big bottom (LCM). The LCM must be a whole number of each: big top (LCM), small bottom (HCF).</SameIdea>
           <div className="qa-table-wrap">
             <table className="qa-table qh-frac-table" data-proof="table">
               <thead>
@@ -595,6 +683,7 @@ export function CommonMultiplesDemo() {
             <p className="qa-mono">LCM({a}, {b}) = {at >= 2 ? L : "?"} · {a} × {b} = {P}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here we compare the LCM with the product: the LCM takes the highest power of each prime, but {a} × {b} adds the powers, so a shared prime is counted twice.</SameIdea>
           <div className="qa-box is-main" data-proof="rows">
             <p className="qa-box-label">Multiples of {a}</p>
             <QChips label={`Multiples of ${a}`} items={row(a)} />
@@ -610,6 +699,14 @@ export function CommonMultiplesDemo() {
               <span className="qa-chip is-look">common, not × {P}</span>
               <span className="qa-chip is-ok">common and × {P}</span>
             </div>
+          ) : null}
+          {at >= 3 ? (
+            <PowerTable
+              list={[a, b]}
+              show={["lcm", "sum"]}
+              proof="powers"
+              caption={coprime ? `No prime is shared, so highest = added in every row: LCM = ${a} × ${b} = ${P}.` : `Red cells: a shared prime gets its powers added in ${a} × ${b}, more than the LCM needs. That is why ${P} is ${P / L} times the LCM ${L}.`}
+            />
           ) : null}
           {at >= 3 ? (
             coprime ? (
@@ -695,6 +792,9 @@ export function SameRemainderDemo() {
             <p className="qa-mono">{list.join(", ")} · remainder {r}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            Here we need the HCF, after one extra step: take the remainder {r} off first ({red.join(", ")}), then keep the lowest power of each prime.
+          </SameIdea>
           <div className="qa-two" data-proof="reduced">
             {list.map((n, i) => (
               <div key={i} className={`qa-box ${i === 0 ? "is-main" : i === 1 ? "is-alt" : "is-alt2"}`}>

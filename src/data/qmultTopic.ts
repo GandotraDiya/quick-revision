@@ -15,17 +15,30 @@ export const qmultTopics: Topic[] = [
       {
         id: "q-mu-diff",
         title: "Difference between two multiples",
-        summary: "The nth multiple of k is n × k, so the gap between the nth and mth multiples is (n − m) × k.",
+        summary: "The nth multiple of k is n groups of k. Two multiples share their first m groups, so the gap is the n − m groups left over: (n − m) × k.",
         demo: "q-mu-diff",
         definition: {
           term: "Gap between multiples",
-          text: "The 25th multiple of 9 is 25 × 9 and the 12th is 12 × 9, so the difference is (25 − 12) × 9: count the steps between them and multiply by the number.",
+          text: "The 25th multiple of 9 is 25 groups of 9 and the 12th is 12 groups of 9. Subtracting removes the 12 groups they share, leaving 25 − 12 = 13 groups: 13 × 9 = 117.",
         },
-        memory: ["25th multiple − 12th multiple = (25 − 12) × 9.", "13 × 9 = 117.", "No need to work out 225 and 108 first."],
+        memory: ["25 groups of 9 − 12 groups of 9 = 13 groups of 9.", "13 × 9 = 117.", "No need to work out 225 and 108 first."],
         syntax: "nth multiple − mth multiple = (n − m) × k",
         syntaxLabel: FORMULA,
+        comparisons: [
+          {
+            title: "One idea, four questions",
+            headers: ["Concept", "What you do with the groups of k", "Example"],
+            rows: [
+              ["Gap between two multiples", "Compare the counts: n − m groups", "(25 − 12) × 9 = 117"],
+              ["Sum of multiples", "Add the counts: 1 + 2 + … + m groups", "8 × (1 + … + 15) = 960"],
+              ["Smallest n-digit multiple", "Find the fewest groups that reach 10…0", "13 × 77 = 1001"],
+              ["Counting multiples", "Count the whole groups that fit: ⌊n / k⌋", "⌊300 / 7⌋ = 42"],
+            ],
+            memory: "Every multiple of k is a number of groups of k. Work with the group count, multiply by k at the end.",
+          },
+        ],
         questionIds: ["qmult-f1"],
-        searchTerms: ["difference", "multiple", "25th", "12th", "9", "117"],
+        searchTerms: ["difference", "multiple", "25th", "12th", "9", "117", "groups of k"],
       },
       {
         id: "q-mu-sum",

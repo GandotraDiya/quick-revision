@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { DemoFrame } from "../components/DemoControls";
 import { PracticeDock, PredictHint, PromptPanel, type Challenge, type PredictSpec } from "./genaiPractice";
-import { DigitPicker, QBar, QChips, QClock, QResult, fmt, modPow, pw, unitCycle, useHop } from "./qKit";
+import { DigitPicker, QBar, QChips, QClock, QIdea, QResult, fmt, modPow, pw, unitCycle, useHop } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
 
 /* ----------------------------------------------------------------- maths */
 
 const ORD = ["1st", "2nd", "3rd", "4th"];
+
+/** The one idea behind every concept in this topic. */
+const IDEA = "only the units digit of the base decides the units digit of the answer, and its powers repeat in a cycle";
 
 /** Everything needed to find the units digit of base^exp from the cycle. */
 export function unitWork(base: number, exp: number) {
@@ -67,6 +70,10 @@ function CycleClockView({
   const hand = useHop(at >= 2 ? w.pos : null, `${base}-${exp}-${replay.key}-${at >= 2}`);
   const changed = base !== start[0] || exp !== start[1];
 
+  const lapText =
+    w.q === 0
+      ? `${exp} step${exp === 1 ? "" : "s"} round the clock`
+      : `${w.q} full lap${w.q === 1 ? "" : "s"} of the clock${w.r ? ` plus ${w.r} more step${w.r === 1 ? "" : "s"}` : ", ending on the last place"}`;
   const cycleLine = `Cycle of ${w.d}: ${w.cycle.join(", ")} (cyclicity ${w.L}).`;
   const divLine =
     w.L === 1
@@ -109,6 +116,12 @@ function CycleClockView({
             </p>
             <ReplayButton onClick={() => { replay.replay(); steps.go(2); }} label="↻ Replay the pointer" />
           </QBar>
+          <QIdea idea={IDEA}>
+            {base >= 10 ? `${base} ends in ${w.d}, so only ${w.d} matters. ` : ""}
+            {w.L === 1
+              ? `Here the cycle of ${w.d} has one place, so every power ends in ${w.d}.`
+              : `Here the cycle of ${w.d} has ${w.L} places, so the power ${exp} is ${lapText}.`}
+          </QIdea>
           <div className="qa-two">
             <QClock
               labels={w.cycle}
@@ -123,6 +136,13 @@ function CycleClockView({
               <p className="qa-box-label">Find the position</p>
               <p className="qa-big">
                 {exp} ÷ {w.L} = {w.q} <b>r {w.r}</b>
+              </p>
+              <p className="qa-note">
+                {w.L === 1
+                  ? "Every lap is one step long, so the pointer never moves: always the same digit."
+                  : w.q === 0
+                    ? `${exp} is less than one lap, so just count ${exp} step${exp === 1 ? "" : "s"}.`
+                    : `${w.q} full lap${w.q === 1 ? "" : "s"} bring${w.q === 1 ? "s" : ""} the pointer back to where it started, so they change nothing. ${w.r === 0 ? "No extra steps: the pointer ends on the last place." : `Only the ${w.r} extra step${w.r === 1 ? "" : "s"} count${w.r === 1 ? "s" : ""}.`}`}
               </p>
               <p className="qa-note">{w.L === 4 ? "Remainder 1, 2, 3 → that term. Remainder 0 → the 4th (last) term." : w.L === 2 ? "Odd power → 1st term. Even power → 2nd term." : "Cycle length 1: always the same digit."}</p>
               <QChips label="Positions" items={w.cycle.map((c, i) => ({ text: <>{c}<small>{ORD[i]}</small></>, tone: at >= 1 && i === w.pos ? "look" : undefined, key: i }))} />
@@ -214,17 +234,23 @@ export function PowersTableDemo() {
     return { n: i + 1, head: s.slice(0, -1), last: s.slice(-1), block: Math.floor(i / L) };
   });
   const units = rows.map((r) => r.last);
+  const d = base % 10;
+  // Why it cycles: the next units digit is (this units digit × d), keeping only the last digit.
+  const why = rows.map((_, i) => (i === 0 ? null : { prev: Number(rows[i - 1].last), prod: Number(rows[i - 1].last) * d }));
+  const whyText = (i: number) => (why[i] ? `${why[i]!.prev} × ${d} = ${why[i]!.prod} → ${rows[i].last}` : `starts at ${d}`);
   const captions = rows.map((r, i) =>
-    i < L
-      ? `Step ${i + 1}: ${pw(base, r.n)} = ${fmt(BigInt(r.head + r.last))} → units digit ${r.last}.`
-      : `Step ${i + 1}: ${pw(base, r.n)} ends in ${r.last} again: the cycle ${cycle.join(", ")} has started over (cyclicity ${L}).`,
+    i === 0
+      ? `Step 1: ${pw(base, 1)} = ${base}${base >= 10 ? `, which ends in ${d}` : ""}. The units digit starts at ${d}.`
+      : i < L
+        ? `Step ${i + 1}: ${pw(base, r.n)} = ${fmt(BigInt(r.head + r.last))}. You only need the last row's units digit: ${whyText(i)}.`
+        : `Step ${i + 1}: ${whyText(i)}. The units digit is back to ${r.last}, as in row ${i - L + 1}, so the cycle ${cycle.join(", ")} starts over (cyclicity ${L}).`,
   );
 
   return (
     <>
       <DemoFrame
         title="Powers table: watch the last digit repeat"
-        caption="The first eight powers of the chosen base, worked out exactly. Only the units digit (highlighted) matters, and it repeats in a cycle of length 1, 2 or 4."
+        caption="The first eight powers of the chosen base, worked out exactly. The middle column shows why the units digit cycles: each new units digit is the last units digit × the base’s units digit, keeping only the last digit. The tens and above never matter. As soon as a digit comes back, the same digits follow, so the cycle has length 1, 2 or 4."
         controls={
           <>
             <DigitPicker label="Base" value={base} options={[2, 3, 4, 5, 6, 7, 8, 9]} onPick={(n) => { setBase(n); replay.replay(); }} />
@@ -236,15 +262,19 @@ export function PowersTableDemo() {
       >
         <div className="qa">
           <QBar>
-            <p>Cycle of {base % 10}: {cycle.join(", ")} · cyclicity {L}</p>
+            <p>Cycle of {d}: {cycle.join(", ")} · cyclicity {L}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <QIdea idea={IDEA}>
+            Here we see why it cycles: each units digit is the one before × {d}, so once a digit comes back, the same digits follow.
+          </QIdea>
           <div className="qa-table-wrap" data-proof="table" key={`${base}-${replay.key}`}>
             <table className="qa-table">
               <thead>
                 <tr>
                   <th scope="col">Power</th>
                   <th scope="col">Value</th>
+                  <th scope="col">Why: last units digit × {d}</th>
                   <th scope="col">Units digit</th>
                 </tr>
               </thead>
@@ -256,6 +286,7 @@ export function PowersTableDemo() {
                       {fmt(BigInt(r.head + r.last)).slice(0, -1)}
                       <b className={`qu-last is-b${r.block % 2}`}>{r.last}</b>
                     </td>
+                    <td className="qa-mono">{whyText(i)}</td>
                     <td className={r.block % 2 ? "is-main" : "is-ok"}>{r.last}{i >= L && i % L === 0 ? " ↻" : ""}</td>
                   </tr>
                 ))}
@@ -342,6 +373,11 @@ function BuilderView({ conceptId, start, examples, title, caption, predict, chal
             <p className="qa-mono">{label}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <QIdea idea={IDEA}>
+            {at >= terms.length
+              ? `Here each term shrinks to one units digit (${digits.join(", ")}), and we ${op === "+" ? "add" : "multiply"} only those.`
+              : `Here each term shrinks to one units digit, and we ${op === "+" ? "add" : "multiply"} only those.`}
+          </QIdea>
           <div className="qu-terms">
             {terms.map((t, i) => {
               const w = works[i];
@@ -358,6 +394,12 @@ function BuilderView({ conceptId, start, examples, title, caption, predict, chal
           </div>
           {at >= terms.length ? (
             <div className="qa-box" data-proof="combine">
+              <p className="qa-big">
+                {digits.map((g) => `(…${g})`).join(` ${op} `)} = …{at >= terms.length + 1 ? <b className="qu-keep">{answer}</b> : "?"}
+              </p>
+              <p className="qa-note">
+                Each “…” hides a multiple of 10. {op === "+" ? "Adding" : "Multiplying"} multiples of 10 only changes the tens place and above, so the units place is decided by the units digits alone:
+              </p>
               <p className="qa-big">
                 {digits.join(` ${op} `)} = {String(combined).slice(0, -1)}
                 <b className={at >= terms.length + 1 ? "qu-keep" : undefined}>{String(combined).slice(-1)}</b>

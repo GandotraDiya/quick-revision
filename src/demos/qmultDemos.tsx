@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { DemoFrame } from "../components/DemoControls";
 import { PracticeDock, PredictHint, PromptPanel } from "./genaiPractice";
-import { QBar, QChips, QLine, QResult, fmt, toInt, type LineMark } from "./qKit";
+import { QBar, QChips, QIdea, QResult, fmt, toInt } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
 
@@ -17,50 +17,86 @@ function listCheck(count: number, sample: string, rules: (v: number[]) => string
   };
 }
 
-/* ----------------------------------------------------------------- 1. Multiples line: the gap between two multiples */
+/* ----------------------------------------------------------------- the one idea behind every Multiples question */
+
+/**
+ * Every concept in this topic is the same picture: the nth multiple of k is n groups of k. The strip names that
+ * idea and says what this concept does with the groups (compare, add, find, count), so the four demos read as one.
+ */
+function SameIdea({ k, children }: { k: number; children: ReactNode }) {
+  return <QIdea idea={`the nth multiple of ${k} is n groups of ${k}`}>{children}</QIdea>;
+}
+
+/* ----------------------------------------------------------------- 1. Gap between two multiples: two rows of groups */
 
 export function GapDemo() {
   const [v, setV] = useState([9, 12, 25]);
   const [guess, setGuess] = useState<number | null>(null);
   const replay = useReplay();
   const [k, m, n] = v;
-  const steps = useStepPlayer(3, "last", 900);
+  const steps = useStepPlayer(4, "last", 1100);
   const at = steps.index;
-  const top = n + 2;
-  const marks: LineMark[] = Array.from({ length: top }, (_, i) => i + 1).map((i) => ({
-    value: i * k,
-    tone: i === m && at >= 0 ? "main" : i === n && at >= 1 ? "alt" : i > m && i < n && at >= 2 ? "look" : "faint",
-    label: i === m ? `${m}th = ${fmt(m * k)}` : i === n && at >= 1 ? `${n}th = ${fmt(n * k)}` : undefined,
-  }));
+  const d = n - m;
   const lines = [
-    `The ${m}th multiple of ${k} is ${m} × ${k} = ${fmt(m * k)}.`,
-    `The ${n}th multiple of ${k} is ${n} × ${k} = ${fmt(n * k)}.`,
-    `Between them are ${n} − ${m} = ${n - m} steps of ${k}: (${n} − ${m}) × ${k} = ${n - m} × ${k} = ${fmt((n - m) * k)}.`,
+    `The ${n}th multiple of ${k} is ${n} groups of ${k}: ${n} × ${k} = ${fmt(n * k)}.`,
+    `The ${m}th multiple of ${k} is ${m} groups of ${k}: ${m} × ${k} = ${fmt(m * k)}.`,
+    `Both rows start with the same ${m} groups. Subtracting takes those away.`,
+    `What is left is ${n} − ${m} = ${d} groups of ${k}: ${d} × ${k} = ${fmt(d * k)}.`,
   ];
   const isDefault = v.join() === "9,12,25";
+  const cells = (count: number, tone: (i: number) => string) =>
+    Array.from({ length: count }, (_, i) => <span key={i} className={`qm-cell ${tone(i)}`} style={{ animationDelay: `${Math.min(i, 30) * 18}ms` }} />);
 
   return (
     <>
       <DemoFrame
-        title="Multiples line: the 12th and 25th multiples of 9"
-        caption="Each dot is the next multiple of 9, one step of 9 apart. From the 12th to the 25th there are 25 − 12 = 13 steps, so the gap is 13 × 9 = 117. No need to work out both multiples."
+        title="Gap between the 25th and 12th multiples of 9"
+        caption="Each box is one group of 9. The 25th multiple is 25 boxes; the 12th is 12 boxes. The first 12 boxes are in both rows, so they cancel when you subtract. The 13 boxes left over are the gap: 13 × 9 = 117. You never need 225 or 108."
         controls={
           <>
             <TryOwn label="k, m, n" value={v.join(", ")} onValue={(t) => { setV(nums(t)); replay.replay(); }} check={listCheck(3, "9, 12, 25", ([a, b, c]) => (a < 2 || a > 50 ? "Keep k from 2 to 50." : b < 1 || c > 40 || b >= c ? "Use m smaller than n, with n up to 40, like 9, 12, 25." : null))} maxLength={12} examples={[{ value: "9, 12, 25" }, { value: "9, 5, 10" }, { value: "13, 76, 77" }]} />
-            <PredictHint spec={{ question: "How many steps of 9 from the 12th multiple to the 25th?", options: ["13", "12", "25"], answer: 0, explain: "25 − 12 = 13 steps." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
+            <PredictHint spec={{ question: "25 groups of 9 take away 12 groups of 9 leaves how many groups?", options: ["13", "12", "25"], answer: 0, explain: "25 − 12 = 13 groups, so the gap is 13 × 9." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
           </>
         }
-        footer={<PromptPanel label="Working" code={lines.join("\n") + `\nShortcut: ${n}th multiple − ${m}th multiple = (${n} − ${m}) × ${k} = ${fmt((n - m) * k)}.`} highlights={[lines[at]]} />}
+        footer={<PromptPanel label="Working" code={lines.join("\n") + `\nShortcut: ${n}th multiple − ${m}th multiple = (${n} − ${m}) × ${k} = ${fmt(d * k)}.`} highlights={[lines[at]]} />}
       >
         <div className="qa" key={`${v.join()}-${replay.key}`}>
           <QBar>
-            <p className="qa-mono">multiples of {k}</p>
+            <p className="qa-mono">
+              {n} × {k} − {m} × {k}
+            </p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
-          <QLine min={0} max={top * k} ends={false} marks={marks} label={`Multiples of ${k} on a number line`} span={at >= 2 ? { from: m * k, to: n * k, text: `${n - m} × ${k} = ${fmt((n - m) * k)}` } : undefined} proof="line" />
-          {at >= 2 ? (
+          <SameIdea k={k}>Here we compare two group counts.</SameIdea>
+          <div className="qm-groups" data-proof="groups" style={{ "--n": n } as CSSProperties} role="img" aria-label={`${n} groups of ${k} above ${m} groups of ${k}; the first ${m} groups match, ${d} groups are left over`}>
+            <p className="qm-glabel">
+              <b className="qm-key is-main" /> {n}th multiple = {n} groups of {k} = {fmt(n * k)}
+            </p>
+            <div className="qm-cells">{cells(n, (i) => (at >= 3 && i >= m ? "is-look" : at >= 2 && i < m ? "is-faint" : "is-main"))}</div>
+            {at >= 1 ? (
+              <>
+                <div className="qm-cells">{cells(m, () => (at >= 2 ? "is-alt is-faint" : "is-alt"))}</div>
+                <p className="qm-glabel">
+                  <b className="qm-key is-alt" /> {m}th multiple = {m} groups of {k} = {fmt(m * k)}
+                </p>
+              </>
+            ) : null}
+            {at >= 2 ? (
+              <div className="qm-cells qm-brackets">
+                <span className="qm-bracket is-faint" style={{ gridColumn: `1 / span ${m}` }}>
+                  {m} in both: cancel
+                </span>
+                {at >= 3 ? (
+                  <span className="qm-bracket is-look" style={{ gridColumn: `${m + 1} / span ${d}` }} data-proof="extra">
+                    {d} left
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          {at >= 3 ? (
             <QResult proof="answer">
-              ({n} − {m}) × {k} = <b>{fmt((n - m) * k)}</b>
+              ({n} − {m}) × {k} = {d} × {k} = <b>{fmt(d * k)}</b>
             </QResult>
           ) : (
             <QResult state="wait">gap = ?</QResult>
@@ -73,9 +109,9 @@ export function GapDemo() {
         conceptId="q-mu-diff"
         revealed={steps.moved || !isDefault}
         items={[
-          { kind: "choice", prompt: "25th multiple of 9 − 12th multiple of 9 = ?", options: ["117", "108", "13"], answer: 0, explain: "(25 − 12) × 9 = 13 × 9 = 117.", hint: "Count the amber steps, then multiply by 9.", proof: '[data-proof="answer"]' },
-          { kind: "choice", prompt: "Why does the shortcut work?", options: ["Neighbouring multiples are always 9 apart", "Multiples double each time"], answer: 0, explain: "Each step along the line adds 9, so 13 steps add 13 × 9.", hint: "Look at the spacing of the dots.", proof: '[data-proof="line"]' },
-          { kind: "choice", prompt: "The 12th multiple of 9 is…", options: ["108", "117", "21"], answer: 0, explain: "12 × 9 = 108.", hint: "Read the teal label.", proof: '[data-proof="line"]' },
+          { kind: "choice", prompt: "25th multiple of 9 − 12th multiple of 9 = ?", options: ["117", "108", "13"], answer: 0, explain: "(25 − 12) × 9 = 13 × 9 = 117.", hint: "Count the amber boxes left over, then multiply by 9.", proof: '[data-proof="answer"]' },
+          { kind: "choice", prompt: "Why can we subtract 25 − 12 first?", options: ["Both multiples are made of groups of 9, and the first 12 groups cancel", "Because 9 is odd"], answer: 0, explain: "25 × 9 − 12 × 9 = (25 − 12) × 9: the 12 shared groups cancel, 13 groups stay.", hint: "Look at the faded boxes that are in both rows.", proof: '[data-proof="groups"]' },
+          { kind: "choice", prompt: "Same idea: 40th multiple of 7 − 30th multiple of 7 = ?", options: ["70", "10", "280"], answer: 0, explain: "(40 − 30) × 7 = 10 × 7 = 70.", hint: "Type 7, 30, 40 in Try your own.", proof: '[data-proof="answer"]' },
         ]}
       />
     </>
@@ -121,6 +157,9 @@ export function StaircaseDemo() {
             <p className="qa-mono">{k} × (1 + 2 + … + {m})</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea k={k}>
+            Here we add group counts: 1 + 2 + … + {m} groups, then multiply by {k}.
+          </SameIdea>
           <figure className="qm-stairs" data-proof="stairs">
             <svg viewBox={`0 0 ${m * C} ${(m + 1) * C}`} role="img" aria-label={`Staircase of 1 to ${m} blocks${at >= 1 ? ` with an upside-down copy making a ${m} by ${m + 1} rectangle` : ""}`}>
               {Array.from({ length: m }, (_, c) =>
@@ -196,6 +235,11 @@ export function SmallestDemo() {
             <p className="qa-mono">{fmt(start)} ÷ {k}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea k={k}>
+            {r
+              ? `Here we find the fewest groups that reach ${fmt(start)}: ${q} groups make only ${fmt(k * q)}, so we need ${q + 1}.`
+              : `Here we find the fewest groups that reach ${fmt(start)}: ${q} groups land on it exactly.`}
+          </SameIdea>
           {at >= 1 ? (
             <p className="qa-big qd-line" data-proof="division">
               {fmt(start)} = {k} × {q} + <b className={r ? "qm-rem" : undefined}>{r}</b>
@@ -285,6 +329,9 @@ export function CountDemo() {
             <p className="qa-mono">multiples of {k} up to {b}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea k={k}>
+            Here we count whole groups: {upB} groups of {k} fit in {b}, and {upA} fit below {a}.
+          </SameIdea>
           <div data-proof="chips">
             <QChips label={`Multiples of ${k} up to ${b}`} items={Array.from({ length: upB }, (_, i) => (i + 1) * k).map((x) => ({ text: x, key: x, tone: x < a && at >= 1 ? "faint" : at >= 2 ? "main" : undefined }))} />
           </div>

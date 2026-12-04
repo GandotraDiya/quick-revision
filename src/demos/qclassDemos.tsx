@@ -1,33 +1,47 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import "../styles/q-qclass.css";
+import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { DemoFrame } from "../components/DemoControls";
 import type { TopicId } from "../types";
 import { PracticeDock, PredictHint, PromptPanel, type Challenge, type PredictSpec } from "./genaiPractice";
-import { QBar, QChips, QResult, divisors, factorise, gcd, pw, wholeCheck, toInt } from "./qKit";
-import { Picture } from "./shared/Picture";
+import { QBar, QChips, QIdea, QResult, divisors, factorStr, factorise, gcd, pw, wholeCheck, toInt } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer, type StepState } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
 
 /* =================================================================== decimal expansions */
 
 type Kind = "term" | "rep" | "irr";
-type NumCard = { id: string; label: string; kind: Kind; int: string; pre: string; rep: string; note: string };
+/** The long division behind a rational card: p ÷ q, the remainders met in order, and the remainder it ended on (0 = stops). */
+type Div = { p: number; q: number; rems: number[]; end: number };
+type NumCard = { id: string; label: string; kind: Kind; int: string; pre: string; rep: string; note: string; div?: Div };
 
-/** Long division p ÷ q: whole part, the digits before the repeat, and the repeating block. */
+/** The one idea behind every concept in this topic. */
+const IDEA = "every class here is a division test: divide, and look at what is left over";
+
+/**
+ * Long division p ÷ q: whole part, the digits before the repeat, and the repeating block.
+ * It always stops: a remainder is one of 0 … q − 1, so within q steps it is either 0 (the decimal
+ * terminates) or a remainder we have already seen (from there the digits repeat). No digit cap,
+ * which used to cut long blocks such as 8/8134 short and mislabel them as terminating.
+ */
 function longDivision(p: number, q: number) {
   const int = Math.floor(p / q);
   let r = p % q;
   const seen = new Map<number, number>();
   let digits = "";
-  while (r !== 0 && !seen.has(r) && digits.length < 60) {
+  while (r !== 0 && !seen.has(r)) {
     seen.set(r, digits.length);
     r *= 10;
     digits += String(Math.floor(r / q));
     r %= q;
   }
-  if (r === 0) return { int: String(int), pre: digits, rep: "" };
-  const start = seen.get(r) ?? digits.length;
-  return { int: String(int), pre: digits.slice(0, start), rep: digits.slice(start) };
+  const div: Div = { p, q, rems: [...seen.keys()], end: r };
+  if (r === 0) return { int: String(int), pre: digits, rep: "", div };
+  const start = seen.get(r) as number;
+  return { int: String(int), pre: digits.slice(0, start), rep: digits.slice(start), div };
 }
+
+/** Longest stretch of digits drawn before "…": very long blocks are shown in part, but still called repeating. */
+const SHOW = 24;
 
 function fractionCard(id: string, label: string, p: number, q: number, note: string): NumCard {
   const d = longDivision(p, q);
@@ -36,7 +50,9 @@ function fractionCard(id: string, label: string, p: number, q: number, note: str
 
 function decimalCard(id: string, label: string, text: string, note: string): NumCard {
   const [int, pre = ""] = text.split(".");
-  return { id, label, kind: "term", int, pre, rep: "", note };
+  // 0.36 = 36 ÷ 100 and 4.5 = 45 ÷ 10: a terminating decimal is a fraction over a power of 10.
+  const div = longDivision(Number(int + pre), 10 ** pre.length).div;
+  return { id, label, kind: "term", int, pre, rep: "", note, div };
 }
 
 function irrationalCard(id: string, label: string, value: number, note: string): NumCard {
@@ -46,7 +62,7 @@ function irrationalCard(id: string, label: string, value: number, note: string):
 
 function rootCard(id: string, n: number, note?: string): NumCard {
   const s = Math.round(Math.sqrt(n));
-  if (s * s === n) return { id, label: `√${n}`, kind: "term", int: String(s), pre: "", rep: "", note: note ?? `√${n} = ${s} = ${s}/1, so it is rational.` };
+  if (s * s === n) return { id, label: `√${n}`, kind: "term", int: String(s), pre: "", rep: "", note: note ?? `√${n} = ${s} = ${s}/1, so it is rational.`, div: { p: s, q: 1, rems: [], end: 0 } };
   return irrationalCard(id, `√${n}`, Math.sqrt(n), note ?? `${n} is not a perfect square, so √${n} never ends and never repeats.`);
 }
 
@@ -67,14 +83,24 @@ const C = {
 function Expansion({ card, run }: { card: NumCard; run: number }) {
   const chars: { ch: string; cls?: string }[] = [...card.int.split("").map((ch) => ({ ch }))];
   if (card.pre || card.rep) chars.push({ ch: "." });
-  for (const ch of card.pre) chars.push({ ch, cls: card.kind === "irr" ? "is-irr" : undefined });
-  const times = card.rep ? Math.max(2, Math.ceil(6 / card.rep.length)) : 0;
-  for (let t = 0; t < times; t++) for (const ch of card.rep) chars.push({ ch, cls: t === 0 ? "is-block" : "is-again" });
-  const tail = card.kind === "term" ? "stops" : card.kind === "rep" ? `repeats “${card.rep}”` : "never ends, never repeats";
+  const pre = card.pre.length > SHOW ? card.pre.slice(0, SHOW) : card.pre;
+  for (const ch of pre) chars.push({ ch, cls: card.kind === "irr" ? "is-irr" : undefined });
+  const longBlock = card.rep.length > 12;
+  const times = !card.rep || card.pre.length > SHOW ? 0 : longBlock ? 1 : Math.max(2, Math.ceil(6 / card.rep.length));
+  const block = longBlock ? card.rep.slice(0, Math.max(6, SHOW - pre.length)) : card.rep;
+  for (let t = 0; t < times; t++) for (const ch of block) chars.push({ ch, cls: t === 0 ? "is-block" : "is-again" });
+  const tail =
+    card.kind === "term"
+      ? "stops"
+      : card.kind === "rep"
+        ? longBlock
+          ? `repeats a ${card.rep.length}-digit block`
+          : `repeats “${card.rep}”`
+        : "never ends, never repeats";
   return (
     <div className={`qc-exp is-${card.kind}`} key={`${card.id}-${run}`} data-proof="expansion">
       <span className="qc-exp-label">{card.label} =</span>
-      <span className="qc-exp-digits" aria-label={`${card.label} = ${card.int}${card.pre || card.rep ? "." : ""}${card.pre}${card.rep ? `${card.rep}${card.rep}…` : card.kind === "irr" ? "…" : ""}`}>
+      <span className="qc-exp-digits" aria-label={`${card.label} = ${card.int}${card.pre || card.rep ? "." : ""}${pre}${card.rep ? (longBlock ? `${block}…, a ${card.rep.length}-digit block that repeats` : `${card.rep}${card.rep}…`) : card.kind === "irr" ? "…" : ""}`}>
         {chars.map((c, i) => (
           <span key={i} className={c.cls} style={{ animationDelay: `${Math.min(i, 14) * 35}ms` }} aria-hidden="true">
             {c.ch}
@@ -91,14 +117,56 @@ function Expansion({ card, run }: { card: NumCard; run: number }) {
   );
 }
 
+/**
+ * WHY a fraction must stop or repeat: the remainders of p ÷ q, in order. They can only be 0 … q − 1, so the
+ * division either reaches 0 (stops) or meets an old remainder (from there the same digits come again).
+ */
+function RemainderTrail({ card }: { card: NumCard }) {
+  if (card.kind === "irr")
+    return (
+      <div className="qcl-trail is-irr" data-proof="remainders">
+        <p className="qcl-trail-head">No p ÷ q here</p>
+        <p className="qa-note">{card.label} cannot be written as whole number ÷ whole number, so there is no list of remainders that must run out or come back. Its digits never settle into a block.</p>
+      </div>
+    );
+  const d = card.div;
+  if (!d) return null;
+  const stops = d.end === 0;
+  const loopFrom = stops ? -1 : d.rems.indexOf(d.end);
+  const MAX = 10;
+  const idx = d.rems.length > MAX ? [...Array.from({ length: MAX - 2 }, (_, i) => i), -1, d.rems.length - 1] : d.rems.map((_, i) => i);
+  const items: { text: ReactNode; key: string | number; tone: string }[] = idx.map((i) =>
+    i === -1
+      ? { text: "…", key: "gap", tone: "faint" }
+      : { text: d.rems[i], key: i, tone: i >= loopFrom && loopFrom >= 0 ? (i === loopFrom ? "look" : "alt") : "main" },
+  );
+  items.push(stops ? { text: <>0 <small>stop</small></>, key: "end", tone: "ok" } : { text: <>↻ {d.end}</>, key: "end", tone: "look" });
+  return (
+    <div className="qcl-trail" data-proof="remainders">
+      <p className="qcl-trail-head">
+        Long division {card.label !== `${d.p}/${d.q}` ? `${card.label} = ` : ""}
+        {d.p} ÷ {d.q}: what is left over at each step
+      </p>
+      <QChips label={`Remainders of ${d.p} ÷ ${d.q}`} items={items} />
+      <p className="qa-note">
+        {stops
+          ? d.rems.length === 0
+            ? `${d.p} ÷ ${d.q} leaves remainder 0 at once: nothing left over, so it stops.`
+            : `Remainder 0 after ${d.rems.length} step${d.rems.length > 1 ? "s" : ""}: nothing left to divide, so the decimal stops.`
+          : `Remainder ${d.end} comes back after ${d.rems.length - loopFrom} step${d.rems.length - loopFrom > 1 ? "s" : ""}. Only ${d.q} remainders (0 to ${d.q - 1}) exist, so one must come back, and from there the same digits repeat.`}
+      </p>
+    </div>
+  );
+}
+
 /* =================================================================== 1. Number sorter (concepts: rational, decimals) */
 
 type Bin = { id: string; label: string; note: string };
 
 function parseNumber(text: string): NumCard | null {
   const t = text.trim().replace(/\s+/g, " ");
-  let m = /^(\d{1,4}) ?\/ ?(\d{1,4})$/.exec(t);
-  if (m) return fractionCard("own", `${Number(m[1])}/${Number(m[2])}`, Number(m[1]), Number(m[2]), "");
+  let m = /^(\d{1,5}) ?\/ ?(\d{1,5})$/.exec(t);
+  if (m && Number(m[2]) > 0) return fractionCard("own", `${Number(m[1])}/${Number(m[2])}`, Number(m[1]), Number(m[2]), "");
   m = /^(?:√|sqrt ?\(? ?|root ?)(\d{1,4})\)?$/i.exec(t);
   if (m) return rootCard("own", Number(m[1]));
   if (/^(π|pi)$/i.test(t)) return C.pi;
@@ -110,15 +178,19 @@ function parseNumber(text: string): NumCard | null {
 function numberProblem(text: string): string | null {
   const t = text.trim();
   if (!t) return "Type a number like 5/9, sqrt 20, 4.5 or pi.";
-  const m = /^(\d{1,4}) ?\/ ?(\d{1,4})$/.exec(t);
-  if (m && Number(m[2]) === 0) return "q cannot be 0 in p/q. Try 5/9.";
+  const f = /^(\d+) ?\/ ?(\d+)$/.exec(t);
+  if (f && (f[1].length > 5 || f[2].length > 5)) return "Keep p and q to 5 digits or fewer, like 8/8134.";
+  if (f && Number(f[2]) === 0) return "q cannot be 0 in p/q. Try 5/9.";
   return parseNumber(t) ? null : "Write it like 5/9, sqrt 20 (for √20), 4.5 or pi.";
 }
 
 function ownNote(card: NumCard) {
   if (card.note) return card.note;
   if (card.kind === "irr") return `${card.label} never ends and never repeats, so it is irrational.`;
-  if (card.kind === "rep") return `${card.label} repeats the block “${card.rep}”, so it is rational.`;
+  if (card.kind === "rep")
+    return card.rep.length > 12
+      ? `${card.label} repeats a ${card.rep.length}-digit block. Long division can only leave remainders 0 to q − 1, so a remainder must come back and the digits repeat. It is rational.`
+      : `${card.label} repeats the block “${card.rep}”, so it is rational.`;
   return `${card.label} stops, so it is rational.`;
 }
 
@@ -131,10 +203,12 @@ function SorterView({
   answer,
   predict,
   challenges,
+  here,
 }: {
   conceptId: string;
   title: string;
   caption: string;
+  here: string;
   cards: NumCard[];
   bins: Bin[];
   answer: (card: NumCard) => string;
@@ -181,7 +255,7 @@ function SorterView({
     } else {
       setMiss({ id, n: (miss?.n ?? 0) + 1 });
       setFocus(card);
-      setMsg({ ok: false, text: `Not ${bins.find((b) => b.id === bin)?.label}. Hint: look at the decimal of ${card.label} below. Does it stop, repeat, or keep going with no pattern?` });
+      setMsg({ ok: false, text: `Not ${bins.find((b) => b.id === bin)?.label}. Hint: look at the decimal of ${card.label} and its remainders below. Does it stop, repeat, or keep going with no pattern?` });
     }
   }
 
@@ -254,6 +328,7 @@ function SorterView({
         footer={<PromptPanel label="Working" code={`${shownFocus.label} = ${shownFocus.int}${shownFocus.pre || shownFocus.rep ? "." : ""}${shownFocus.pre}${shownFocus.rep ? `${shownFocus.rep}${shownFocus.rep}…` : shownFocus.kind === "irr" ? "…" : ""}\n${shownFocus.note || ownNote(shownFocus)}`} highlights={[shownFocus.note || ownNote(shownFocus)]} />}
       >
         <div className="qa qc-sorter">
+          <QIdea idea={IDEA}>{here}</QIdea>
           <div className="qc-tray" aria-label="Cards to sort">
             {tray.length === 0 ? <p className="qa-note">All sorted. Press Reset to start again.</p> : null}
             {tray.map((card) => (
@@ -305,10 +380,11 @@ function SorterView({
           ) : null}
           <div className="qa-box">
             <QBar>
-              <p>Decimal expansion</p>
+              <p>Decimal expansion of {shownFocus.label}, and why</p>
               <ReplayButton onClick={replay.replay} />
             </QBar>
             <Expansion card={shownFocus} run={replay.key + steps.index} />
+            <RemainderTrail card={shownFocus} />
           </div>
           <StepPlayer steps={hooked} caption={caption2} label="Sort the numbers step by step" />
         </div>
@@ -333,7 +409,8 @@ export function RationalSorterDemo() {
     <SorterView
       conceptId="q-cl-rational"
       title="Number sorter: rational or irrational?"
-      caption="Drag each card into Rational or Irrational (or tap a card, then a box). Its decimal expansion then animates out: a terminating decimal stops, a repeating block is highlighted, an irrational one keeps going."
+      caption="Drag each card into Rational or Irrational (or tap a card, then a box). Below, its decimal comes out of a long division p ÷ q. The remainders can only be 0 to q − 1, so the division must stop (remainder 0) or repeat (an old remainder comes back). A number with no p ÷ q, like √11, has no such list, so its digits never settle."
+      here="Here we ask: can the number be written as p ÷ q with whole numbers? If yes, the remainders of that division must stop or repeat."
       cards={[C.c036, C.c59, C.sqrt11, C.c45, C.sqrt16, C.sqrt20, C.c227, C.pi]}
       bins={RATIONAL_BINS}
       answer={(c) => (c.kind === "irr" ? "irr" : "rat")}
@@ -352,7 +429,8 @@ export function DecimalsSorterDemo() {
     <SorterView
       conceptId="q-cl-decimals"
       title="Stops, repeats or neither?"
-      caption="Sort each number by its decimal: terminating (stops), repeating (a block repeats for ever) or neither (never ends, never repeats). The expansion animates out after each sort."
+      caption="Sort each number by its decimal: terminating (stops), repeating (a block repeats for ever) or neither (never ends, never repeats). The remainder trail shows why: remainder 0 means it stops; a remainder that comes back (amber ↻) means the digits repeat from there."
+      here="Here we read the remainders of p ÷ q: reaching 0 means the decimal stops; an old remainder coming back means it repeats."
       cards={[C.c036, C.c59, C.c45, C.c511, C.c34, C.c227, C.sqrt11, C.pi]}
       bins={[
         { id: "term", label: "Terminating", note: "stops · rational" },
@@ -439,6 +517,9 @@ export function RepeatingDemo() {
             <p>Line up and subtract</p>
             <ReplayButton onClick={() => { replay.replay(); steps.go(2); }} label="↻ Replay the cancel" />
           </QBar>
+          <QIdea idea={IDEA}>
+            Here we go backwards: a repeating decimal came from some p ÷ q, and subtracting cancels the repeating tail so we can find it{at >= 4 ? `: ${final}` : ""}.
+          </QIdea>
           <div className="qc-sub" key={`${block}-${replay.key}`} data-proof="subtract">
             <div className={at >= 1 ? "qc-sub-row" : "qc-sub-row is-hidden"}>
               <span className="qc-sub-name">1{zeros}x =</span>
@@ -512,6 +593,7 @@ export function PrimeGridView({
   caption,
   predict,
   challenges,
+  idea,
 }: {
   topicId: TopicId;
   conceptId: string;
@@ -521,6 +603,8 @@ export function PrimeGridView({
   caption: string;
   predict: PredictSpec;
   challenges: Challenge[];
+  /** Optional idea strip (and division tests from 2 to √n) for topics that frame primes as a division test. */
+  idea?: { text: string; here: (n: number, facs: number[]) => string };
 }) {
   const [n, setN] = useState(start);
   const [guess, setGuess] = useState<number | null>(null);
@@ -565,12 +649,33 @@ export function PrimeGridView({
             <p>Every way to arrange {n} dots in a rectangle</p>
             <ReplayButton onClick={replay.replay} />
           </QBar>
+          {idea ? <QIdea idea={idea.text}>{idea.here(n, facs)}</QIdea> : null}
           <div className="qc-rects" key={`${n}-${replay.key}`} data-proof="rects">
             {shownPairs.map(([a, b], i) => (
               <Rect key={i} rows={a} cols={b} delay={i * 120} />
             ))}
           </div>
           <QChips label={`Factors of ${n}`} items={facs.map((f) => ({ text: f, tone: final ? (f === 1 || f === n ? "main" : "alt") : shownPairs.some(([a, b]) => a === f || b === f) ? "main" : "faint", key: f }))} />
+          {idea && final && n >= 4 ? (
+            <div className="qcl-tests" data-proof="tests">
+              <p className="qa-box-label">
+                Divide {n} by 2 to {Math.floor(Math.sqrt(n))} (up to √{n}): what is left over?
+              </p>
+              <QChips
+                label={`${n} divided by 2 to ${Math.floor(Math.sqrt(n))}`}
+                items={Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, i) => i + 2).map((d) => ({
+                  text: <>÷{d} <small>left {n % d}</small></>,
+                  tone: n % d === 0 ? "ok" : "faint",
+                  key: d,
+                }))}
+              />
+              <p className="qa-note">
+                {facs.length === 2
+                  ? `Every try leaves something over, so only 1 and ${n} divide ${n} exactly.`
+                  : `Left 0 means it divides exactly: a rectangle with no dots left over.`}
+              </p>
+            </div>
+          ) : null}
           {final ? (
             <QResult proof="verdict">
               {n} → <b>{verdict === "neither" ? "Neither" : verdict === "prime" ? "Prime" : "Composite"}</b> ({facs.length} factor{facs.length > 1 ? "s" : ""})
@@ -594,7 +699,14 @@ export function PrimeCompositeDemo() {
       start={15}
       examples={[13, 15, 1]}
       title="Prime or composite? Count the rectangles"
-      caption="Each way of arranging the dots in a rectangle is a factor pair (15 = 3 × 5). Exactly two factors (only a 1 × n strip) means prime; 1 has one factor, so it is neither."
+      caption="A factor divides the number with nothing left over, so the dots fill a rectangle exactly (15 = 3 rows of 5). Exactly two factors (only the 1 × n strip) means prime; more than two means composite; 1 has one factor, so it is neither."
+      idea={{
+        text: IDEA,
+        here: (n, facs) =>
+          n === 1
+            ? "Here we test which whole numbers divide 1 exactly: only 1 does."
+            : `Here we test which whole numbers divide ${n} with nothing left over: ${facs.length} do (${facs.join(", ")}).`,
+      }}
       predict={{ question: "How many different rectangles can 15 dots make?", options: ["1", "2", "4"], answer: 1, explain: "1 × 15 and 3 × 5, so 15 has four factors: 1, 3, 5, 15." }}
       challenges={[
         { kind: "choice", prompt: "13 is…", options: ["prime", "composite", "neither"], answer: 0, explain: "13 is prime (factors 1, 13).", hint: "Try the 13 chip. How many rectangles can 13 dots make?", proof: '[data-proof="rects"]' },
@@ -617,32 +729,59 @@ function pairProblem(text: string) {
   return null;
 }
 
-/** Two bags of prime-factor chips: co-prime when no chip is in both bags. */
-function BagsPic({ a, b, co }: { a: number; b: number; co: boolean }) {
+/**
+ * Sort the prime factors of a and b into three zones. A prime that divides both moves to the middle (as many copies
+ * as both have). The middle multiplied together is the HCF; an empty middle means only 1 divides both: co-prime.
+ */
+function splitPrimes(fa: [number, number][], fb: [number, number][]) {
+  const ea = new Map(fa);
+  const eb = new Map(fb);
+  const primes = [...new Set([...ea.keys(), ...eb.keys()])].sort((x, y) => x - y);
+  const left: number[] = [];
+  const mid: number[] = [];
+  const right: number[] = [];
+  for (const p of primes) {
+    const x = ea.get(p) ?? 0;
+    const y = eb.get(p) ?? 0;
+    const both = Math.min(x, y);
+    for (let i = 0; i < both; i++) mid.push(p);
+    for (let i = both; i < x; i++) left.push(p);
+    for (let i = both; i < y; i++) right.push(p);
+  }
+  return { left, mid, right, hcf: mid.reduce((x, y) => x * y, 1) };
+}
+
+function FactorVenn({ a, b, fa, fb, at }: { a: number; b: number; fa: [number, number][]; fb: [number, number][]; at: number }) {
+  const { left, mid, right, hcf } = splitPrimes(fa, fb);
+  const sorted = at >= 2;
+  const all = (list: [number, number][]) => list.flatMap(([p, e]) => Array.from({ length: e }, () => p));
+  const shownLeft = sorted ? left : all(fa);
+  const shownRight = sorted ? right : all(fb);
+  const chips = (list: number[], tone: string, proof?: string) => list.map((p, i) => ({ text: p, tone, key: `${p}-${i}`, proof }));
   return (
-    <Picture label={`Prime factor chips of ${a} and ${b}: ${co ? "no shared prime, HCF 1" : "a shared prime"}.`} viewBox="0 0 240 110" caption={co ? "No colour in both bags → co-prime." : "A colour is in both bags → not co-prime."}>
-      <rect x={14} y={20} width={90} height={74} rx={14} className="pic-main" />
-      <text x={59} y={14} textAnchor="middle" className="pic-text-sm">
-        bag {a}
-      </text>
-      <rect x={136} y={20} width={90} height={74} rx={14} className="pic-alt" />
-      <text x={181} y={14} textAnchor="middle" className="pic-text-sm">
-        bag {b}
-      </text>
-      <text x={120} y={64} textAnchor="middle" className="pic-text">
-        {co ? "≠" : "="}
-      </text>
-      {factorise(a).slice(0, 3).map(([p], i) => (
-        <text key={`a${p}`} x={40 + i * 22} y={64} textAnchor="middle" className="pic-mono">
-          {p}
-        </text>
-      ))}
-      {factorise(b).slice(0, 3).map(([p], i) => (
-        <text key={`b${p}`} x={162 + i * 22} y={64} textAnchor="middle" className="pic-mono">
-          {p}
-        </text>
-      ))}
-    </Picture>
+    <div className="qcl-venn" data-proof="venn" role="img" aria-label={`Prime factors of ${a} and ${b}. In both: ${sorted ? (mid.length ? mid.join(", ") : "none") : "not sorted yet"}.`}>
+      <div className="qcl-zone is-main">
+        <p className="qcl-zone-head">{sorted ? `only in ${a}` : `${a} = ${factorStr(a)}`}</p>
+        {shownLeft.length ? <QChips label={`Primes only in ${a}`} items={chips(shownLeft, "main")} /> : <p className="qa-note">none</p>}
+      </div>
+      <div className={`qcl-zone is-mid${sorted ? " is-on" : ""}${sorted && !mid.length ? " is-empty" : ""}`}>
+        <p className="qcl-zone-head">divides both</p>
+        {!sorted ? (
+          <p className="qa-note">?</p>
+        ) : mid.length ? (
+          <QChips label={`Primes in both ${a} and ${b}`} items={chips(mid, "look", "shared")} />
+        ) : (
+          <p className="qcl-empty">only 1</p>
+        )}
+        {at >= 3 ? <p className="qcl-zone-foot">HCF = {mid.length ? `${mid.join(" × ")} = ${hcf}` : "1"}</p> : null}
+      </div>
+      {at >= 1 ? (
+        <div className="qcl-zone is-alt">
+          <p className="qcl-zone-head">{sorted ? `only in ${b}` : `${b} = ${factorStr(b)}`}</p>
+          {shownRight.length ? <QChips label={`Primes only in ${b}`} items={chips(shownRight, "alt")} /> : <p className="qa-note">none</p>}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -660,21 +799,21 @@ export function CoprimeDemo() {
   const co = h === 1;
   const steps = useStepPlayer(4, "last", 900);
   const at = steps.index;
-  const chipsOf = (list: [number, number][], tone: string) =>
-    list.flatMap(([p, e]) => Array.from({ length: e }, (_, i) => ({ text: p, tone: at >= 2 && shared.includes(p) ? "look" : tone, key: `${p}-${i}`, proof: shared.includes(p) ? "shared" : undefined })));
   const facText = (n: number, list: [number, number][]) => `${n} = ${list.map(([p, e]) => (e > 1 ? pw(p, e) : String(p))).join(" × ")}`;
   const captions = [
     `Step 1: break ${a} into primes: ${facText(a, fa)}.`,
     `Step 2: break ${b} into primes: ${facText(b, fb)}.`,
-    shared.length ? `Step 3: look for a chip in both rows: ${shared.join(", ")} ${shared.length > 1 ? "are" : "is"} shared.` : "Step 3: look for a chip in both rows: none is shared.",
-    co ? `Step 4: no shared prime, so HCF(${a}, ${b}) = 1 → co-prime.` : `Step 4: HCF(${a}, ${b}) = ${h}, not 1 → not co-prime.`,
+    shared.length
+      ? `Step 3: move every prime that divides both into the middle: ${shared.join(", ")}.`
+      : "Step 3: move every prime that divides both into the middle: there is none, so only 1 divides both.",
+    co ? `Step 4: the middle is empty, so HCF(${a}, ${b}) = 1 → co-prime.` : `Step 4: multiply the middle: HCF(${a}, ${b}) = ${h}, not 1 → not co-prime.`,
   ];
 
   return (
     <>
       <DemoFrame
         title="Co-prime checker"
-        caption="Each number's prime factors appear as chips (teal for the first, blue for the second). If no chip appears in both rows, HCF = 1 and the numbers are co-prime, even when both are composite."
+        caption="Each number is broken into prime chips (teal for the first, blue for the second). Any prime that divides both moves to the middle; the middle multiplied together is the HCF. An empty middle means only 1 divides both: HCF = 1, co-prime, even when both numbers are composite."
         controls={
           <>
             <TryOwn label="Two numbers" value={pair} onValue={(v) => { setPair(v); replay.replay(); }} check={pairProblem} maxLength={12} examples={[{ value: "8, 9" }, { value: "13, 15" }, { value: "9, 15" }]} />
@@ -685,22 +824,13 @@ export function CoprimeDemo() {
       >
         <div className="qa" key={`${pair}-${replay.key}`}>
           <QBar>
-            <p>Prime factor chips</p>
+            <p>What divides {a}, what divides {b}, what divides both</p>
             <ReplayButton onClick={replay.replay} />
           </QBar>
-          <div className="qa-two">
-            <div className="qa-box is-main">
-              <p className="qa-box-label">{a}</p>
-              <QChips label={`Prime factors of ${a}`} items={chipsOf(fa, "main")} />
-            </div>
-            {at >= 1 ? (
-              <div className="qa-box is-alt">
-                <p className="qa-box-label">{b}</p>
-                <QChips label={`Prime factors of ${b}`} items={chipsOf(fb, "alt")} />
-              </div>
-            ) : null}
-          </div>
-          <BagsPic a={a} b={b} co={co} />
+          <QIdea idea={IDEA}>
+            Here we test which numbers divide both {a} and {b} with nothing left over{at >= 3 ? (co ? ": only 1 does." : `: ${h} does, so not only 1.`) : "."}
+          </QIdea>
+          <FactorVenn a={a} b={b} fa={fa} fb={fb} at={at} />
           {at >= 3 ? (
             <QResult state={co ? "ok" : "bad"} proof="hcf">
               {co ? <>HCF = <b>1</b> → co-prime</> : <>HCF = <b>{h}</b> → not co-prime</>}
@@ -716,9 +846,9 @@ export function CoprimeDemo() {
         conceptId="q-cl-coprime"
         revealed={steps.moved || pair !== "8, 9"}
         items={[
-          { kind: "choice", prompt: "8 = 2³ and 9 = 3². HCF(8, 9) = ?", options: ["1", "2", "72"], answer: 0, explain: "They share no prime factor, so HCF(8, 9) = 1.", hint: "Is any chip in both rows?", proof: '[data-proof="hcf"]' },
+          { kind: "choice", prompt: "8 = 2³ and 9 = 3². HCF(8, 9) = ?", options: ["1", "2", "72"], answer: 0, explain: "They share no prime factor, so HCF(8, 9) = 1.", hint: "Is any chip in the middle zone?", proof: '[data-proof="hcf"]' },
           { kind: "choice", prompt: "8 and 9 are…", options: ["both composite but co-prime", "both prime", "not co-prime"], answer: 0, explain: "Both are composite (8 = 2³ and 9 = 3²), but HCF(8, 9) = 1.", hint: "Co-prime is about common factors, not about being prime.", proof: '[data-proof="hcf"]' },
-          { kind: "choice", prompt: "Co-prime numbers have…", options: ["no common factor other than 1", "no factors at all", "only prime factors"], answer: 0, explain: "So their HCF is 1.", hint: "Try 9, 15: they share the chip 3.", proof: '[data-proof="hcf"]' },
+          { kind: "choice", prompt: "Co-prime numbers have…", options: ["no common factor other than 1", "no factors at all", "only prime factors"], answer: 0, explain: "So their HCF is 1.", hint: "Try 9, 15: the chip 3 moves to the middle.", proof: '[data-proof="hcf"]' },
         ]}
       />
     </>

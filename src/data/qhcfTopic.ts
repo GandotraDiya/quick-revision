@@ -9,7 +9,7 @@ export const qhcfTopics: Topic[] = [
   {
     id: "qhcf",
     title: "HCF and LCM",
-    summary: "HCF and LCM by prime factorisation, HCF × LCM = a × b, bells, tiles and ribbons, fractions and decimals, common multiples, and the largest number that leaves the same remainder.",
+    summary: "One idea behind every question: write each number as prime powers; the HCF takes the lowest power of each prime, the LCM the highest. HCF × LCM = a × b, bells, tiles and ribbons, fractions and decimals, common multiples, and the largest number that leaves the same remainder.",
     counts: { total: 10, foundational: 2, applied: 8, important: 5 },
     concepts: [
       {
@@ -25,6 +25,20 @@ export const qhcfTopics: Topic[] = [
         syntax: "HCF → lowest power of each common prime\nLCM → highest power of every prime that appears",
         syntaxLabel: METHOD,
         comparisons: [
+          {
+            title: "One idea, seven questions",
+            headers: ["Concept", "Lowest power (HCF) or highest power (LCM)?", "Example"],
+            rows: [
+              ["HCF and LCM by prime factorisation", "Both: lowest → HCF, highest → LCM", "84, 120 → 12 and 840"],
+              ["HCF × LCM = product", "Both: each prime's lower power to the HCF, higher to the LCM, nothing lost", "60 × 72 = 12 × 360 = 4320"],
+              ["Bells ringing together", "Highest: the time must be a multiple of every interval", "15, 20, 24 → 2³ × 3 × 5 = 120 min"],
+              ["Tiles and ribbons", "Lowest: the piece must go into every length", "360, 480 → 2³ × 3 × 5 = 120 cm"],
+              ["Fractions and decimals", "HCF on top, LCM below (and the opposite for the LCM)", "2/9, 4/15, 8/21 → 2/315 and 8/3"],
+              ["Common multiples vs product", "Highest, not added: a × b adds the powers of a shared prime", "4 × 6 = 2³ × 3 = 24, LCM = 2² × 3 = 12"],
+              ["Same remainder", "Lowest, after taking the remainder off", "240 = 2⁴ × 3 × 5, 1024 = 2¹⁰ → 16"],
+            ],
+            memory: "Factorise each number. Must go INTO all of them → lowest powers (HCF). Must be a multiple OF all of them → highest powers (LCM).",
+          },
           {
             title: "Lowest vs highest powers: 84 and 120",
             headers: ["Prime", "84", "120", "HCF (lowest)", "LCM (highest)"],
@@ -44,13 +58,13 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-product",
         title: "HCF × LCM = product",
-        summary: "For any two positive integers, a × b = HCF × LCM. Use it to check an answer or to find the other number.",
+        summary: "For each prime, one number has the lower power and the other the higher. The HCF gets the lower, the LCM the higher, so nothing is lost: a × b = HCF × LCM. Use it to check an answer or to find the other number.",
         demo: "q-hc-product",
         definition: {
           term: "HCF × LCM = a × b",
-          text: "For any two positive integers, the product of the numbers equals the product of their HCF and LCM: a × b = HCF × LCM.",
+          text: "For any two positive integers, the product of the numbers equals the product of their HCF and LCM: a × b = HCF × LCM. For each prime, the lowest power goes to the HCF and the highest to the LCM, so together they use exactly the powers in a × b.",
         },
-        memory: ["12 × 840 = 10,080 = 84 × 120.", "HCF 12, LCM 360, one number 60.", "60 × b = 12 × 360 = 4320 → b = 72."],
+        memory: ["60 = 2² × 3 × 5, 72 = 2³ × 3²: 2² goes to the HCF, 2³ to the LCM.", "12 × 840 = 10,080 = 84 × 120.", "HCF 12, LCM 360, one number 60.", "60 × b = 12 × 360 = 4320 → b = 72."],
         syntax: "a × b = HCF × LCM\nb = (HCF × LCM) / a",
         syntaxLabel: FORMULA,
         questionIds: ["qhcf-a8"],
@@ -60,7 +74,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-bells",
         title: "LCM word problems: bells",
-        summary: "Things that repeat meet again after a common multiple of their intervals; the first meeting is the LCM.",
+        summary: "Things that repeat meet again after a common multiple of their intervals. The first meeting is the LCM: the highest power of each prime, so every interval fits into it.",
         demo: "q-hc-bells",
         definition: {
           term: "Bells ringing together",
@@ -75,7 +89,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-tiles",
         title: "HCF word problems: tiles and ribbons",
-        summary: "The largest equal piece or tile must divide every length exactly, so it is the HCF of the lengths.",
+        summary: "The largest equal piece or tile must go into every length exactly, so it can only use the lowest power of each prime: the HCF of the lengths.",
         demo: "q-hc-tiles",
         definition: {
           term: "Largest equal piece",
@@ -93,7 +107,7 @@ export const qhcfTopics: Topic[] = [
               ["The first time repeating events meet", "LCM", "Bells at 11:00 a.m."],
               ["The shortest length every length divides", "LCM", "Ribbons: 12 m"],
             ],
-            memory: "Largest piece → HCF. First meeting or shortest common length → LCM.",
+            memory: "Largest piece → HCF (lowest powers). First meeting or shortest common length → LCM (highest powers).",
           },
         ],
         questionIds: ["qhcf-a6"],
@@ -103,7 +117,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-fractions",
         title: "HCF and LCM of fractions and decimals",
-        summary: "HCF = HCF of numerators ÷ LCM of denominators; LCM = LCM of numerators ÷ HCF of denominators. Write decimals as fractions in lowest terms first.",
+        summary: "The same two rules run on the tops and the bottoms. HCF = HCF of numerators ÷ LCM of denominators; LCM = LCM of numerators ÷ HCF of denominators. Write decimals as fractions in lowest terms first.",
         demo: "q-hc-fractions",
         definition: {
           term: "Fractions",
@@ -129,13 +143,13 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-common",
         title: "Common multiples vs product",
-        summary: "A common multiple of a and b must be a multiple of LCM(a, b), not necessarily of a × b. The product is the LCM only when a and b are co-prime.",
+        summary: "The LCM takes the highest power of each prime, but a × b adds the powers, so a shared prime is counted twice. A common multiple must be a multiple of LCM(a, b), not necessarily of a × b. They are equal only when a and b are co-prime.",
         demo: "q-hc-common",
         definition: {
           term: "Common multiples",
           text: "A number that is a multiple of both a and b must be a multiple of LCM(a, b), but not necessarily of the product a × b. The product is the LCM only when a and b are co-prime.",
         },
-        memory: ["4 = 2², 6 = 2 × 3: they share 2, not co-prime.", "LCM(4, 6) = 12, not 24.", "12 is a multiple of 4 and 6 but not of 24."],
+        memory: ["4 = 2², 6 = 2 × 3: they share 2, not co-prime.", "LCM takes 2² × 3 = 12; 4 × 6 adds to 2³ × 3 = 24.", "LCM(4, 6) = 12, not 24.", "12 is a multiple of 4 and 6 but not of 24."],
         syntax: "common multiples of a and b = multiples of LCM(a, b)\nLCM = a × b only when HCF(a, b) = 1",
         syntaxLabel: METHOD,
         questionIds: ["qhcf-a4"],
@@ -144,7 +158,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-remainder",
         title: "Largest number leaving the same remainder",
-        summary: "If a number leaves remainder r in each case, it divides (number − r) exactly, so take the HCF of the reduced numbers.",
+        summary: "If a number leaves remainder r in each case, it divides (number − r) exactly. So take the remainder off first, then the HCF (lowest powers) of the reduced numbers.",
         demo: "q-hc-remainder",
         definition: {
           term: "Same remainder",

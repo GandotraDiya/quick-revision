@@ -1,0 +1,9 @@
+/* Factors: the table of every pick (rows = power of the first prime, columns = picks for the other primes). */
+.qf-table th, .qf-table td { text-align: center; }
+.qf-table tbody th { background: var(--sunken); color: var(--ink-2); font-weight: 700; white-space: nowrap; }
+.qf-table tbody th small { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+.qf-table tr { transition: opacity 0.3s; }
+.qf-table tr.is-faint { opacity: 0.35; }
+.qf-table tr.is-on td { font-weight: 700; }
+.qf-table-note { padding: 6px 10px; border-top: 1px solid var(--line); }
+.qf-pair small.qa-note { font-family: var(--mono); font-size: 0.85rem; }

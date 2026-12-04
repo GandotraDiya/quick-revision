@@ -13,15 +13,17 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-terms",
         title: "Tree terms: root, leaf, height",
-        summary: "The root is the top node with no parent; a leaf has no children. Height counts the edges on the longest root-to-leaf path: −1 for an empty tree, 0 for a single node.",
+        summary: "The root is the only node with no parent; a leaf has no children. Height counts the edges on the longest root-to-leaf path: −1 for an empty tree, 0 for a single node. Height matters because every BST search or insert costs O(h).",
         demo: "daa-t-terms",
         definition: {
           term: "Root, leaf and height",
-          text: "Root: the top node, with no parent. Leaf: a node with no children. Height: the number of edges on the longest path from the root to a leaf (−1 for an empty tree, 0 for a single node).",
+          text: "Root: the top node, the only one with no parent. Leaf: a node with no children. Height: the number of edges on the longest path from the root down to a leaf. A tree is a node plus two subtrees, and the longest path goes one edge down into the taller subtree, so height(node) = 1 + max(height(left), height(right)). An empty tree is −1, which makes a single node 1 + (−1) = 0.",
           syntax: "height(node) = 1 + max(height(left), height(right))",
         },
+        deeper:
+          "Why −1 for NULL? The formula adds one edge for the step from a node to its child. A single node has no edges, so 1 + max(height(NULL), height(NULL)) must be 0, which forces height(NULL) = −1. (Some books count nodes instead of edges: then an empty tree is 0 and a single node is 1, so check which convention a question uses.) Height has to be computed bottom-up, in postorder, because a node's value needs both children's values first. It is important because it bounds every BST operation: a balanced tree of n nodes has height about log₂ n, while a chain has height n − 1.",
         memory: [
-          "Complexity: finding the height visits every node, O(n).",
+          "Complexity: O(n), because each node is visited once and does O(1) work after its children return.",
           "Empty tree → −1; single node → 0.",
           "Root 1 with left child 2, which has left child 3: height(3) = 0, height(2) = 1, height(1) = 2.",
           "Height is worked out bottom-up: children first, then the parent.",
@@ -34,14 +36,16 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-trav",
         title: "Traversals: preorder, inorder, postorder",
-        summary: "Preorder is node, left, right; inorder is left, node, right; postorder is left, right, node. Preorder can also run with a stack by pushing the right child before the left.",
+        summary: "A traversal visits every node exactly once. The three orders differ only in when the node is printed: before its subtrees (preorder: node, left, right), between them (inorder: left, node, right) or after them (postorder: left, right, node). Preorder can also run with a stack by pushing the right child before the left.",
         demo: "daa-t-trav",
         definition: {
           term: "Traversals",
-          text: "Preorder visits the node, then the left subtree, then the right subtree. Inorder visits the left subtree, then the node, then the right subtree; on a BST it prints the values in sorted order. Postorder visits the left subtree, then the right subtree, then the node; it is used, for example, to delete a tree (children before parent).",
+          text: "Preorder visits the node, then the left subtree, then the right subtree; it meets the root first, so it is used to copy a tree. Inorder visits the left subtree, then the node, then the right subtree; on a BST it prints the values in sorted order. Postorder visits the left subtree, then the right subtree, then the node; children come before their parent, so it is used to delete a tree. All three visit each node once, so each is O(n).",
         },
+        deeper:
+          "Why the recursion works: a binary tree is a node plus two smaller binary trees, so traversing it means traversing the left subtree, traversing the right subtree and printing the node at one of three moments. The base case is NULL, which prints nothing. Iterative preorder replaces the call stack with an explicit stack: pop a node, print it, push its right child and then its left. A stack is last in, first out, so the left child is on top, and the whole left subtree is printed before the right child is even popped. Inorder on a BST is sorted because every key on the left is smaller and every key on the right is larger than the node printed between them.",
         memory: [
-          "Complexity: every traversal is O(n).",
+          "Complexity: every traversal is O(n) time (each node once) and O(h) extra space for the recursion or the stack.",
           "Tree A (B (D, E), C): preorder A B D E C; inorder D B E A C; postorder D E B C A.",
           "Iterative preorder: push the right child before the left, so the left is processed first. Root 1, left 2 (4, 5), right 3 → 1 2 4 5 3.",
           "Root 8, left 3, right 10 → inorder 3 8 10. Root 1, left 2, right 3 → postorder 2 3 1.",
@@ -67,16 +71,19 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-bst",
         title: "Binary search tree property",
-        summary: "In a BST every value in a node’s left subtree is smaller and every value in its right subtree is larger, so inorder gives the values in ascending order.",
+        summary: "In a BST every value in a node’s left subtree is smaller and every value in its right subtree is larger. So one comparison tells you which side a key must be on, a search follows a single path (O(h)), and inorder gives the values in ascending order.",
         demo: "daa-t-bst",
         definition: {
           term: "Binary search tree (BST)",
-          text: "A BST is a binary tree in which, for every node, all values in the left subtree are smaller and all values in the right subtree are larger. This lets search, insert and delete skip half of a balanced tree at each step.",
+          text: "A BST is a binary tree in which, for every node, all values in the left subtree are smaller and all values in the right subtree are larger. This is what makes it fast: comparing x with a node rules out one whole subtree, just as binary search rules out half of a sorted array. Search, insert and delete each follow one root-to-leaf path, so they cost O(h): about log₂ n when the tree is balanced, but up to n − 1 steps when it has become a chain.",
           syntax: "left subtree < node < right subtree",
         },
+        deeper:
+          "Why inorder is sorted: inorder prints the left subtree, then the node, then the right subtree. Every key on the left is smaller than the node and every key on the right is larger, so if each subtree comes out sorted (true for the smaller trees, by induction), the whole output is sorted. Why the shape matters: the BST rule says nothing about balance. Inserting 10, 20, 30, 40 in that order gives a chain in which every node has only a right child, the height is 3, and a search becomes a linear scan. Self-balancing trees such as AVL and red–black trees add rotations to keep the height O(log n).",
         memory: [
-          "Complexity: search, insert and delete are O(h); a balanced tree halves the work at each step.",
+          "Complexity: search, insert and delete are O(h): O(log n) when balanced, O(n) for a chain (for example, keys inserted in sorted order).",
           "Example: root 50, left 30, right 70.",
+          "The rule is about whole subtrees, not just children: in 50 (30 (20, 60), 70), the 60 is wrong even though 60 > 30, because it sits in 50’s left subtree.",
           "Inorder of a BST is sorted; preorder prints the root before smaller values.",
           "The smallest value is the leftmost node; the largest is the rightmost.",
         ],
@@ -98,14 +105,16 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-insert",
         title: "BST search and insert",
-        summary: "Start at the root: equal means found, smaller goes left, larger goes right. Insert walks the same path, remembering the parent, and attaches the new node where the path reaches NULL.",
+        summary: "Search: start at the root; equal means found, smaller goes left, larger goes right, and reaching NULL means absent. Insert is the same walk: the new key’s only correct place is the NULL where an unsuccessful search for it ends, so it is attached there as a leaf. Both are O(h).",
         demo: "daa-t-insert",
         definition: {
           term: "BST search and insert",
-          text: "At each node compare x with the node’s data: equal means found; smaller means go left; larger means go right. To insert, walk down from the root as in search, remembering the parent, and attach the new node as the parent’s left or right child.",
+          text: "At each node compare x with the node’s data: equal means found; smaller means x can only be in the left subtree; larger means it can only be in the right subtree. If the walk reaches NULL, x is not in the tree. To insert, do the same walk while remembering the parent, and when cur becomes NULL attach the new node as the parent’s left or right child. The new node is always a leaf, no existing node moves, and the BST rule still holds because the key went to the correct side of every ancestor.",
         },
+        deeper:
+          "Why reaching NULL proves x is absent: at every node the comparison showed that x could only be on the side the walk took, so every skipped subtree was ruled out. The walk ends at the one place where x would have to be, and that place is empty. Insert puts x in exactly that place, so a later search for x follows the same path and finds it. The insertion order decides the shape: building a BST from n keys costs about O(n log n) for a mixed order but O(n²) for sorted input, because the i-th key walks down a chain of length i.",
         memory: [
-          "Complexity: search and insert are O(h), where h is the height.",
+          "Complexity: search and insert are O(h), where h is the height, because they follow one root-to-NULL path.",
           "BST 50 (30 (20, 40), 70 (60, 80)), x = 60: 50 → right 70 → left 60 → found.",
           "Insert 35 into 50 (30 (20, 40), 70): 50 → 30 → 40 → 35 becomes the left child of 40.",
           "Keys 45, 25, 65, 15, 35, 55 → inorder 15 25 35 45 55 65; preorder 45 25 15 35 65 55.",
@@ -132,14 +141,16 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-queries",
         title: "BST queries: maximum, kth smallest, lowest common ancestor",
-        summary: "The maximum is the rightmost node. The kth smallest is the kth node visited inorder. The lowest common ancestor of p and q is the first node on the path that splits them.",
+        summary: "All three use the BST order instead of visiting every node. Maximum: larger keys are to the right, so go right until there is no right child. Kth smallest: inorder visits keys in ascending order, so the kth visit is the answer. LCA of p and q: walk down while both are on the same side; the first node that splits them (or equals one of them) is the LCA.",
         demo: "daa-t-queries",
         definition: {
           term: "Lowest common ancestor (LCA)",
-          text: "If both values are smaller than the node, the LCA is in the left subtree; if both are larger, it is in the right subtree; otherwise the current node splits them and is the LCA.",
+          text: "The lowest common ancestor of p and q is the deepest node that has both of them in its subtree (a node counts as its own ancestor). In a BST, if both values are smaller than the node, both lie in the left subtree, so the LCA is there; if both are larger, it is in the right subtree. Otherwise p and q lie on different sides of the node (or one equals it), so no lower node can be above both, and the current node is the LCA.",
         },
+        deeper:
+          "Maximum: a node with a right child is not the maximum, because that child is larger. The rightmost node has only smaller keys on its left, and every ancestor on the path is smaller because the walk went right from it. The minimum is the mirror case (leftmost). LCA: the ancestors of p are the nodes on the root-to-p path, and the same for q. While both values are on the same side, the two paths share the next node too. The first node with min(p, q) ≤ node ≤ max(p, q) is where the paths separate, so it is the deepest node they share. Kth smallest: because inorder is ascending, when a node is visited all smaller keys have already been visited, so the visit count is the node’s rank; stopping at k avoids walking the rest of the tree.",
         memory: [
-          "Complexity: maximum O(h); LCA O(h); kth smallest O(h + k).",
+          "Complexity: maximum O(h) and LCA O(h), each one downward path; kth smallest O(h + k): down to the smallest key, then k visits.",
           "BST 50 (30, 70 (60, 80)): 50 → 70 → 80 → maximum 80.",
           "BST 20 (10 (5, 15), 30): lca(5, 15) → both < 20 → 10; 5 < 10 < 15 → LCA = 10.",
           "BST 50 (30 (20, 40), 70), k = 3: inorder 20, 30, 40 → 3rd smallest 40.",
@@ -164,15 +175,17 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-leaves",
         title: "Counting leaves",
-        summary: "A leaf counts 1, an empty subtree counts 0, and any other node’s count is the sum of its two subtrees’ counts, worked out bottom-up.",
+        summary: "The leaves of a tree are the leaves of its left subtree plus the leaves of its right subtree. So an empty subtree counts 0 and a leaf counts 1 (the base cases), and any other node returns left + right, worked out bottom-up in O(n).",
         demo: "daa-t-leaves",
         definition: {
           term: "Counting leaves",
-          text: "A leaf has no children and counts 1; any other node’s count is the sum of its subtrees’ counts.",
+          text: "A leaf has no children and counts 1; an empty tree counts 0. Any other node is not a leaf itself, so its count is the sum of its two subtrees’ counts. The two subtrees share no nodes, so every leaf is counted exactly once.",
           syntax: "countLeaves(node) = countLeaves(left) + countLeaves(right)",
         },
+        deeper:
+          "Both base cases are needed. Without the NULL case the code would fail on a node with only one child; without the leaf case every answer would be 0, because the recursion would only ever add zeros. This is the same bottom-up pattern as height; only the combine step differs (1 + max for height, + for leaves). A related fact: in a full binary tree, where every node has 0 or 2 children, the number of leaves is the number of internal nodes + 1.",
         memory: [
-          "Complexity: O(n).",
+          "Complexity: O(n), each node visited once with O(1) work.",
           "NULL → 0; a leaf → 1.",
           "45 (25 (15, 35), 65 (55, NULL)): countLeaves(25) = 1 + 1 = 2; countLeaves(65) = 1 + 0 = 1; total = 3.",
         ],

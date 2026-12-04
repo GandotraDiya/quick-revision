@@ -1,0 +1,4 @@
+/* Divisibility: the "sure part + leftover" split shown under each rule. */
+.qdv-split { display: grid; gap: 4px; min-width: 0; }
+.qdv-split .qa-row { margin: 0; gap: 6px; }
+.qdv-wrap { margin: 0; overflow-wrap: anywhere; font-size: 0.95rem; }

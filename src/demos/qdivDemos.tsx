@@ -1,13 +1,79 @@
+import "../styles/q-qdiv.css";
 import { useState, type ReactNode } from "react";
 import { DemoFrame } from "../components/DemoControls";
 import { PracticeDock, PredictHint, PromptPanel, type Challenge, type PredictSpec } from "./genaiPractice";
-import { DigitPicker, QBar, QChips, QLine, QResult, fmt, lcm, toInt } from "./qKit";
+import { DigitPicker, QBar, QChips, QIdea, QLine, QResult, fmt, lcm, toInt } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
+
+/* ----------------------------------------------------------------- the one idea behind every rule */
+
+/**
+ * Every divisibility rule is the same move: split the number into a part that is surely a multiple of d, plus a
+ * small leftover. Only the leftover decides. The strip names that idea and says what this concept does with it.
+ */
+function SameIdea({ children }: { children: ReactNode }) {
+  return <QIdea idea="a number = (a part that is surely a multiple of d) + (a small leftover), and only the leftover decides">{children}</QIdea>;
+}
 
 /* ----------------------------------------------------------------- maths */
 
 const yn = (ok: boolean) => (ok ? "yes" : "no");
+
+type Split = { d: number; sure: bigint; left: bigint; leftName: string; why: string };
+
+/** Split N = sure part (a multiple of d for a reason we can see) + leftover. The leftover has the same remainder as N. */
+function splitFor(digits: string, d: 2 | 3 | 4 | 8 | 9 | 11): Split {
+  const N = BigInt(digits);
+  const ds = digits.split("").map(Number);
+  const tail = (k: number) => BigInt(digits.slice(-k));
+  if (d === 2) return { d, sure: N - tail(1), left: tail(1), leftName: "last digit", why: "10 = 2 × 5, so every ten is a multiple of 2. Only the units digit is left." };
+  if (d === 4) return { d, sure: N - tail(2), left: tail(2), leftName: "last two digits", why: "100 = 4 × 25, so every hundred is a multiple of 4. Only the last two digits are left." };
+  if (d === 8) return { d, sure: N - tail(3), left: tail(3), leftName: "last three digits", why: "1000 = 8 × 125, so every thousand is a multiple of 8. Only the last three digits are left." };
+  if (d === 11) {
+    const e = elevenSums(digits);
+    const left = BigInt(e.diff);
+    return { d, sure: N - left, left, leftName: "odd-place sum − even-place sum", why: "10 = 11 − 1, 100 = 99 + 1, 1000 = 1001 − 1, …: each digit leaves +itself or −itself in turn." };
+  }
+  const S = BigInt(ds.reduce((a, b) => a + b, 0));
+  return { d, sure: N - S, left: S, leftName: "digit sum", why: `10 = 9 + 1, 100 = 99 + 1, 1000 = 999 + 1, …: 99…9 is a multiple of ${d}, so each digit leaves just itself. The leftover is the digit sum.` };
+}
+
+const signed = (x: bigint) => (x < 0n ? `− ${fmt(-x)}` : `+ ${fmt(x)}`);
+
+/** "73,416 = 73,400 + 16" with the sure part faint and the leftover amber. */
+function SplitLine({ s, digits }: { s: Split; digits: string }) {
+  const ok = s.left % BigInt(s.d) === 0n;
+  return (
+    <div className="qdv-split">
+      <p className="qa-row qa-mono" aria-label={`${digits} = ${s.sure} ${signed(s.left)}`}>
+        <span className="qa-chip">{fmt(BigInt(digits))}</span>=<span className="qa-chip is-faint" title={`a multiple of ${s.d}`}>{fmt(s.sure)}</span>
+        {s.left < 0n ? "−" : "+"}
+        <span className={`qa-chip ${ok ? "is-ok" : "is-look"}`}>{fmt(s.left < 0n ? -s.left : s.left)}</span>
+      </p>
+      <p className="qa-note">
+        Faint part: surely a multiple of {s.d}. {s.why} Leftover ({s.leftName}) = {s.left < 0n ? `−${fmt(-s.left)}` : fmt(s.left)}
+        {ok ? `, a multiple of ${s.d} → divisible ✓` : `, not a multiple of ${s.d} → not divisible ✗`}
+      </p>
+    </div>
+  );
+}
+
+/** The "why" panel for one row of the checker: one split, or two splits for 6 = 2 × 3 and 12 = 3 × 4. */
+function WhyPanel({ digits, d }: { digits: string; d: number }) {
+  const parts: (2 | 3 | 4 | 8 | 9 | 11)[] = d === 6 ? [2, 3] : d === 12 ? [3, 4] : [d as 2 | 3 | 4 | 8 | 9 | 11];
+  return (
+    <div className="qa-box is-look" data-proof="split">
+      <p className="qa-box-label">{parts.length > 1 ? `Why: ${d} = ${parts[0]} × ${parts[1]} (co-prime), so both leftovers must be 0` : `Why the rule for ${d} works`}</p>
+      {parts.map((p) => (
+        <div key={p}>
+          {parts.length > 1 ? <p className="qa-box-label">Part {p}</p> : null}
+          <SplitLine s={splitFor(digits, p)} digits={digits} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** Digits counted from the right: position 1 is the units digit. */
 function elevenSums(digits: string) {
@@ -80,7 +146,7 @@ const NUM_CHECK = (t: string) => {
 
 /* ----------------------------------------------------------------- 1. Divisibility checker (concepts: rules, combined) */
 
-function CheckerView({ conceptId, start, examples, title, caption, predict, challenges, extra }: { conceptId: string; start: string; examples: { value: string; label?: string }[]; title: string; caption: string; predict: PredictSpec; challenges: Challenge[]; extra?: ReactNode }) {
+function CheckerView({ conceptId, start, examples, title, caption, predict, challenges, extra, idea }: { conceptId: string; start: string; examples: { value: string; label?: string }[]; title: string; caption: string; predict: PredictSpec; challenges: Challenge[]; extra?: ReactNode; idea: ReactNode }) {
   const [digits, setDigits] = useState(start);
   const [guess, setGuess] = useState<number | null>(null);
   const replay = useReplay();
@@ -110,7 +176,9 @@ function CheckerView({ conceptId, start, examples, title, caption, predict, chal
             </p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>{idea}</SameIdea>
           <Digits digits={digits} look={rules[at].look} />
+          <WhyPanel digits={digits} d={rules[at].d} />
           <div className="qa-table-wrap" data-proof="rules">
             <table className="qa-table qd-rules">
               <thead>
@@ -149,7 +217,8 @@ export function CheckerDemo() {
       start="73416"
       examples={[{ value: "73416", label: "73,416" }, { value: "5412", label: "5412" }, { value: "3716", label: "3,716" }]}
       title="Divisibility checker: 73,416 items"
-      caption="Each row highlights the digits its rule looks at: the last digit, last two or three digits, the digit sum, or alternating positions. ✓ or ✗ follows, and the exact remainder confirms it."
+      caption="Each rule splits 73,416 into a part that is surely a multiple of the divisor (faint) and a small leftover (amber). For 8: 73,000 is a multiple of 8 because 1000 = 8 × 125, so only 416 matters, and 416 ÷ 8 = 52. The table collects the verdicts; the remainder column shows the leftover gives the same remainder as the whole number."
+      idea="Here each rule is a quick way to find the leftover for one divisor. Step through the rows and watch the split change."
       predict={{ question: "73,416 has digit sum 21. Is it divisible by 9?", options: ["Yes", "No"], answer: 1, explain: "21 is not divisible by 9 (remainder 3)." }}
       challenges={[
         { kind: "choice", prompt: "The rule for 8 looks at…", options: ["the last three digits", "the last two digits", "the digit sum"], answer: 0, explain: "416 ÷ 8 = 52, so 73,416 is divisible by 8.", hint: "Step to the 8 row and watch which digits light up.", proof: '[data-proof="row-8"]' },
@@ -168,7 +237,8 @@ export function CombinedDemo() {
       start="512632"
       examples={[{ value: "512632", label: "5,12,632" }, { value: "73416", label: "73,416" }, { value: "2728", label: "2,728" }]}
       title="Combined rules: 6 needs 2 and 3, 12 needs 3 and 4"
-      caption="Look at the 6 and 12 rows: each passes only when both of its parts pass. 5,12,632 is even, but its digit sum 19 fails the 3-rule, so it is not divisible by 6."
+      caption="Step to the 6 and 12 rows: the divisor itself splits into co-prime parts (6 = 2 × 3, 12 = 3 × 4), and each part has its own leftover. 5,12,632 is even, so the 2-leftover is 0, but its digit sum 19 leaves 1 on ÷ 3, so it is not divisible by 6."
+      idea="Here we split the divisor too: 6 = 2 × 3 and 12 = 3 × 4 (co-prime parts), so both leftovers must be 0."
       predict={{ question: "5,12,632 is even. Is it divisible by 6?", options: ["Yes, it is even", "No, the digit sum 19 fails"], answer: 1, explain: "6 needs both 2 and 3; 19 is not divisible by 3." }}
       challenges={[
         { kind: "choice", prompt: "Is 5,12,632 divisible by 6?", options: ["No", "Yes"], answer: 0, explain: "It is even, but its digit sum 19 is not divisible by 3.", hint: "6 needs both the 2 row and the 3 row to pass.", proof: '[data-proof="row-6"]' },
@@ -199,6 +269,14 @@ export function ElevenDemo() {
   const diffText = e.diff < 0 ? `−${-e.diff}` : String(e.diff);
   const line = `(${e.odd.join(" + ")}) − (${e.even.join(" + ") || "0"}) = ${e.so} − ${e.se} = ${diffText}`;
   const verdict = e.ok ? `${diffText} is ${e.diff === 0 ? "0" : "a multiple of 11"}, so ${fmt(BigInt(digits))} is divisible by 11.` : `${diffText} is not 0 or a multiple of 11, so ${fmt(BigInt(digits))} is not divisible by 11.`;
+  // Place values from the units up, the same order as the position numbers: 1 = 0 + 1, 10 = 11 − 1, 100 = 99 + 1, …
+  const places = digits.split("").map((ch, i) => {
+    const pos = digits.length - i; // 1 = units
+    const plus = pos % 2 === 1;
+    const value = 10n ** BigInt(pos - 1);
+    const near = plus ? value - 1n : value + 1n;
+    return { pos, plus, digit: Number(ch), text: `${fmt(value)} = ${fmt(near)} ${plus ? "+" : "−"} 1` };
+  }).reverse();
   const captions = [
     "Step 1: number the digits from the right. Odd positions (1, 3, 5, …) are teal, even positions (2, 4, 6, …) are blue.",
     `Step 2: add the odd-position digits: ${e.odd.join(" + ")} = ${e.so}.`,
@@ -211,7 +289,7 @@ export function ElevenDemo() {
     <>
       <DemoFrame
         title="Rule for 11: alternating positions"
-        caption="The digits are coloured by position from the right: odd positions teal, even positions blue. Add each colour, subtract, and check whether the difference is 0 or a multiple of 11."
+        caption="Why alternate signs? 1 = 0 + 1, 10 = 11 − 1, 100 = 99 + 1, 1000 = 1001 − 1: every place value is a multiple of 11 plus or minus 1. So 2,728 = (multiple of 11) + 8 − 2 + 7 − 2. The teal digits (odd positions) add, the blue ones (even positions) subtract. The leftover 15 − 4 = 11 is a multiple of 11, so 2,728 is divisible by 11."
         controls={
           <>
             <TryOwn label="Your number" value={digits} onValue={(v) => { setDigits(v.replace(/,/g, "").trim().replace(/^0+(?=\d)/, "")); replay.replay(); }} check={NUM_CHECK} maxLength={16} inputMode="numeric" examples={[{ value: "2728", label: "2,728" }, { value: "512632", label: "5,12,632" }, { value: "347347" }]} />
@@ -225,7 +303,21 @@ export function ElevenDemo() {
             <p>Position numbers count from the right</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here the leftover for 11 is (odd-place sum) − (even-place sum), because the place values sit just above or just below multiples of 11.</SameIdea>
           <Digits digits={digits} look="alt" />
+          <div className="qa-box" data-proof="why">
+            <p className="qa-box-label">Why alternate? Each place value is a multiple of 11, plus or minus 1</p>
+            <div className="qa-chips" role="list" aria-label="Place values next to multiples of 11">
+              {places.map((pl) => (
+                <span key={pl.pos} role="listitem" className={`qa-chip ${pl.plus ? "is-main" : "is-alt"}`}>
+                  {pl.text}
+                </span>
+              ))}
+            </div>
+            <p className="qa-mono qdv-wrap">
+              {fmt(BigInt(digits))} = (multiple of 11) {places.map((pl) => `${pl.plus ? "+" : "−"} ${pl.digit}`).join(" ")} = (multiple of 11) {signed(BigInt(e.diff))}. Only that leftover decides.
+            </p>
+          </div>
           <div className="qa-two">
             <div className={`qa-box is-main${at === 1 ? " is-look" : ""}`} data-proof="odd">
               <p className="qa-box-label">Odd positions</p>
@@ -306,6 +398,9 @@ export function MissingDigitsDemo() {
         footer={<PromptPanel label="Working" code={`Divisible by 4: the last two digits 2y must be 20, 24 or 28, so y = 0, 4 or 8.\nDivisible by 9: digit sum = 6 + x + 8 + 2 + y = 16 + x + y, which must be 18 or 27. So x + y = 2 or 11.\nNow: x = ${x}, y = ${y} → ${num}: last two digits ${last2} (${by4 ? "multiple of 4" : "not a multiple of 4"}), digit sum ${sum} (${by9 ? "multiple of 9" : "not a multiple of 9"}).`} highlights={[by4 && by9 ? `${num}` : ""]} />}
       >
         <div className="qa">
+          <SameIdea>
+            Here we make the leftovers 0. For 4 the leftover is the last two digits ({last2} now); for 9 it is the digit sum (16 + {x} + {y} = {sum} now).
+          </SameIdea>
           <div className="qa-digits" aria-label={`The number ${num}`} data-proof="number">
             {num.split("").map((ch, i) => (
               <span key={`${i}-${ch}`} className={`qa-digit ${i === 1 || i === 4 ? "is-look" : ""}`}>
@@ -395,6 +490,10 @@ export function AbcabcDemo() {
             <p>Build the number</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            Here there is no leftover at all: {abc}
+            {abc} = {abc} × 1001 exactly, so it is divisible by every factor of 1001.
+          </SameIdea>
           <p className="qd-abc" aria-label={`${abc}${abc}`}>
             <span className="qd-half">{abc}</span>
             <span className="qd-half is-copy">{abc}</span>
@@ -473,7 +572,7 @@ export function AddSubtractDemo() {
     <>
       <DemoFrame
         title={`Least number to add or subtract: ${fmt(n)}`}
-        caption={`The remainder on dividing by ${d} equals the remainder of the digit sum. The number line shows the nearest multiples of ${d} below and above.`}
+        caption={`${fmt(n)} = ${fmt(n - S)} + ${S}: the first part is surely a multiple of ${d}, so the leftover ${S} (the digit sum) gives the remainder. The number line shows the nearest multiples of ${d} below and above: subtract the remainder to go down, add ${d} − remainder to go up.`}
         controls={
           <>
             <TryOwn label="Your number" value={String(n)} onValue={(v) => { setN(toInt(v)); replay.replay(); }} check={(t) => { const c = t.replace(/,/g, "").trim(); return /^\d{2,9}$/.test(c) ? null : "Type a whole number with 2 to 9 digits, like 7,894."; }} maxLength={11} inputMode="numeric" examples={[{ value: "7894", label: "7,894" }, { value: "73416", label: "73,416" }, { value: "2728", label: "2,728" }]} />
@@ -488,11 +587,22 @@ export function AddSubtractDemo() {
             <p>Digit sum and remainder</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            {r === 0
+              ? `Here the leftover is already 0: ${fmt(n)} = ${fmt(n - S)} + ${S}, and ${S} is a multiple of ${d}.`
+              : `Here the leftover is not 0: the digit sum ${S} leaves ${r}. Take the ${r} away, or add ${d - r} more to fill up to the next multiple of ${d}.`}
+          </SameIdea>
           <Digits digits={String(n)} look="all" />
           <p className="qa-big" data-proof="sum">
             {ds.join(" + ")} = {S}
             {at >= 1 ? <> → r <b>{r}</b></> : null}
           </p>
+          {at >= 1 ? (
+            <p className="qa-row qa-mono qd-line" aria-label={`${n} = ${n - S} + ${S}`}>
+              <span className="qa-chip">{fmt(n)}</span>=<span className="qa-chip is-faint">{fmt(n - S)}</span>+<span className="qa-chip is-look">{S}</span>
+              <span className="qa-note">faint part is a multiple of {d} (each place value is 99…9 + 1), so {fmt(n)} leaves the same remainder as {S}</span>
+            </p>
+          ) : null}
           <div className="qa-box" data-proof="line">
             <p className="qa-box-label">Nearest multiples of {d}</p>
             <QLine

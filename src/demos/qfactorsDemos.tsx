@@ -1,10 +1,44 @@
-import { useState } from "react";
+import "../styles/q-qfactors.css";
+import { useState, type ReactNode } from "react";
 import { DemoFrame, Segmented, Slider } from "../components/DemoControls";
 import { PracticeDock, PredictHint, PromptPanel, type Challenge, type PredictSpec } from "./genaiPractice";
-import { PrimeGridView, factorPairs } from "./qclassDemos";
-import { QBar, QChips, QResult, divisors, factorStr, factorise, fmt, powersStr, pw, toInt, wholeCheck } from "./qKit";
+import { factorPairs } from "./qclassDemos";
+import { QBar, QChips, QIdea, QResult, divisors, factorStr, factorise, fmt, powersStr, pw, toInt, wholeCheck } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
+
+/* ----------------------------------------------------------------- the one idea behind every Factors question */
+
+/**
+ * Every concept here reads the same "menu": a factor of N picks one power of each of N's primes, from 0 up to the
+ * power in N. Counting, odd/even, sum, product and square factors all just count, filter or add those picks.
+ */
+function SameIdea({ children }: { children: ReactNode }) {
+  return <QIdea idea="every factor of N picks one power of each prime of N, from 0 up to the power in N">{children}</QIdea>;
+}
+
+/**
+ * One row per prime: the powers p⁰ … pᵉ a factor may pick. `allowed` greys out the powers this question does not
+ * allow (odd factors: 2⁰ only; square factors: even powers only). The amber chip counts the allowed choices.
+ */
+function PowerMenu({ fs, allowed = () => true, proof, label = "choices" }: { fs: [number, number][]; allowed?: (p: number, k: number) => boolean; proof?: string; label?: string }) {
+  return (
+    <div className="qf-exps" data-proof={proof} aria-label="Choices for the power of each prime">
+      {fs.map(([p, e]) => {
+        const ok = Array.from({ length: e + 1 }, (_, k) => k).filter((k) => allowed(p, k));
+        return (
+          <div key={p} className="qf-exp-row">
+            <span className="qf-grow-label">power of {p}</span>
+            <QChips label={`Powers of ${p}`} items={Array.from({ length: e + 1 }, (_, k) => ({ text: k === 0 ? <>{pw(p, 0)}<small>= 1</small></> : pw(p, k), tone: allowed(p, k) ? "ok" : "faint", key: k }))} />
+            <span className="qa-chip is-look">
+              {ok.length} {label}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /* ----------------------------------------------------------------- 1. Factor tree */
 
@@ -56,6 +90,9 @@ export function FactorTreeDemo() {
             <p>Split off the smallest prime each time</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            Here we find the primes and their powers{done && !prime ? ` (${fmt(n)} = ${factorStr(n)})` : ""}. Every other question in this topic starts from this list.
+          </SameIdea>
           <div className="qf-tree" data-proof="tree">
             <span className="qf-node is-root">{fmt(n)}</span>
             {shown.map((r, i) => (
@@ -93,22 +130,96 @@ export function FactorTreeDemo() {
 
 /* ----------------------------------------------------------------- 2. 2 is the only even prime (reuses the factor-rectangle view) */
 
-export function EvenPrimeDemo() {
+function DotRect({ rows, cols, delay }: { rows: number; cols: number; delay: number }) {
   return (
-    <PrimeGridView
-      topicId="qfactors"
-      conceptId="q-fc-two"
-      start={2}
-      examples={[2, 4, 6]}
-      title="Why 2 is the only even prime"
-      caption="2 dots make only a 1 × 2 strip, so 2 has exactly two factors. Try 4, 6, 8 …: every even number above 2 also makes a 2 × something rectangle, so it has at least three factors (1, 2 and itself)."
-      predict={{ question: "How many factors does any even number greater than 2 have, at least?", options: ["3", "2", "4"], answer: 0, explain: "1, 2 and itself." }}
-      challenges={[
-        { kind: "choice", prompt: "Why is 4 not prime?", options: ["It has at least three factors: 1, 2 and 4", "It is even, and even numbers are never prime"], answer: 0, explain: "Any even number greater than 2 has at least three factors (1, 2 and itself), which makes it composite.", hint: "Try the 4 chip: how many rectangles?", proof: '[data-proof="rects"]' },
-        { kind: "choice", prompt: "Why is 2 prime?", options: ["It has exactly two factors, 1 and 2", "It is the smallest number"], answer: 0, explain: "2 has exactly two factors, so it is prime.", hint: "Go back to 2 and read the factor chips.", proof: '[data-proof="verdict"]' },
-        { kind: "choice", prompt: "Every even number is divisible by…", options: ["2", "4", "itself only"], answer: 0, explain: "So every even number above 2 has 2 as an extra factor.", hint: "Which rectangle appears for every even number?", proof: '[data-proof="rects"]' },
-      ]}
-    />
+    <figure className="qc-rect">
+      <div className="qc-rect-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, width: `min(100%, ${cols * 16}px)` }} aria-hidden="true">
+        {Array.from({ length: rows * cols }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${delay + Math.min(i, 30) * 12}ms` }} />
+        ))}
+      </div>
+      <figcaption>
+        {rows} × {cols}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function EvenPrimeDemo() {
+  const [n, setN] = useState(2);
+  const [guess, setGuess] = useState<number | null>(null);
+  const replay = useReplay();
+  const fs = factorise(n);
+  const facs = divisors(n);
+  const pairs = factorPairs(n);
+  const even = n % 2 === 0;
+  const steps = useStepPlayer(3, "last", 1000);
+  const at = steps.index;
+  const choices = fs.map(([, e]) => e + 1);
+  const verdict = facs.length === 2 ? "Prime" : "Composite";
+  const lines = [
+    `${n} = ${factorStr(n)}.${even ? " It is even, so 2 is one of its primes." : " It is odd, so 2 is not one of its primes."}`,
+    `Choices: ${fs.map(([p, e]) => `power of ${p} from 0 to ${e} (${e + 1})`).join(", ")} → ${choices.join(" × ")} = ${facs.length} factors: ${facs.join(", ")}.`,
+    n === 2
+      ? "2 = 2¹: the only picks are 2⁰ = 1 and 2¹ = 2. Exactly two factors, so 2 is prime."
+      : even
+        ? `Picking 2⁰ gives 1, picking 2¹ gives 2, and ${n} itself is a third pick. At least three factors, so ${n} is composite.`
+        : `${n} is odd. ${facs.length === 2 ? `Only 1 and ${n}: prime.` : `${facs.length} factors: composite.`} Only an even number has 2 on its menu.`,
+  ];
+
+  return (
+    <>
+      <DemoFrame
+        title="Why 2 is the only even prime"
+        caption="An even number has 2 among its primes. For 2 itself the menu is just 2⁰ or 2¹, so its only factors are 1 and 2. Any bigger even number has 1 (2⁰), 2 (2¹) and itself, at least three factors, so it is composite. The dot rectangles show the same factor pairs."
+        controls={
+          <>
+            <TryOwn label="Your number (2 to 100)" value={String(n)} onValue={(v) => { setN(toInt(v)); replay.replay(); }} check={wholeCheck(2, 100)} maxLength={3} inputMode="numeric" examples={[{ value: "2" }, { value: "4" }, { value: "6" }]} />
+            <PredictHint spec={{ question: "How many factors does any even number greater than 2 have, at least?", options: ["3", "2", "4"], answer: 0, explain: "1, 2 and itself." }} guess={guess} onGuess={setGuess} revealed={steps.moved || n !== 2} />
+          </>
+        }
+        footer={<PromptPanel label="Working" code={lines.join("\n")} highlights={[lines[at]]} />}
+      >
+        <div className="qa" key={`${n}-${replay.key}`}>
+          <QBar>
+            <p className="qa-mono">{n} = {factorStr(n)}</p>
+            <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
+          </QBar>
+          <SameIdea>
+            {n === 2
+              ? "Here the menu is tiny: 2 = 2¹, so a factor can only pick 2⁰ or 2¹."
+              : even
+                ? `Here ${n} is even, so 2 is on its menu: 2⁰ gives 1, 2¹ gives 2, and ${n} itself is one more pick.`
+                : `Here ${n} is odd, so 2 is not on its menu at all.`}
+          </SameIdea>
+          <PowerMenu fs={fs} proof="menu" />
+          <div className="qc-rects" data-proof="rects">
+            {pairs.slice(0, at >= 1 ? pairs.length : 1).map(([a, b], i) => (
+              <DotRect key={i} rows={a} cols={b} delay={i * 120} />
+            ))}
+          </div>
+          {at >= 1 ? <QChips label={`Factors of ${n}`} items={facs.map((f) => ({ text: f, tone: f === 1 || f === n ? "main" : f === 2 ? "look" : "alt", key: f }))} /> : null}
+          {at >= 2 ? (
+            <QResult state={facs.length === 2 ? "ok" : "bad"} proof="verdict">
+              {n} → <b>{verdict}</b> ({facs.length} factors{even && n > 2 ? ": 1, 2 and " + n + " at least" : ""})
+            </QResult>
+          ) : (
+            <QResult state="wait">prime or composite?</QResult>
+          )}
+          <StepPlayer steps={steps} caption={`Step ${at + 1}: ${lines[at]}`} label="Read the menu" />
+        </div>
+      </DemoFrame>
+      <PracticeDock
+        topicId="qfactors"
+        conceptId="q-fc-two"
+        revealed={steps.moved || n !== 2}
+        items={[
+          { kind: "choice", prompt: "Why is 4 not prime?", options: ["It has at least three factors: 1, 2 and 4", "It is even, and even numbers are never prime"], answer: 0, explain: "Any even number greater than 2 has at least three factors (1, 2 and itself), which makes it composite.", hint: "Try the 4 chip: how many rectangles?", proof: '[data-proof="rects"]' },
+          { kind: "choice", prompt: "Why is 2 prime?", options: ["It has exactly two factors, 1 and 2", "It is the smallest number"], answer: 0, explain: "2 = 2¹: the only picks are 2⁰ = 1 and 2¹ = 2.", hint: "Go back to 2 and read the menu.", proof: '[data-proof="verdict"]' },
+          { kind: "choice", prompt: "Every even number is divisible by…", options: ["2", "4", "itself only"], answer: 0, explain: "So every even number above 2 has 2 as an extra factor.", hint: "Which prime is on the menu of every even number?", proof: '[data-proof="menu"]' },
+        ]}
+      />
+    </>
   );
 }
 
@@ -133,7 +244,7 @@ function CounterView({ conceptId, start, startMode, title, caption, predict, cha
   const N = fs.reduce((x, [p, e]) => x * p ** e, 1);
   const steps = useStepPlayer(4, "last", 1000);
   const at = steps.index;
-  const has2 = fs.length > 0 && fs[0][0] === 2;
+  const has2 = fs.length > 0 && fs[0][0] === 2 && fs[0][1] > 0;
   const [first, ...rest] = fs;
   const restFactors = rest.reduce<number[]>((acc, [p, e]) => acc.flatMap((x) => Array.from({ length: e + 1 }, (_, k) => x * p ** k)), [1]).sort((a, b) => a - b);
   const total = fs.reduce((t, [, e]) => t * (e + 1), 1);
@@ -173,23 +284,59 @@ function CounterView({ conceptId, start, startMode, title, caption, predict, cha
             </p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            {mode === "all"
+              ? `Here we count the picks: ${fs.map(([p, e]) => `${e + 1} for ${p}`).join(", ")}, so ${times} = ${total} factors.`
+              : mode === "odd"
+                ? has2
+                  ? `Here an odd factor must pick 2⁰ only (1 choice), so odd factors = ${[1, ...rest.map(([, e]) => e + 1)].join(" × ")} = ${odd}.`
+                  : `Here there is no 2 on the menu, so all ${total} factors are odd.`
+                : has2
+                  ? `Here an even factor must pick 2¹ to ${pw(2, first[1])} (${first[1]} choice${first[1] > 1 ? "s" : ""}), so even factors = ${[first[1], ...rest.map(([, e]) => e + 1)].join(" × ")} = ${even}.`
+                  : "Here there is no 2 on the menu, so there are no even factors."}
+          </SameIdea>
+          <PowerMenu fs={fs} allowed={(p, k) => (mode === "all" ? true : !has2 ? mode === "odd" : p !== 2 || (mode === "odd" ? k === 0 : k > 0))} proof="menu" />
           <p className="qa-big" data-proof="formula">
             {bracket} = {times} = <b>{total}</b>
           </p>
-          <div className="qf-grid" data-proof="grid">
-            {first
-              ? Array.from({ length: first[1] + 1 }, (_, k) => {
-                  const isOdd = has2 ? k === 0 : true;
-                  const on = mode === "all" || (mode === "odd") === isOdd;
-                  return (
-                    <div key={k} className={`qf-grow${on ? "" : " is-faint"}`} data-proof={k === 0 ? "odd-row" : undefined}>
-                      <span className="qf-grow-label">{pw(first[0], k)}{has2 ? (k === 0 ? " · odd" : " · even") : ""}</span>
-                      <QChips label={`Factors with ${first[0]} to the power ${k}`} items={restFactors.map((r) => ({ text: fmt(r * first[0] ** k), tone: on && mode !== "all" ? (isOdd ? "ok" : "main") : undefined, key: r }))} />
-                    </div>
-                  );
-                })
-              : null}
-          </div>
+          {first ? (
+            <div className="qa-table-wrap" data-proof="grid">
+              <table className="qa-table qf-table" aria-label={`Every factor of ${N}: ${first[1] + 1} rows times ${restFactors.length} columns`}>
+                <thead>
+                  <tr>
+                    <th scope="col">× </th>
+                    {restFactors.map((r) => (
+                      <th key={r} scope="col">
+                        {r === 1 ? "1" : factorStr(r)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: first[1] + 1 }, (_, k) => {
+                    const isOdd = has2 ? k === 0 : true;
+                    const on = mode === "all" || (mode === "odd") === isOdd;
+                    return (
+                      <tr key={k} className={on ? (mode === "all" ? undefined : "is-on") : "is-faint"} data-proof={k === 0 ? "odd-row" : undefined}>
+                        <th scope="row">
+                          {pw(first[0], k)}
+                          {has2 ? <small>{k === 0 ? " odd" : " even"}</small> : null}
+                        </th>
+                        {restFactors.map((r) => (
+                          <td key={r} className={on && mode !== "all" ? (isOdd ? "is-ok" : "is-main") : undefined}>
+                            {fmt(r * first[0] ** k)}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="qa-note qf-table-note">
+                {first[1] + 1} rows (powers of {first[0]}) × {restFactors.length} columns (picks for the other primes) = {total} factors. Every factor appears once.
+              </p>
+            </div>
+          ) : null}
           <div className="qa-row">
             <span className={`qa-chip${mode === "odd" ? " is-ok" : ""}`}>odd {odd}</span>
             <span className={`qa-chip${mode === "even" ? " is-main" : ""}`}>even {even}</span>
@@ -210,7 +357,7 @@ export function FactorCountDemo() {
       start={360}
       startMode="all"
       title="Factor counter: 360 = 2³ × 3² × 5"
-      caption="Move the power sliders. Each power can be chosen from 0 up to its value, so the count is (a + 1)(b + 1)(c + 1). The grid lists every factor, one row per power of 2."
+      caption="A factor of 360 = 2³ × 3² × 5 picks a power of 2 (4 choices: 2⁰ to 2³), of 3 (3 choices) and of 5 (2 choices). The table lays out every pick: 4 rows for the power of 2 times 6 columns for the rest, so 4 × 3 × 2 = 24 factors. Move the sliders and the table grows with the formula."
       predict={{ question: "360 = 2³ × 3² × 5. How many factors?", options: ["24", "6", "12"], answer: 0, explain: "(3 + 1)(2 + 1)(1 + 1) = 4 × 3 × 2 = 24." }}
       challenges={[
         { kind: "choice", prompt: "Number of factors of 360?", options: ["24", "18", "6"], answer: 0, explain: "(3 + 1)(2 + 1)(1 + 1) = 4 × 3 × 2 = 24.", hint: "Add 1 to each power, then multiply.", proof: '[data-proof="formula"]' },
@@ -228,7 +375,7 @@ export function OddEvenDemo() {
       start={1200}
       startMode="odd"
       title="Odd and even factors of 1200"
-      caption="1200 = 2⁴ × 3 × 5². Odd factors are the row with 2⁰ (no factor 2); every other row contains at least one 2, so it is even. Switch the highlight between Odd and Even."
+      caption="1200 = 2⁴ × 3 × 5². Same menu, one rule changed: an odd factor may only pick 2⁰, so it is the single 2⁰ row (1 × 2 × 3 = 6). An even factor picks 2¹ to 2⁴, the other 4 rows (4 × 2 × 3 = 24). Switch the highlight between Odd and Even."
       predict={{ question: "1200 = 2⁴ × 3 × 5². How many odd factors?", options: ["6", "24", "30"], answer: 0, explain: "Power of 2 = 0 only: 1 × (1 + 1)(2 + 1) = 6." }}
       challenges={[
         { kind: "choice", prompt: "Why can an odd factor not contain 2?", options: ["Any number containing 2 is even", "2 is not a factor of 1200"], answer: 0, explain: "Even factors must contain at least one 2, and odd factors contain no 2.", hint: "Which row holds the odd factors?", proof: '[data-proof="odd-row"]' },
@@ -276,10 +423,18 @@ export function FactorPairsDemo() {
             <p>{d} factors of {n}, paired from the outside in</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>
+            Here each pick f has a partner {n}/f that picks the rest of every power ({n} = {factorStr(n)}), so each pair multiplies back to {n}.
+          </SameIdea>
           <div className="qf-pairs" data-proof="pairs">
             {pairs.slice(0, Math.min(at + 1, pairs.length)).map(([a, b], i) => (
               <p key={i} className={`qf-pair${i === at ? " is-now" : ""}`}>
                 <span className="qa-chip is-main">{a}</span>×<span className="qa-chip is-alt">{b}</span>= <b>{n}</b>
+                {i === at && a !== b ? (
+                  <small className="qa-note">
+                    {a === 1 ? "1 picks every power 0" : factorStr(a)} · {factorStr(b)}: powers add up to {factorStr(n)}
+                  </small>
+                ) : null}
               </p>
             ))}
           </div>
@@ -322,6 +477,8 @@ export function FactorSumDemo() {
   const steps = useStepPlayer(5, "last", 1000);
   const at = steps.index;
   const brText = brackets.map((b) => `(${b.join(" + ")})`).join("");
+  // Two sample terms of the expanded product: the top of alternate brackets, 1 from the others.
+  const picks = [brackets.map((b, i) => (i % 2 === 0 ? b[b.length - 1] : b[0])), brackets.map((b, i) => (i % 2 === 1 ? b[b.length - 1] : b[1] ?? b[0]))];
   const lines = [
     `${n} = ${factorStr(n)}.`,
     `Sum = ${brText}.`,
@@ -349,6 +506,7 @@ export function FactorSumDemo() {
             <p className="qa-mono">{n} = {factorStr(n)}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <SameIdea>Here we add the picks: one bracket per prime holds its choices, and multiplying the brackets out makes every factor exactly once.</SameIdea>
           {at >= 1 ? (
             <div className="qf-brackets" data-proof="brackets">
               {brackets.map((b, i) => (
@@ -360,7 +518,14 @@ export function FactorSumDemo() {
               ))}
             </div>
           ) : null}
-          {at >= 2 ? <p className="qa-big">{sums.join(" × ")} = <b>{total}</b></p> : null}
+          {at >= 2 ? (
+            <>
+              <p className="qa-note qd-line" data-proof="expand">
+                Why multiply? Opening the brackets takes one term from each: {picks.map((pk) => `${pk.join(" × ")} = ${pk.reduce((x, y) => x * y, 1)}`).join(", ")}, … Each choice of terms is one factor, so the {facs.length} terms add up to the sum of all {facs.length} factors.
+              </p>
+              <p className="qa-big">{sums.join(" × ")} = <b>{total}</b></p>
+            </>
+          ) : null}
           {at >= 3 ? (
             <div className="qa-box" data-proof="list">
               <p className="qa-box-label">Check: add the {facs.length} factors (running total)</p>
@@ -420,7 +585,7 @@ export function SquareFactorsDemo() {
     <>
       <DemoFrame
         title="Perfect-square factors of 3600"
-        caption="A factor is a perfect square only when every prime has an even power. For 3600 = 2⁴ × 3² × 5², only the even exponents (0, 2, 4) are allowed, giving 3 × 2 × 2 = 12 square factors."
+        caption="Same menu as for counting factors, with one rule: a perfect square needs every prime to an even power. For 3600 = 2⁴ × 3² × 5², the power of 2 may be 0, 2 or 4 (3 choices), of 3 and 5 only 0 or 2 (2 choices each), giving 3 × 2 × 2 = 12 square factors."
         controls={
           <>
             <TryOwn label="Your number" value={String(n)} onValue={(v) => { setN(toInt(v)); replay.replay(); }} check={wholeCheck(2, 1000000)} maxLength={9} inputMode="numeric" examples={[{ value: "3600" }, { value: "1200" }, { value: "360" }]} />
@@ -434,17 +599,8 @@ export function SquareFactorsDemo() {
             <p className="qa-mono">{fmt(n)} = {factorStr(n)}</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
-          {at >= 1 ? (
-            <div className="qf-exps" data-proof="exponents">
-              {fs.map(([p, e], i) => (
-                <div key={p} className="qf-exp-row">
-                  <span className="qf-grow-label">powers of {p}</span>
-                  <QChips label={`Exponents of ${p}`} items={Array.from({ length: e + 1 }, (_, k) => ({ text: pw(p, k), tone: k % 2 === 0 ? "ok" : "faint", key: k }))} />
-                  <span className="qa-chip is-look">{evens[i].length}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          <SameIdea>Here only even powers may be picked, because a perfect square has every prime to an even power (2⁴ = (2²)², 3² = 3 × 3).</SameIdea>
+          <PowerMenu fs={fs} allowed={(_, k) => at < 1 || k % 2 === 0} proof="exponents" label={at >= 1 ? "even choices" : "choices"} />
           {at >= 2 ? <p className="qa-big" data-proof="count">{evens.map((x) => x.length).join(" × ")} = <b>{count}</b></p> : null}
           {at >= 3 ? (
             <div className="qa-box" data-proof="list">

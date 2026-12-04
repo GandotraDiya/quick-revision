@@ -284,5 +284,23 @@
 .qm-block { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; animation: qa-pop 0.3s ease both; transform-box: fill-box; transform-origin: center; }
 .qm-block.is-copy { fill: var(--alt-soft); stroke: var(--alt); }
 .qm-rem { color: var(--look) !important; }
+
+/* Multiples: the shared "n groups of k" idea, and the two rows of groups in the gap demo. */
+.qm-idea { margin: 0; padding: 8px 12px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-soft); color: var(--ink); font-size: 0.95rem; line-height: 1.5; }
+.qm-idea b { color: var(--accent-strong); }
+.qm-groups { display: grid; gap: 6px; min-width: 0; }
+.qm-glabel { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--mono); font-size: 0.95rem; overflow-wrap: anywhere; }
+.qm-key { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.qm-key.is-alt { border-color: var(--alt); background: var(--alt-soft); }
+.qm-cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; max-width: calc(var(--n) * 26px); }
+.qm-cell { height: 24px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent-soft); animation: qa-pop 0.3s ease both; transition: opacity 0.3s ease, background 0.3s ease, border-color 0.3s ease; }
+.qm-cell.is-alt { border-color: var(--alt); background: var(--alt-soft); }
+.qm-cell.is-look { border-color: var(--look); background: var(--look-fill); }
+.qm-cell.is-faint { opacity: 0.3; }
+.qm-brackets { gap: 2px; }
+.qm-bracket { padding-top: 4px; border-top: 2px solid currentColor; font-size: 0.85rem; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: qa-pop 0.3s ease both; }
+.qm-bracket.is-faint { color: var(--muted); }
+.qm-bracket.is-look { color: var(--look); }
+@media (prefers-reduced-motion: reduce) { .qm-cell, .qm-bracket { animation: none; transition: none; } }
 @media (prefers-reduced-motion: reduce) { .qm-block { animation: none; } }
 .qm-arrow { font-family: var(--mono); font-size: 0.95rem; color: var(--muted); }

@@ -68,24 +68,33 @@ function traversalFrames(mode: TrMode, t: TreeT): Frame<TrS>[] {
     const stack: number[] = [];
     const vars = (node: number | string): [string, string | number][] => [["node", node], ["stack (top last)", stack.map((id) => v(id)).join(" ") || "empty"], ["printed", names(t, out) || "–"]];
     const snap = (cur: number | null): TrS => ({ cur, out: [...out], stack: stack.map((id) => String(v(id))) });
-    if (t.root == null) return [{ line: 0, caption: "root is NULL: nothing to print.", vars: vars("–"), state: snap(null) }];
+    if (t.root == null) return [{ line: 0, caption: "root is NULL: nothing to print.", why: "An empty tree has no nodes, so every traversal of it prints nothing.", vars: vars("–"), state: snap(null) }];
     stack.push(t.root);
-    frames.push({ line: [0, 1], caption: `push the root ${v(t.root)}.`, vars: vars("–"), state: snap(null) });
+    frames.push({ line: [0, 1], caption: `push the root ${v(t.root)}.`, why: "The stack holds the nodes still waiting to be visited. Recursion would keep these on its call stack; here we keep them ourselves.", vars: vars("–"), state: snap(null) });
     while (stack.length) {
       const id = stack.pop() as number;
       out.push(id);
-      frames.push({ line: [2, 3, 4], caption: `pop ${v(id)} and print it → ${names(t, out)}.`, vars: vars(v(id)), state: snap(id) });
+      frames.push({ line: [2, 3, 4], caption: `pop ${v(id)} and print it → ${names(t, out)}.`, why: `Preorder prints a node before anything in its subtrees, so ${v(id)} is printed the moment it is popped, before its children are even pushed.`, vars: vars(v(id)), state: snap(id) });
       const { l, r } = t.nodes[id];
       if (r != null) stack.push(r);
       if (l != null) stack.push(l);
+      const top = stack.length ? v(stack[stack.length - 1]) : null;
       frames.push({
         line: [5, 6],
         caption: l != null && r != null ? `push ${v(r)} (right) then ${v(l)} (left): ${v(l)} is on top, so the left side comes next.` : l != null || r != null ? `push its only child ${v(l ?? r)}.` : `${v(id)} is a leaf: nothing to push.`,
+        why:
+          l != null && r != null
+            ? `A stack is last in, first out. Pushing ${v(r)} first keeps it underneath, so the whole left subtree of ${v(l)} is printed before ${v(r)} comes out: node, left, right.`
+            : l != null || r != null
+              ? `Its child ${v(l ?? r)} must still be visited, so it waits on the stack.`
+              : top != null
+                ? `A leaf has no subtrees, so the next node to visit is the one waiting on top of the stack (${top}).`
+                : "A leaf has no subtrees, and nothing else is waiting.",
         vars: vars(v(id)),
         state: snap(id),
       });
     }
-    frames.push({ line: 2, caption: `The stack is empty: preorder = ${names(t, out)}.`, vars: vars("–"), state: snap(null) });
+    frames.push({ line: 2, caption: `The stack is empty: preorder = ${names(t, out)}.`, why: "Every node was pushed once and popped once, so nothing is missed or printed twice, and the work is O(n).", vars: vars("–"), state: snap(null) });
     return frames;
   }
   const calls: number[] = [];
@@ -96,22 +105,28 @@ function traversalFrames(mode: TrMode, t: TreeT): Frame<TrS>[] {
     if (id == null) return;
     calls.push(id);
     const { l, r } = t.nodes[id];
-    frames.push({ line: [0, 1, 2], caption: `${fn}(${v(id)}): not NULL, so first go left${l == null ? " (NULL, returns at once)" : ` to ${v(l)}`}.`, vars: vars(v(id)), state: snap(id) });
+    frames.push({
+      line: [0, 1, 2],
+      caption: `${fn}(${v(id)}): not NULL, so first go left${l == null ? " (NULL, returns at once)" : ` to ${v(l)}`}.`,
+      why: `${mode === "in" ? `Inorder prints the whole left subtree before the node, so ${v(id)} waits on the call stack while the left call runs.` : `Postorder prints a node only after both of its subtrees, so ${v(id)} waits on the call stack through both calls.`}${l == null ? " A NULL child is the base case: that call returns at once and prints nothing." : ""}`,
+      vars: vars(v(id)),
+      state: snap(id),
+    });
     go(l);
     if (mode === "in") {
       out.push(id);
-      frames.push({ line: 3, caption: `Back at ${v(id)} after its left subtree: print ${v(id)} → ${names(t, out)}.${r != null ? ` Then go right to ${v(r)}.` : ""}`, vars: vars(v(id)), state: snap(id) });
+      frames.push({ line: 3, caption: `Back at ${v(id)} after its left subtree: print ${v(id)} → ${names(t, out)}.${r != null ? ` Then go right to ${v(r)}.` : ""}`, why: `The left call has returned, so every node in ${v(id)}'s left subtree is already printed. Printing ${v(id)} now puts it between its two subtrees; in a BST that is exactly its sorted position.`, vars: vars(v(id)), state: snap(id) });
       go(r);
     } else {
-      if (r != null) frames.push({ line: 3, caption: `Left of ${v(id)} is done; now go right to ${v(r)}.`, vars: vars(v(id)), state: snap(id) });
+      if (r != null) frames.push({ line: 3, caption: `Left of ${v(id)} is done; now go right to ${v(r)}.`, why: `${v(id)} still cannot be printed: postorder needs its right subtree finished too.`, vars: vars(v(id)), state: snap(id) });
       go(r);
       out.push(id);
-      frames.push({ line: 4, caption: `Both subtrees of ${v(id)} are done: print ${v(id)} → ${names(t, out)}.`, vars: vars(v(id)), state: snap(id) });
+      frames.push({ line: 4, caption: `Both subtrees of ${v(id)} are done: print ${v(id)} → ${names(t, out)}.`, why: `Both child calls have returned, so everything below ${v(id)} is already printed and the parent comes last. That is why postorder is used to delete a tree: children are freed before their parent.`, vars: vars(v(id)), state: snap(id) });
     }
     calls.pop();
   };
   go(t.root);
-  frames.push({ line: -1, caption: `All calls have returned: ${fn} = ${names(t, out)}.`, vars: vars("–"), state: snap(null) });
+  frames.push({ line: -1, caption: `All calls have returned: ${fn} = ${names(t, out)}.`, why: "Each node gets exactly one call and is printed once, so the traversal is O(n). The call stack was never deeper than the height of the tree.", vars: vars("–"), state: snap(null) });
   return frames;
 }
 
@@ -125,7 +140,17 @@ export function TraversalDemo() {
       topicId="dtrees"
       conceptId="daa-t-trav"
       title="Traversal player: preorder, inorder, postorder"
-      caption="Pick an order. The amber node is being visited, green nodes are printed, and the output line fills in. Preorder runs with an explicit stack (right pushed before left); inorder and postorder show their recursive call stack."
+      caption="All three orders visit the same nodes; they differ only in when a node is printed: before its subtrees (pre), between them (in) or after them (post). The amber node is being visited, green nodes are printed. Preorder runs with an explicit stack (right pushed before left); inorder and postorder show their recursive call stack."
+      idea={{
+        idea: "A binary tree is a node plus two smaller trees, so a traversal handles the node and recursively handles each subtree. The only choice is where the node goes: before (pre), between (in) or after (post) its left and right subtrees.",
+        correct:
+          mode === "pre"
+            ? "The stack does what recursion would do. Right is pushed before left, so the left subtree is finished completely before the right one starts. Every node is pushed once and popped once, so none is missed or repeated."
+            : mode === "in"
+              ? "Each call finishes its whole left subtree, prints its node, then does its right subtree. If every smaller subtree comes out as left, node, right, the whole tree does too (induction on size). On a BST this gives sorted order."
+              : "Each call prints its node only after both child calls have returned, so every node is printed after all the nodes below it, and the root is always last.",
+        cost: "Each node is visited exactly once: O(n) time. The extra space is the stack, which grows only as deep as the tree: O(h), which is O(log n) for a balanced tree and O(n) for a chain.",
+      }}
       code={mode === "pre" ? PRE_CODE : mode === "in" ? IN_CODE : POST_CODE}
       codeLabel={mode === "pre" ? "Pseudocode (Q9, iterative preorder)" : mode === "in" ? "Pseudocode (Q5)" : "Pseudocode (Q13)"}
       frames={frames}
@@ -162,6 +187,7 @@ export function TraversalDemo() {
         { kind: "choice", prompt: "Preorder of A (B (D, E), C)?", options: ["A B D E C", "D B E A C", "D E B C A"], answer: 0, explain: "Node, left, right: A, then B's subtree (B D E), then C.", hint: "Play Preorder on the Q3 tree.", proof: '[data-proof="output"]' },
         { kind: "choice", prompt: "Inorder of A (B (D, E), C)?", options: ["D B E A C", "A B D E C", "D E B C A"], answer: 0, explain: "Left, node, right: D B E, then A, then C.", hint: "Choose Inorder.", proof: '[data-proof="output"]' },
         { kind: "choice", prompt: "Postorder of A (B (D, E), C)?", options: ["D E B C A", "D B E A C", "A B D E C"], answer: 0, explain: "Left, right, node: D E B, then C, then A last.", hint: "Choose Postorder.", proof: '[data-proof="output"]' },
+        { kind: "choice", prompt: "What is the only real difference between preorder, inorder and postorder?", options: ["When the node is printed relative to its two subtrees", "Which nodes are visited", "How many times each node is visited"], answer: 0, explain: "All three visit every node exactly once, in the same left-before-right recursion. Only the moment of printing the node moves: before, between or after its subtrees.", hint: "Read the Key idea panel.", proof: '[data-proof="idea"]' },
       ]}
     />
   );
@@ -183,7 +209,7 @@ function bottomUpFrames(mode: HMode, t: TreeT): Frame<HS>[] {
   const show = (x: number) => (x < 0 ? `−${-x}` : String(x));
   frames.push({ line: 0, caption: mode === "height" ? "Each node needs its children's heights first, so the work goes bottom-up. NULL counts −1." : "Each node needs its children's counts first, so the work goes bottom-up. NULL counts 0.", vars: [["node", "–"], [fn, "–"]], state: { cur: null, done: {} } });
   if (t.root == null) {
-    frames.push({ line: 1, caption: `The tree is empty: ${fn}(NULL) = ${show(empty)}.`, vars: [["node", "NULL"], [fn, empty]], state: { cur: null, done: {} } });
+    frames.push({ line: 1, caption: `The tree is empty: ${fn}(NULL) = ${show(empty)}.`, why: mode === "height" ? "There is no path at all, so we use −1: one less than a single node's height of 0." : "An empty tree has no nodes, so it has no leaves.", vars: [["node", "NULL"], [fn, empty]], state: { cur: null, done: {} } });
     return frames;
   }
   const go = (id: number | null): number => {
@@ -193,22 +219,28 @@ function bottomUpFrames(mode: HMode, t: TreeT): Frame<HS>[] {
     const b = go(r);
     let res: number;
     let caption: string;
+    let why: string;
     let line: number[];
     if (mode === "height") {
       res = 1 + Math.max(a, b);
       caption = `height(${v(id)}) = 1 + max(${l == null ? "NULL −1" : `${v(l)}: ${show(a)}`}, ${r == null ? "NULL −1" : `${v(r)}: ${show(b)}`}) = ${res}.${l == null && r == null ? " A leaf has height 0." : ""}`;
+      if (l == null && r == null) why = `Both children are NULL (−1), so 1 + (−1) = 0: the longest path down from ${v(id)} has no edges. This is why NULL is −1.`;
+      else if (l != null && r != null && a === b) why = `Both subtrees are equally tall (${show(a)}), so either one gives the longest path. One more edge from ${v(id)} down to that child adds 1.`;
+      else why = `The longest path down from ${v(id)} must go through its taller child, ${v(a >= b ? l : r)} (height ${show(Math.max(a, b))}). One more edge to reach that child adds 1.`;
       line = [0, 2];
     } else if (l == null && r == null) {
       res = 1;
       caption = `countLeaves(${v(id)}): no children, so it is a leaf → 1.`;
+      why = `This is a base case: ${v(id)} has no children, so it is a leaf itself, and the recursion stops here.`;
       line = [0, 2];
     } else {
       res = a + b;
       caption = `countLeaves(${v(id)}) = ${l == null ? "0 (NULL)" : `${a} (${v(l)})`} + ${r == null ? "0 (NULL)" : `${b} (${v(r)})`} = ${res}.`;
+      why = `${v(id)} has a child, so it is not a leaf and adds nothing itself. Every leaf below it is in exactly one of its two subtrees, so adding the two counts counts each leaf once.`;
       line = [0, 3];
     }
     done[id] = res;
-    frames.push({ line, caption, vars: [["node", v(id)], [fn, res]], state: { cur: id, done: { ...done } } });
+    frames.push({ line, caption, why, vars: [["node", v(id)], [fn, res]], state: { cur: id, done: { ...done } } });
     return res;
   };
   const total = go(t.root);
@@ -216,6 +248,7 @@ function bottomUpFrames(mode: HMode, t: TreeT): Frame<HS>[] {
   frames.push({
     line: -1,
     caption: mode === "height" ? `Root ${v(t.root)} (no parent) has height ${total}. Leaves (no children): ${leaves.map((id) => v(id)).join(", ")}.` : `Total: ${total} leaf node${total === 1 ? "" : "s"} (${leaves.map((id) => v(id)).join(", ")}).`,
+    why: `Every node was answered once, right after its children, so the whole job is O(n). The root's answer covers the whole tree because every node lies below the root.`,
     vars: [["node", v(t.root)], [fn, total]],
     state: { cur: null, done: { ...done } },
   });
@@ -238,7 +271,20 @@ function BottomUpDemo({ conceptId, first }: { conceptId: string; first: HMode })
       topicId="dtrees"
       conceptId={conceptId}
       title={first === "height" ? "Height, bottom-up: each node waits for its children" : "Counting leaves, bottom-up"}
-      caption={mode === "height" ? "Each node shows its height once both children are known: 1 + the larger child height, with NULL as −1. Leaves get 0; the root's value is the height of the tree." : "Each node shows its leaf count once both children are known: a leaf counts 1, NULL counts 0, and any other node adds its two children."}
+      caption={mode === "height" ? "A node's height depends on its children's heights, so the answers are filled in bottom-up (postorder): 1 + the larger child height, with NULL as −1. Leaves get 0; the root's value is the height of the tree." : "A tree's leaves are its left subtree's leaves plus its right subtree's leaves, so the counts are filled in bottom-up: a leaf counts 1, NULL counts 0, and any other node adds its two children."}
+      idea={
+        mode === "height"
+          ? {
+              idea: "Height is defined through the subtrees: the longest path down from a node goes to one child and then continues as that child's longest path. So height(node) = 1 + the larger child height, and a node can only be answered after both its children.",
+              correct: "Base case: an empty tree is −1, which makes a single node 1 + max(−1, −1) = 0. If the children's heights are right, the longest path from the node is one edge plus the longer of them, so by induction every node gets the right value.",
+              cost: "Each node is visited once and does O(1) work after its children return: O(n). The recursion is as deep as the tree, O(h).",
+            }
+          : {
+              idea: "The leaves of a tree are just the leaves of its left subtree plus the leaves of its right subtree. Count each side recursively and add.",
+              correct: "Two base cases stop the recursion: NULL has no leaves (0), and a node with no children is a leaf (1). Every other node is not a leaf, and its two subtrees share no nodes, so adding their counts counts each leaf exactly once.",
+              cost: "Each node is visited once with O(1) work: O(n) time, O(h) recursion depth.",
+            }
+      }
       code={mode === "height" ? H_CODE : L_CODE}
       codeLabel={mode === "height" ? "Pseudocode (Q10)" : "Pseudocode (Q12)"}
       frames={frames}
@@ -278,11 +324,13 @@ function BottomUpDemo({ conceptId, first }: { conceptId: string; first: HMode })
               { kind: "choice", prompt: "What is the height of a single node?", options: ["0", "1", "−1"], answer: 0, explain: "1 + max(−1, −1) = 0: no edges below it.", hint: "Watch the leaf at the bottom.", proof: '[data-proof="tree"]' },
               { kind: "choice", prompt: "Height of an empty tree?", options: ["−1", "0", "1"], answer: 0, explain: "height(NULL) returns −1, so a single node comes out as 0.", hint: "Read the first code line.", proof: '[data-proof="code"]' },
               { kind: "choice", prompt: "In A (B (D, E), C), which nodes are leaves?", options: ["D, E and C", "B and C", "Only C"], answer: 0, explain: "A leaf is a node with no children.", hint: "Pick the Q3 tree.", proof: '[data-proof="terms"]' },
+              { kind: "choice", prompt: "Why must height be worked out bottom-up?", options: ["A node's height needs both children's heights first", "The root has no parent", "Leaves are stored first"], answer: 0, explain: "height(node) = 1 + max(height(left), height(right)): the parent's value is built from the children's, so the children are finished first.", hint: "Read the Key idea panel.", proof: '[data-proof="idea"]' },
             ]
           : [
               { kind: "choice", prompt: "countLeaves(25) in the Q12 tree is…", options: ["2", "1", "3"], answer: 0, explain: "1 (15) + 1 (35) = 2.", hint: "Step until 25 gets its number.", proof: '[data-proof="tree"]' },
               { kind: "choice", prompt: "countLeaves(65), where 65 has only a left child 55?", options: ["1", "2", "0"], answer: 0, explain: "1 (55) + 0 (NULL) = 1.", hint: "Look at 65's number.", proof: '[data-proof="tree"]' },
               { kind: "choice", prompt: "What does countLeaves(NULL) return?", options: ["0", "1", "−1"], answer: 0, explain: "An empty subtree has no leaves. (Height uses −1; leaf counting uses 0.)", hint: "Read the code.", proof: '[data-proof="code"]' },
+              { kind: "choice", prompt: "Why is it safe to add the left and right counts?", options: ["The two subtrees share no nodes, so no leaf is counted twice", "Both subtrees always have the same size", "The parent is also a leaf"], answer: 0, explain: "Every leaf below a node lies in exactly one of its two subtrees, so left + right counts each leaf exactly once.", hint: "Read the Why it works line.", proof: '[data-proof="idea"]' },
             ]
       }
     />
@@ -301,19 +349,27 @@ function searchFrames(t: TreeT, x: number): Frame<SS>[] {
   const path: number[] = [];
   const frames: Frame<SS>[] = [];
   let cur = t.root;
-  frames.push({ line: 0, caption: `cur = root (${valOf(t, cur)}).`, vars: [["x", x], ["cur", valOf(t, cur)], ["steps", 0]], state: { path: [], cur, found: null } });
+  const total = Object.keys(t.nodes).length;
+  frames.push({ line: 0, caption: `cur = root (${valOf(t, cur)}).`, why: "Every key in the tree is below the root, so the root is the only place where the search can start.", vars: [["x", x], ["cur", valOf(t, cur)], ["steps", 0]], state: { path: [], cur, found: null } });
   while (cur != null) {
     path.push(cur);
     const v = t.nodes[cur].v as number;
     if (x === v) {
-      frames.push({ line: [1, 2], caption: `${x} == ${v}: found, return true.`, vars: [["x", x], ["cur", v], ["steps", path.length]], state: { path: [...path], cur, found: true } });
+      frames.push({ line: [1, 2], caption: `${x} == ${v}: found, return true.`, why: `Only ${path.length} of the ${total} nodes were compared: one per level on a single path. Every other node was ruled out without looking at it.`, vars: [["x", x], ["cur", v], ["steps", path.length]], state: { path: [...path], cur, found: true } });
       return frames;
     }
     const next: number | null = x < v ? t.nodes[cur].l : t.nodes[cur].r;
-    frames.push({ line: x < v ? [1, 3] : [1, 4], caption: `${x} ${x < v ? "<" : ">"} ${v}: go ${x < v ? "left" : "right"}${next == null ? " → NULL" : ` to ${t.nodes[next].v}`}.`, vars: [["x", x], ["cur", valOf(t, next)], ["steps", path.length]], state: { path: [...path], cur: next, found: null } });
+    frames.push({
+      line: x < v ? [1, 3] : [1, 4],
+      caption: `${x} ${x < v ? "<" : ">"} ${v}: go ${x < v ? "left" : "right"}${next == null ? " → NULL" : ` to ${t.nodes[next].v}`}.`,
+      why: x < v ? `Every key in ${v}'s right subtree is larger than ${v}, so it is also larger than ${x}. ${x} cannot be there, and that whole subtree is skipped without a look.` : `Every key in ${v}'s left subtree is smaller than ${v}, so it is also smaller than ${x}. ${x} cannot be there, and that whole subtree is skipped without a look.`,
+      vars: [["x", x], ["cur", valOf(t, next)], ["steps", path.length]],
+      state: { path: [...path], cur: next, found: null },
+    });
     cur = next;
   }
-  frames.push({ line: [1, 5], caption: `cur is NULL: ${x} is not in the tree, return false.`, vars: [["x", x], ["cur", "NULL"], ["steps", path.length]], state: { path: [...path], cur: null, found: false } });
+  const lastV = path.length ? t.nodes[path[path.length - 1]].v : null;
+  frames.push({ line: [1, 5], caption: `cur is NULL: ${x} is not in the tree, return false.`, why: lastV == null ? "The tree is empty, so there is nothing to find." : `If ${x} were in the tree, the BST rule would force it into exactly this empty place below ${lastV}. Each skipped subtree was ruled out by a comparison, so false is certain without checking any other node.`, vars: [["x", x], ["cur", "NULL"], ["steps", path.length]], state: { path: [...path], cur: null, found: false } });
   return frames;
 }
 
@@ -330,7 +386,12 @@ export function BstSearchDemo() {
       topicId="dtrees"
       conceptId="daa-t-bst"
       title="BST search: one path from the root"
-      caption="Every left subtree is smaller and every right subtree is larger, so each comparison picks one side. The path lights up amber until x is found (green) or the walk falls off to NULL (red). Inorder of the same tree comes out sorted."
+      caption="Every left subtree is smaller and every right subtree is larger, so each comparison rules out one whole subtree and the search follows a single path. The path lights up amber until x is found (green) or the walk falls off to NULL (red). Inorder of the same tree comes out sorted."
+      idea={{
+        idea: "The BST rule (everything in the left subtree is smaller, everything in the right subtree is larger) means one comparison with a node tells us which side x must be on. The other side can be thrown away unseen, just like binary search on a sorted array.",
+        correct: "If x < node, every key on the right is bigger than the node and so bigger than x: x cannot be there. The same holds the other way round. So the walk never skips past x, and if it reaches NULL, x is truly absent.",
+        cost: "Each comparison moves down one level, so at most h + 1 nodes are checked: O(h). For a balanced tree h ≈ log₂ n, but keys inserted in sorted order make a chain with h = n − 1, and search becomes O(n).",
+      }}
       code={S_CODE}
       codeLabel="Pseudocode (Q6)"
       frames={frames}
@@ -375,6 +436,7 @@ export function BstSearchDemo() {
         { kind: "choice", prompt: "The path to 60 is…", options: ["50 → 70 → 60", "50 → 30 → 60", "50 → 60"], answer: 0, explain: "60 > 50 → right to 70; 60 < 70 → left to 60: found.", hint: "Play the search to the end.", proof: '[data-proof="answer"]' },
         { kind: "choice", prompt: "Which traversal of this BST prints the values in ascending order?", options: ["Inorder", "Preorder", "Postorder"], answer: 0, explain: "Left subtree, node, right subtree: smaller values always come first.", hint: "Read the line under the tree.", proof: '[data-proof="inorder"]' },
         { kind: "choice", prompt: "Searching for 35 ends how?", options: ["At NULL: not found", "Found at 30", "Found at 40"], answer: 0, explain: "50 → 30 → 40 → 40.left is NULL, so return false.", hint: "Pick the x = 35 chip.", proof: '[data-proof="tree"]' },
+        { kind: "choice", prompt: "When searching for 60, why is it safe to ignore 50's whole left subtree?", options: ["Every key there is smaller than 50, so smaller than 60", "The left subtree is always empty", "Search only ever goes right"], answer: 0, explain: "The BST rule puts only keys < 50 on the left. 60 > 50, so 60 cannot be among them; one comparison discards the whole subtree.", hint: "Read the Why it works line.", proof: '[data-proof="idea"]' },
       ]}
     />
   );
@@ -392,7 +454,7 @@ function insertFrames(keys: number[]): Frame<IS>[] {
   for (const x of keys) {
     if (t.root == null) {
       const id = bstInsert(t, x) as number;
-      frames.push({ line: [0, 1], caption: `Insert ${x}: root is NULL, so ${x} becomes the root.`, vars: [["x", x], ["cur", "–"], ["parent", "–"]], state: { tree: cloneTree(t), x, path: [], landed: id, dup: false, done: false } });
+      frames.push({ line: [0, 1], caption: `Insert ${x}: root is NULL, so ${x} becomes the root.`, why: `An empty tree has only one place for a node. Because ${x} came first, every later key will be compared with ${x} first.`, vars: [["x", x], ["cur", "–"], ["parent", "–"]], state: { tree: cloneTree(t), x, path: [], landed: id, dup: false, done: false } });
       continue;
     }
     const path: number[] = [];
@@ -408,16 +470,16 @@ function insertFrames(keys: number[]): Frame<IS>[] {
         break;
       }
       const next: number | null = x < v ? t.nodes[cur].l : t.nodes[cur].r;
-      frames.push({ line: x < v ? [3, 4, 5] : [3, 4, 6], caption: `Insert ${x}: ${x} ${x < v ? "<" : ">"} ${v}, so go ${x < v ? "left" : "right"}${next == null ? " → NULL" : ` to ${t.nodes[next].v}`}.`, vars: [["x", x], ["cur", valOf(t, next)], ["parent", v]], state: { tree: cloneTree(t), x, path: [...path], landed: null, dup: false, done: false } });
+      frames.push({ line: x < v ? [3, 4, 5] : [3, 4, 6], caption: `Insert ${x}: ${x} ${x < v ? "<" : ">"} ${v}, so go ${x < v ? "left" : "right"}${next == null ? " → NULL" : ` to ${t.nodes[next].v}`}.`, why: `The BST rule says every key ${x < v ? "smaller" : "larger"} than ${v} must live in its ${x < v ? "left" : "right"} subtree, so ${x} has no choice: putting it anywhere else would break the rule at ${v}.${next == null ? ` That side is empty, so the search for ${x} ends here.` : ""}`, vars: [["x", x], ["cur", valOf(t, next)], ["parent", v]], state: { tree: cloneTree(t), x, path: [...path], landed: null, dup: false, done: false } });
       cur = next;
     }
     if (dup) {
-      frames.push({ line: [3, 4, 7], caption: `Insert ${x}: ${x} is already in the tree, so it is not inserted (duplicate).`, vars: [["x", x], ["cur", x], ["parent", x]], state: { tree: cloneTree(t), x, path: [...path], landed: null, dup: true, done: false } });
+      frames.push({ line: [3, 4, 7], caption: `Insert ${x}: ${x} is already in the tree, so it is not inserted (duplicate).`, why: "This BST uses strict smaller-left, larger-right, so an equal key has no side to go to. This version keeps each key once and ignores duplicates.", vars: [["x", x], ["cur", x], ["parent", x]], state: { tree: cloneTree(t), x, path: [...path], landed: null, dup: true, done: false } });
       continue;
     }
     const pv = t.nodes[parent].v as number;
     const id = bstInsert(t, x) as number;
-    frames.push({ line: x < pv ? [3, 8] : [3, 9], caption: `cur is NULL: ${x} becomes the ${x < pv ? "left" : "right"} child of ${pv}.`, vars: [["x", x], ["cur", "NULL"], ["parent", pv]], state: { tree: cloneTree(t), x, path: [...path], landed: id, dup: false, done: false } });
+    frames.push({ line: x < pv ? [3, 8] : [3, 9], caption: `cur is NULL: ${x} becomes the ${x < pv ? "left" : "right"} child of ${pv}.`, why: `${x} sits on the correct side of every node on its path (${names(t, path)}), so the BST rule still holds everywhere. A new key always lands as a leaf, and no existing node has to move.`, vars: [["x", x], ["cur", "NULL"], ["parent", pv]], state: { tree: cloneTree(t), x, path: [...path], landed: id, dup: false, done: false } });
   }
   const order = inorderIds(t).map((id) => t.nodes[id].v);
   const pre: (number | string)[] = [];
@@ -428,7 +490,7 @@ function insertFrames(keys: number[]): Frame<IS>[] {
     preGo(t.nodes[id].r);
   };
   preGo(t.root);
-  frames.push({ line: -1, caption: `All keys inserted. Inorder ${order.join(" ")} is sorted; preorder ${pre.join(" ")}.`, vars: [["inorder", order.join(" ")], ["preorder", pre.join(" ")]], state: { tree: cloneTree(t), x: null, path: [], landed: null, dup: false, done: true } });
+  frames.push({ line: -1, caption: `All keys inserted. Inorder ${order.join(" ")} is sorted; preorder ${pre.join(" ")}.`, why: `Every insert kept the BST rule, so inorder (left, node, right) must come out sorted.${pre.length ? ` Preorder starts with ${pre[0]} because the first key inserted became the root.` : ""}`, vars: [["inorder", order.join(" ")], ["preorder", pre.join(" ")]], state: { tree: cloneTree(t), x: null, path: [], landed: null, dup: false, done: true } });
   return frames;
 }
 
@@ -442,7 +504,12 @@ export function BstInsertDemo() {
       topicId="dtrees"
       conceptId="daa-t-insert"
       title="BST builder: each key travels down and lands in place"
-      caption="Each new key starts at the root and goes left when smaller, right when larger (the amber path), remembering the parent. Where the path reaches NULL it lands as a new green leaf. At the end, inorder prints the keys sorted."
+      caption="Insert is a search for the new key that is expected to fail: the key goes left when smaller, right when larger (the amber path), remembering the parent, and lands as a new green leaf exactly where the search hits NULL. At the end, inorder prints the keys sorted."
+      idea={{
+        idea: "A new key has exactly one correct place: the empty spot where an unsuccessful search for it ends. So insert = search, remember the parent, and hang the new node there as a leaf.",
+        correct: "At every node on the way, the key goes to the side the BST rule demands, so once it lands it is on the correct side of all its ancestors. Nothing else moves, so the rule still holds everywhere, which is why inorder stays sorted.",
+        cost: "One insert walks one root-to-NULL path: O(h). The insertion order decides h: a mixed order gives about log₂ n, but sorted input such as 10, 20, 30, … builds a chain with h = n − 1, so building n keys can cost O(n²).",
+      }}
       code={INS_CODE}
       codeLabel="Pseudocode (Q8)"
       frames={frames}
@@ -478,6 +545,7 @@ export function BstInsertDemo() {
         { kind: "choice", prompt: "Preorder of the Q7 tree is…", options: ["45 25 15 35 65 55", "15 25 35 45 55 65", "15 35 25 55 65 45"], answer: 0, explain: "Node, left, right: 45, then 25 15 35, then 65 55.", hint: "Read the variables on the last step.", proof: '[data-proof="vars"]' },
         { kind: "choice", prompt: "Insert 35 into 50 (30 (20, 40), 70). Where does it go?", options: ["Left child of 40", "Right child of 30", "Left child of 70"], answer: 0, explain: "50 → 30 → 40 → 40.left is NULL, so 35 becomes the left child of 40.", hint: "Pick the Q8 chip.", proof: '[data-proof="tree"]' },
         { kind: "choice", prompt: "Each insertion takes…", options: ["O(h)", "O(1)", "O(n²)"], answer: 0, explain: "The new key follows one path from the root down to a NULL child.", hint: "Count the amber edges on one insert.", proof: '[data-proof="tree"]' },
+        { kind: "choice", prompt: "Keys 10, 20, 30, 40 inserted in this order give a tree of height…", options: ["3 (a chain)", "2", "1"], answer: 0, explain: "Each key is larger than all before it, so each goes right of the last: a chain with 3 edges. Sorted input makes the BST as slow as a linked list.", hint: "Type 10, 20, 30, 40 and read the Cost line.", proof: '[data-proof="idea"]' },
       ]}
     />
   );
@@ -503,10 +571,10 @@ function queryFrames(mode: QMode, t: TreeT, p: number, q: number, k: number): Fr
       path.push(cur);
       const r = t.nodes[cur].r;
       if (r == null) {
-        frames.push({ line: [0, 2], caption: `${v(cur)}.right is NULL, so ${v(cur)} is the rightmost node: maximum ${v(cur)}.`, vars: [["node", v(cur)], ["node.right", "NULL"]], state: { path: [...path], cur, answer: cur, counted: [] } });
+        frames.push({ line: [0, 2], caption: `${v(cur)}.right is NULL, so ${v(cur)} is the rightmost node: maximum ${v(cur)}.`, why: `Nothing is larger than ${v(cur)}: its left subtree holds only smaller keys${path.length > 1 ? `, and every node we passed (${names(t, path.slice(0, -1))}) is smaller too, because we went right from each of them` : ""}.`, vars: [["node", v(cur)], ["node.right", "NULL"]], state: { path: [...path], cur, answer: cur, counted: [] } });
         return frames;
       }
-      frames.push({ line: [0, 2, 3], caption: `${v(cur)}.right is ${v(r)}, not NULL: findMax(${v(r)}). Larger values are always to the right.`, vars: [["node", v(cur)], ["node.right", v(r)]], state: { path: [...path], cur, answer: null, counted: [] } });
+      frames.push({ line: [0, 2, 3], caption: `${v(cur)}.right is ${v(r)}, not NULL: findMax(${v(r)}). Larger values are always to the right.`, why: `${v(r)} > ${v(cur)}, so ${v(cur)} cannot be the maximum, and its left subtree is even smaller. Only the right side can hold the answer.`, vars: [["node", v(cur)], ["node.right", v(r)]], state: { path: [...path], cur, answer: null, counted: [] } });
       cur = r;
     }
   }
@@ -519,25 +587,32 @@ function queryFrames(mode: QMode, t: TreeT, p: number, q: number, k: number): Fr
       const d = t.nodes[node].v as number;
       if (p < d && q < d) {
         const next: number | null = t.nodes[node].l;
-        frames.push({ line: [1, 2], caption: `${p} and ${q} are both < ${d}: go left to ${v(next)}.`, vars: [["node", v(next)], ["p", p], ["q", q]], state: { path: [...path], cur: next, answer: null, counted: [] } });
+        frames.push({ line: [1, 2], caption: `${p} and ${q} are both < ${d}: go left to ${v(next)}.`, why: `Both values live in ${d}'s left subtree. ${d} is a common ancestor, but not the lowest: the left child is also above both of them.`, vars: [["node", v(next)], ["p", p], ["q", q]], state: { path: [...path], cur: next, answer: null, counted: [] } });
         node = next;
       } else if (p > d && q > d) {
         const next: number | null = t.nodes[node].r;
-        frames.push({ line: [1, 3], caption: `${p} and ${q} are both > ${d}: go right to ${v(next)}.`, vars: [["node", v(next)], ["p", p], ["q", q]], state: { path: [...path], cur: next, answer: null, counted: [] } });
+        frames.push({ line: [1, 3], caption: `${p} and ${q} are both > ${d}: go right to ${v(next)}.`, why: `Both values live in ${d}'s right subtree. ${d} is a common ancestor, but not the lowest: the right child is also above both of them.`, vars: [["node", v(next)], ["p", p], ["q", q]], state: { path: [...path], cur: next, answer: null, counted: [] } });
         node = next;
       } else {
-        frames.push({ line: [1, 4], caption: `${Math.min(p, q)} ≤ ${d} ≤ ${Math.max(p, q)}: ${d} splits them, so LCA = ${d}.`, vars: [["node", d], ["p", p], ["q", q]], state: { path: [...path], cur: node, answer: node, counted: [] } });
+        frames.push({
+          line: [1, 4],
+          caption: `${Math.min(p, q)} ≤ ${d} ≤ ${Math.max(p, q)}: ${d} splits them, so LCA = ${d}.`,
+          why:
+            p === d || q === d
+              ? `${d} is one of the two values itself, and the other lies below it. A node counts as its own ancestor, and no lower node is above ${d}, so ${d} is the LCA.`
+              : `${Math.min(p, q)} is in ${d}'s left subtree and ${Math.max(p, q)} in its right. Any node lower down sits on only one side, so it cannot be above both: ${d} is the lowest common ancestor.`,
+          vars: [["node", d], ["p", p], ["q", q]], state: { path: [...path], cur: node, answer: node, counted: [] } });
         return frames;
       }
     }
-    frames.push({ line: 5, caption: "node is NULL: return NULL.", vars: [["node", "NULL"], ["p", p], ["q", q]], state: { path, cur: null, answer: null, counted: [], fail: true } });
+    frames.push({ line: 5, caption: "node is NULL: return NULL.", why: "The walk left the tree without a split, which only happens if the values are not both in the tree.", vars: [["node", "NULL"], ["p", p], ["q", q]], state: { path, cur: null, answer: null, counted: [], fail: true } });
     return frames;
   }
   // kth smallest
   let count = 0;
   let result: number | null = null;
   const counted: number[] = [];
-  frames.push({ line: 0, caption: `count = 0; result = NULL. Inorder visits the values in increasing order; stop at visit ${k}.`, vars: [["k", k], ["count", 0], ["result", "NULL"]], state: { path: [], cur: null, answer: null, counted: [] } });
+  frames.push({ line: 0, caption: `count = 0; result = NULL. Inorder visits the values in increasing order; stop at visit ${k}.`, why: "Because inorder visits keys smallest first, a node's visit number is exactly its rank. No sorting and no extra array are needed.", vars: [["k", k], ["count", 0], ["result", "NULL"]], state: { path: [], cur: null, answer: null, counted: [] } });
   const go = (id: number | null) => {
     if (id == null || result != null) return;
     go(t.nodes[id].l);
@@ -546,14 +621,14 @@ function queryFrames(mode: QMode, t: TreeT, p: number, q: number, k: number): Fr
     counted.push(id);
     if (count === k) {
       result = id;
-      frames.push({ line: [4, 5], caption: `Visit ${v(id)}: count = ${count} == k, so result = ${v(id)}. Stop.`, vars: [["k", k], ["count", count], ["result", v(id)]], state: { path: [], cur: id, answer: id, counted: [...counted] } });
+      frames.push({ line: [4, 5], caption: `Visit ${v(id)}: count = ${count} == k, so result = ${v(id)}. Stop.`, why: `Exactly ${k - 1} smaller key${k - 1 === 1 ? " was" : "s were"} visited before ${v(id)}, so it is the ${ord(k)} smallest. Everything not yet visited is larger, so the walk can stop early.`, vars: [["k", k], ["count", count], ["result", v(id)]], state: { path: [], cur: id, answer: id, counted: [...counted] } });
       return;
     }
-    frames.push({ line: [3, 4, 5], caption: `Visit ${v(id)} (after its left subtree): count = ${count}, not ${k} yet.`, vars: [["k", k], ["count", count], ["result", "NULL"]], state: { path: [], cur: id, answer: null, counted: [...counted] } });
+    frames.push({ line: [3, 4, 5], caption: `Visit ${v(id)} (after its left subtree): count = ${count}, not ${k} yet.`, why: `Inorder reaches ${v(id)} only after every smaller key has been visited, so ${v(id)} is the ${ord(count)} smallest. The answer is bigger, so the walk continues.`, vars: [["k", k], ["count", count], ["result", "NULL"]], state: { path: [], cur: id, answer: null, counted: [...counted] } });
     go(t.nodes[id].r);
   };
   go(t.root);
-  if (result == null) frames.push({ line: 2, caption: `The tree has only ${count} values, so there is no ${ord(k)} smallest.`, vars: [["k", k], ["count", count], ["result", "NULL"]], state: { path: [], cur: null, answer: null, counted: [...counted], fail: true } });
+  if (result == null) frames.push({ line: 2, caption: `The tree has only ${count} values, so there is no ${ord(k)} smallest.`, why: "Inorder visited every node and the count never reached k.", vars: [["k", k], ["count", count], ["result", "NULL"]], state: { path: [], cur: null, answer: null, counted: [...counted], fail: true } });
   return frames;
 }
 
@@ -584,7 +659,26 @@ export function BstQueriesDemo() {
       topicId="dtrees"
       conceptId="daa-t-queries"
       title="BST queries: maximum, lowest common ancestor, kth smallest"
-      caption="Maximum: keep going right. LCA: follow p and q down together until they split. Kth smallest: walk inorder (smallest first) and count the visits until the count reaches k."
+      caption="All three queries use the BST ordering instead of searching every node. Maximum: larger keys are always to the right, so keep going right. LCA: follow p and q down together until they must go different ways. Kth smallest: inorder visits keys in ascending order, so count the visits until the count reaches k."
+      idea={
+        mode === "max"
+          ? {
+              idea: "In a BST every right child is larger than its parent, so the largest key is found by going right until there is no right child. (The minimum is the mirror image: go left.)",
+              correct: "A node with a right child cannot be the maximum, because that child is bigger. The node where the walk stops has only smaller keys on its left, and every node above it on the path is smaller too (we went right from each), so it beats every key in the tree.",
+              cost: "One path down the right edge: O(h). No other node is ever looked at.",
+            }
+          : mode === "lca"
+            ? {
+                idea: "While p and q are on the same side of a node, both lie in that subtree, so a lower common ancestor exists there. The first node where they go different ways (or that equals one of them) is the lowest common ancestor.",
+                correct: "Every ancestor of both p and q lies on the shared part of their root paths. The BST rule tells us that the shared part ends exactly at the first node with min(p, q) ≤ node ≤ max(p, q): below it, the paths to p and q separate.",
+                cost: "One walk down from the root: O(h). p and q are never searched separately.",
+              }
+            : {
+                idea: "Inorder visits the keys of a BST in ascending order, so the kth node it visits is the kth smallest. Just count visits and stop at k.",
+                correct: "Inorder prints the left subtree (all smaller keys), then the node, then the right subtree (all larger keys). So when a node is visited, every smaller key has already been counted, and the visit number equals the rank.",
+                cost: "The walk first goes down about h nodes to reach the smallest key, then makes k visits and stops: O(h + k), not O(n).",
+              }
+      }
       code={mode === "max" ? MAX_CODE : mode === "lca" ? LCA_CODE : KTH_CODE}
       codeLabel={mode === "max" ? "Pseudocode (Q11)" : mode === "lca" ? "Pseudocode (Q14)" : "Pseudocode (Q15)"}
       frames={frames}
@@ -630,6 +724,7 @@ export function BstQueriesDemo() {
         { kind: "choice", prompt: "Maximum of 50 (30, 70 (60, 80))?", options: ["80", "70", "60"], answer: 0, explain: "50 → 70 → 80, whose right is NULL.", hint: "Play Maximum.", proof: '[data-proof="answer"]' },
         { kind: "choice", prompt: "lca(5, 15) in 20 (10 (5, 15), 30)?", options: ["10", "20", "5"], answer: 0, explain: "Both < 20 → go to 10; 5 < 10 < 15, so 10 splits them.", hint: "Choose LCA.", proof: '[data-proof="answer"]' },
         { kind: "choice", prompt: "3rd smallest in 50 (30 (20, 40), 70)?", options: ["40", "30", "50"], answer: 0, explain: "Inorder visits 20, 30, 40, …: the 3rd visit is 40.", hint: "Choose Kth smallest with k = 3.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Why is 20 the LCA of 15 and 25 in 20 (10 (5, 15), 30 (25))?", options: ["15 < 20 < 25: they lie on different sides of 20", "20 is the root", "20 is the larger of 15 and 25"], answer: 0, explain: "15 is in 20's left subtree and 25 in its right, so no node below 20 is above both. The root is the LCA here only because it is the split point.", hint: "Choose LCA and read Why it works.", proof: '[data-proof="idea"]' },
       ]}
     />
   );

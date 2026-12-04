@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { DemoFrame } from "../components/DemoControls";
 import { PracticeDock, PredictHint, PromptPanel, type Challenge, type PredictSpec } from "./genaiPractice";
-import { QBar, QChips, QClock, QLine, QResult, factorStr, fmt, lcmAll, modPow, powerCycle, pw, type LineMark } from "./qKit";
+import { QBar, QChips, QClock, QIdea, QLine, QResult, factorStr, fmt, lcmAll, modPow, powerCycle, pw, type LineMark } from "./qKit";
 import { ReplayButton, StepPlayer, useReplay, useStepPlayer } from "./shared/StepPlayer";
 import { TryOwn } from "./shared/TryOwn";
 
 /* ----------------------------------------------------------------- maths */
+
+/** The one idea behind every concept in this topic. */
+const IDEA = "a remainder is what is left after removing whole groups of the divisor, so whole groups can always be thrown away";
+
+/** "7 = 6 × 1 + 1": a number written as whole groups of m plus what is left over. */
+const groupsOf = (x: bigint, m: number) => `${fmt(x)} = ${m} × ${fmt(x / BigInt(m))} + ${x % BigInt(m)}`;
 
 /** Index into the list of powers (0 = base¹) that base^exp lands on, using the repeating part of the cycle. */
 function cycleIndex(values: number[], start: number, exp: number) {
@@ -51,8 +57,10 @@ function RemainderClockView({
   caption,
   predict,
   challenges,
+  here,
 }: {
   conceptId: string;
+  here: (x: { b: number; e: number; m: number; L: number; reachesOne: boolean; usePow: number }) => string;
   start: [number, number, number];
   examples: string[];
   title: string;
@@ -131,6 +139,7 @@ function RemainderClockView({
             </p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} label="↻ Replay the hops" />
           </QBar>
+          <QIdea idea={IDEA}>{here({ b, e, m, L, reachesOne, usePow })}</QIdea>
           <div className="qa-two">
             <QClock
               labels={Array.from({ length: m }, (_, i) => i)}
@@ -145,6 +154,20 @@ function RemainderClockView({
             <div className="qa-box" data-proof="cycle">
               <p className="qa-box-label">Remainder cycle (length {L})</p>
               <QChips label="Powers and remainders" items={cyc.values.map((v, i) => ({ text: <>{pw(b, i + 1)}<small>≡</small>{v}</>, tone: i <= at && i < V ? (i === at ? "look" : final && i === idx ? "ok" : "main") : final && i === idx ? "ok" : "faint", key: i }))} />
+              {at < V ? (
+                <p className="qa-note" data-proof="hop">
+                  {at === 0 ? (
+                    <>
+                      {groupsOf(BigInt(b), m)}: drop the whole groups, keep <b>{cyc.values[0]}</b>.
+                    </>
+                  ) : (
+                    <>
+                      Next power = last remainder × {b}: {cyc.values[at - 1]} × {b} = {groupsOf(BigInt(cyc.values[at - 1] * b), m)}. Drop the groups, keep <b>{cyc.values[at]}</b>.
+                    </>
+                  )}
+                </p>
+              ) : null}
+              {at >= V && splitLine ? <p className="qa-note">{splitLine}</p> : null}
               {at >= V ? (
                 <p className="qa-big" data-proof="reduce">
                   {pure ? <>{e} ÷ {L} = {Math.floor(e / L)} <b>r {r}</b></> : <>→ {pw(b, usePow)}</>}
@@ -171,10 +194,15 @@ export function KnownPowerDemo() {
   return (
     <RemainderClockView
       conceptId="q-rm-known"
+      here={({ b, e, m, L, reachesOne, usePow }) =>
+        reachesOne && e > L
+          ? `Here ${pw(b, L)} is whole groups of ${m} plus 1, so it acts like 1 and drops out${usePow === L ? `: ${pw(b, e)} is only copies of it, so it acts like 1.` : `: only ${pw(b, usePow)} is left to divide.`}`
+          : `Here every power keeps only its remainder after the groups of ${m} are thrown away.`
+      }
       start={[5, 10, 7]}
       examples={["5^10 mod 7", "3^100 mod 7", "3^45 mod 8"]}
       title="5¹⁰ mod 7, using 5⁶ ≡ 1"
-      caption="The powers of 5 hop round a 7-place clock and come back to 1 at 5⁶. So 5¹⁰ = 5⁶ × 5⁴ ≡ 1 × 5⁴, and only 5⁴ = 625 is left to divide."
+      caption="Each hop multiplies the last remainder by 5 and throws away the whole groups of 7. The hops come back to 1 at 5⁶, so 5⁶ is whole groups of 7 plus 1: it acts like 1. So 5¹⁰ = 5⁶ × 5⁴ ≡ 1 × 5⁴, and only 5⁴ = 625 is left to divide."
       predict={{ question: "5⁶ ≡ 1 (mod 7). 5¹⁰ ≡ 1 × 5⁴. What is 625 mod 7?", options: ["2", "4", "1"], answer: 0, explain: "625 = 7 × 89 + 2." }}
       challenges={[
         { kind: "choice", prompt: "5¹⁰ = 5⁶ × 5⁴. Since 5⁶ ≡ 1 (mod 7), 5¹⁰ ≡ …", options: ["5⁴", "5⁶", "1"], answer: 0, explain: "1 × 5⁴ = 5⁴.", hint: "Multiplying by something ≡ 1 changes nothing.", proof: '[data-proof="cycle"]' },
@@ -189,10 +217,11 @@ export function RemainderCycleDemo() {
   return (
     <RemainderClockView
       conceptId="q-rm-cycles"
+      here={({ b, m, L }) => `Here each power is the last remainder × ${b}, with the groups of ${m} thrown away. Only ${m} remainders exist, so they must repeat: every ${L} here.`}
       start={[3, 100, 7]}
       examples={["3^100 mod 7", "5^10 mod 7", "3^45 mod 8"]}
       title="Remainder clock: 3¹⁰⁰ mod 7"
-      caption="Powers of 3 hop round a clock with 7 places, giving the remainder cycle 3, 2, 6, 4, 5, 1. Then the big exponent is reduced: 100 ÷ 6 = 16 remainder 4, so 3¹⁰⁰ ≡ 3⁴ ≡ 4."
+      caption="Each hop multiplies the last remainder by 3 and throws away the whole groups of 7, giving the remainder cycle 3, 2, 6, 4, 5, 1. There are only 7 places, so the hops must repeat. Then the big exponent is reduced: 100 ÷ 6 = 16 remainder 4, so 3¹⁰⁰ ≡ 3⁴ ≡ 4."
       predict={{ question: "The cycle 3, 2, 6, 4, 5, 1 has length 6, and 100 ÷ 6 leaves remainder 4. So 3¹⁰⁰ mod 7 = ?", options: ["4", "6", "1"], answer: 0, explain: "3¹⁰⁰ ≡ 3⁴ ≡ 4 (mod 7)." }}
       challenges={[
         { kind: "choice", prompt: "What is the cycle length of the remainders of 3ⁿ (mod 7)?", options: ["6", "4", "7"], answer: 0, explain: "3, 2, 6, 4, 5, 1, and then it repeats.", hint: "Count the hops before the hand lands on 3 again.", proof: '[data-proof="cycle"]' },
@@ -227,13 +256,19 @@ export function PlusMinusDemo() {
     sign === 0 ? "Step 3: this needs a remainder cycle, not the ±1 shortcut." : sign === 1 ? "Step 3: 1 to any power is 1." : `Step 3: ${e} is ${even ? "even, so (−1) to it is 1" : "odd, so (−1) to it is −1"}.`,
     `Step 4: ${finalLine}`,
   ];
-  const signs = Array.from({ length: 6 }, (_, i) => i + 1);
+  // The first few powers, worked out exactly, as whole groups of m plus what is left over.
+  const small = [1, 2, 3, 4].map((n) => {
+    const v = BigInt(b) ** BigInt(n);
+    const left = Number(v % BigInt(m));
+    const like = sign === 0 ? String(left) : sign === 1 || n % 2 === 0 ? "1" : "−1";
+    return { n, v, like };
+  });
 
   return (
     <>
       <DemoFrame
         title="The ±1 shortcut"
-        caption="Write the base as “divisor + 1” or “divisor − 1”. Then the base is ≡ 1 or ≡ −1, and an even or odd power decides 1 or −1 straight away."
+        caption="Write the base as whole groups of the divisor + 1 or − 1 (7 = 6 + 1). The groups can be thrown away, so the base acts like 1 or −1. The table checks this on small powers: 7, 49, 343, 2401 all leave 1. For −1, an even power gives 1 and an odd power gives −1, which is divisor − 1."
         controls={
           <>
             <TryOwn
@@ -254,6 +289,11 @@ export function PlusMinusDemo() {
             <p>Where {b} sits on a {m}-place clock</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <QIdea idea={IDEA}>
+            {sign === 0
+              ? `Here ${b} = ${Math.floor(b / m)} groups of ${m} + ${r}. The leftover ${r} is not 1 or −1, so this shortcut does not help.`
+              : `Here ${b} is ${k} group${k === 1 ? "" : "s"} of ${m} ${sign === 1 ? "+" : "−"} 1. Throw the groups away and ${b} acts like ${S}, so ${pw(b, e)} acts like ${sign === 1 ? pw(1, e) : `(−1)${pw("", e)}`}.`}
+          </QIdea>
           <div className="qa-two">
             <QClock
               labels={Array.from({ length: m }, (_, i) => i)}
@@ -266,18 +306,39 @@ export function PlusMinusDemo() {
               proof="clock"
             />
             <div className="qa-box" data-proof="parity">
-              <p className="qa-box-label">{sign === -1 ? "Powers of −1 flip sign" : sign === 1 ? "Powers of 1 stay 1" : "Not ±1"}</p>
-              {sign !== 0 ? (
-                <QChips label="Signs of powers" items={signs.map((n) => ({ text: <><small>n={n}</small>{sign === 1 || n % 2 === 0 ? "1" : "−1"}</>, tone: at >= 2 && n % 2 === e % 2 ? "look" : n % 2 === 0 || sign === 1 ? "main" : "alt", key: n }))} />
-              ) : (
-                <p className="qa-note">{b} ≡ {r}, so the ±1 shortcut does not help. Try 7^100 mod 6.</p>
-              )}
+              <p className="qa-box-label">Check with small powers: throw away the groups of {m}</p>
+              <div className="qa-table-wrap">
+                <table className="qa-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Power</th>
+                      <th scope="col">Groups of {m} + left over</th>
+                      <th scope="col">Acts like</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {small.map((row) => (
+                      <tr key={row.n} className={at >= 2 && sign !== 0 && row.n % 2 === e % 2 ? "is-look" : undefined}>
+                        <td>{pw(b, row.n)}</td>
+                        <td className="qa-mono">{groupsOf(row.v, m)}</td>
+                        <td className={sign !== 0 && row.like === "1" ? "is-ok" : undefined}>{row.like}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               {at >= 2 && sign !== 0 ? (
                 <p className="qa-big">
                   {sign === 1 ? pw(1, e) : `(−1)${pw("", e)}`} = <b>{sign === 1 || even ? "1" : "−1"}</b>
                 </p>
               ) : null}
-              {sign !== 0 ? <p className="qa-note">{e} is {even ? "even" : "odd"}</p> : null}
+              <p className="qa-note">
+                {sign === 0
+                  ? `${b} ≡ ${r}, so the ±1 shortcut does not help. Try 7^100 mod 6.`
+                  : sign === 1
+                    ? `The leftover is always 1, whatever the power. ${e} is ${even ? "even" : "odd"}; it does not matter.`
+                    : `The leftover flips: −1 for odd powers (that is ${m - 1}), 1 for even powers. ${e} is ${even ? "even" : "odd"}.`}
+              </p>
             </div>
           </div>
           {at >= 3 ? (
@@ -296,7 +357,7 @@ export function PlusMinusDemo() {
         revealed={steps.moved || b !== 7}
         items={[
           { kind: "choice", prompt: "7 = 6 + 1, so 7¹⁰⁰ mod 6 = ?", options: ["1", "7", "0"], answer: 0, explain: "7 ≡ 1 (mod 6), so 7¹⁰⁰ ≡ 1¹⁰⁰ = 1.", hint: "1 to any power is 1.", proof: '[data-proof="clock"]' },
-          { kind: "choice", prompt: "5 ≡ −1 (mod 6). 5⁴⁰ mod 6 = ?", options: ["1", "5", "−1"], answer: 0, explain: "(−1)⁴⁰ = 1, since 40 is even.", hint: "Is 40 even or odd? Look at the sign chips.", proof: '[data-proof="parity"]' },
+          { kind: "choice", prompt: "5 ≡ −1 (mod 6). 5⁴⁰ mod 6 = ?", options: ["1", "5", "−1"], answer: 0, explain: "(−1)⁴⁰ = 1, since 40 is even.", hint: "Is 40 even or odd? Look at the even rows of the table.", proof: '[data-proof="parity"]' },
           { kind: "choice", prompt: "Is 2⁶⁰ − 1 divisible by 3?", options: ["Yes", "No"], answer: 0, explain: "2 ≡ −1 (mod 3), so 2⁶⁰ ≡ 1 and 2⁶⁰ − 1 ≡ 0.", hint: "Try the 2⁶⁰ mod 3 chip.", proof: '[data-proof="answer"]' },
         ]}
       />
@@ -358,6 +419,9 @@ export function TwoCyclesDemo() {
             <p>Same power, two divisors</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <QIdea idea={IDEA}>
+            Here the same {pw(b, e)} is split two ways: into groups of 10 (what is left is the units digit) and into groups of {m}. Different group sizes give different cycles.
+          </QIdea>
           <div className="qa-two">
             {sides.map((s, i) => (
               <div key={i} className={`qa-box ${i ? "is-alt" : "is-main"}`} data-proof={i ? "mod-m" : "mod-10"}>
@@ -459,9 +523,12 @@ export function LcmPlusRDemo() {
       >
         <div className="qa" key={`${spec}-${replay.key}`}>
           <QBar>
-            <p>Multiples on three lines</p>
+            <p>Multiples on {n === 2 ? "two" : "three"} lines</p>
             <ReplayButton onClick={() => { replay.replay(); steps.play(); }} />
           </QBar>
+          <QIdea idea={IDEA}>
+            Here the number leaves {r} over with each of {ds.join(", ")}, so the number − {r} is whole groups of every one of them: a common multiple. The smallest is the LCM{at >= n ? `, ${L}` : ""}.
+          </QIdea>
           {ds.map((d, i) =>
             at >= i ? (
               <div key={i} className={`qa-box is-${tones[i]}`} data-proof={`line-${i}`}>

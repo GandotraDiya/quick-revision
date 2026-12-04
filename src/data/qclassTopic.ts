@@ -9,27 +9,40 @@ export const qclassTopics: Topic[] = [
   {
     id: "qclass",
     title: "Classification of Numbers",
-    summary: "Rational and irrational numbers, terminating and repeating decimals, writing a repeating decimal as p/q, prime and composite numbers, and co-prime pairs.",
+    summary: "One idea runs through every class: divide, and look at what is left over. Rational and irrational numbers, terminating and repeating decimals, writing a repeating decimal as p/q, prime and composite numbers, and co-prime pairs.",
     counts: { total: 5, foundational: 4, applied: 1, important: 3 },
     concepts: [
       {
         id: "q-cl-rational",
         title: "Rational and irrational numbers",
-        summary: "A rational number can be written as p/q; an irrational number cannot, and its decimal never ends and never repeats.",
+        summary: "A rational number is p ÷ q for whole numbers p and q, so its long division must stop or repeat. An irrational number is not p ÷ q, so its decimal never ends and never repeats.",
         demo: "q-cl-rational",
         definition: {
           term: "Rational and irrational",
-          text: "A rational number can be written as p/q, where p and q are integers and q ≠ 0. Its decimal either terminates or repeats. An irrational number cannot be written as p/q. Its decimal never terminates and never repeats.",
+          text: "A rational number can be written as p/q, where p and q are integers and q ≠ 0. Its decimal either terminates or repeats. An irrational number cannot be written as p/q. Its decimal never terminates and never repeats. Why: the remainders of p ÷ q can only be 0 to q − 1, so the division must reach 0 (it stops) or meet an old remainder (it repeats).",
         },
         memory: [
           "Rational: 3/4 = 0.75, 0.36, 4.5, 5/9 = 0.555…",
           "Irrational: √2 = 1.41421…, √11, π.",
           "√ of a number that is not a perfect square is irrational (√11, √20).",
           "√ of a perfect square is rational: √16 = 4 = 4/1.",
+          "Why: p ÷ q has only q possible remainders, so they must reach 0 or come back.",
         ],
         syntax: "rational   = p/q   (p, q integers, q ≠ 0)\nirrational = cannot be written as p/q",
         syntaxLabel: FORMULA,
         comparisons: [
+          {
+            title: "One idea, five questions",
+            headers: ["Concept", "What you divide, and what you look at", "Example"],
+            rows: [
+              ["Rational or irrational", "Can it be written as p ÷ q? Then its remainders must stop or repeat", "5/9 = 0.555… is rational; √11 is not p ÷ q"],
+              ["Terminating or repeating", "Remainders of p ÷ q: reach 0 → stops; one comes back → repeats", "3 ÷ 4: 3, 2, 0 → 0.75; 5 ÷ 9: 5, 5, … → 0.555…"],
+              ["Repeating decimal to p/q", "Go backwards: subtract so the repeating tail cancels", "100x − x = 45 → x = 45/99 = 5/11"],
+              ["Prime, composite or 1", "Count the numbers that divide n with nothing left over", "13: 1, 13 → prime; 15: 1, 3, 5, 15 → composite"],
+              ["Co-prime", "Look for a number other than 1 that divides both", "8 = 2³, 9 = 3²: only 1 → HCF 1"],
+            ],
+            memory: "Every class is a division test: divide, and look at what is left over.",
+          },
           {
             title: "Rational vs irrational",
             headers: ["", "Rational", "Irrational"],
@@ -47,17 +60,18 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-decimals",
         title: "Terminating and repeating decimals",
-        summary: "A terminating decimal stops; a repeating decimal has a block that repeats for ever. Both are rational.",
+        summary: "Divide p by q and watch the remainders. Remainder 0 → the decimal stops. An old remainder comes back → a block repeats for ever. Both are rational.",
         demo: "q-cl-decimals",
         definition: {
           term: "Terminating and repeating",
-          text: "A terminating decimal stops after a few digits, like 0.36 and 4.5. A repeating decimal has a block of digits that repeats for ever, like 5/9 = 0.555… and 0.4545… Both kinds are rational. A decimal that never ends and never repeats, like π, is irrational.",
+          text: "A terminating decimal stops after a few digits, like 0.36 and 4.5. A repeating decimal has a block of digits that repeats for ever, like 5/9 = 0.555… and 0.4545… Both kinds are rational. A decimal that never ends and never repeats, like π, is irrational. The remainders show which: in 3 ÷ 4 they are 3, 2, 0, so 0.75 stops; in 5 ÷ 9 the remainder 5 comes back every step, so 0.555… repeats.",
         },
         memory: [
           "Terminating: 0.36, 4.5, 3/4 = 0.75.",
           "Repeating: 5/9 = 0.555… (block 5), 0.4545… (block 45).",
           "Never ends, never repeats: √11, π → irrational.",
           "22/7 is rational; it is only an approximation of π.",
+          "3 ÷ 4: remainders 3, 2, 0 → stops. 5 ÷ 9: remainder 5 again and again → repeats.",
         ],
         syntax: "terminating → stops        → rational\nrepeating   → block repeats → rational\nneither     → no pattern    → irrational",
         syntaxLabel: METHOD,
@@ -80,7 +94,7 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-convert",
         title: "Repeating decimal to p/q",
-        summary: "Let x be the decimal, multiply by 10, 100 or 1000 (one zero per repeating digit), subtract so the repeating parts cancel, then solve.",
+        summary: "Go backwards from the decimal to p ÷ q. Let x be the decimal, multiply by 10, 100 or 1000 (one zero per repeating digit), subtract so the repeating parts cancel, then solve.",
         demo: "q-cl-convert",
         definition: {
           term: "Repeating decimal to fraction",
@@ -111,17 +125,18 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-prime",
         title: "Prime, composite and the number 1",
-        summary: "Prime: exactly two factors. Composite: more than two factors. 1 has only one factor, so it is neither.",
+        summary: "Test which whole numbers divide n with nothing left over. Exactly two (1 and n) → prime. More than two → composite. 1 has only one factor, so it is neither.",
         demo: "q-cl-prime",
         definition: {
           term: "Prime and composite",
-          text: "A prime number is greater than 1 and has exactly two factors, 1 and itself. A composite number is greater than 1 and has more than two factors. 1 is neither, because it has only one factor.",
+          text: "A prime number is greater than 1 and has exactly two factors, 1 and itself. A composite number is greater than 1 and has more than two factors. 1 is neither, because it has only one factor. A factor divides the number with nothing left over.",
         },
         memory: [
           "13 is prime: factors 1, 13.",
           "15 is composite: factors 1, 3, 5, 15.",
           "1 is neither prime nor composite.",
           "Count the factors: 2 → prime, more than 2 → composite.",
+          "13 ÷ 2 and 13 ÷ 3 both leave something over, so 13 is prime.",
         ],
         syntax: "1 factor        → neither (only 1)\n2 factors       → prime\nmore than 2     → composite",
         syntaxLabel: METHOD,
@@ -143,11 +158,11 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-coprime",
         title: "Co-prime numbers",
-        summary: "Two numbers are co-prime when their only common factor is 1, so their HCF is 1. They can both be composite.",
+        summary: "Test which numbers divide both. If only 1 does, their HCF is 1 and they are co-prime. They can both be composite.",
         demo: "q-cl-coprime",
         definition: {
           term: "Co-prime",
-          text: "Co-prime numbers have no common factor other than 1, so their HCF is 1.",
+          text: "Co-prime numbers have no common factor other than 1, so their HCF is 1. Break both into primes: if no prime divides both, the HCF is 1.",
         },
         memory: [
           "8 = 2³ and 9 = 3²: no shared prime factor.",

@@ -151,7 +151,7 @@ export function UniversitiesPage() {
 
   return (
     <>
-      <PageHead title="Universities" sub="The list students choose from when they sign up. Each admin sees only the students of their own university." />
+      <PageHead title="Universities" sub="The list students choose from when they sign up. Admins see the students of every university." />
       {error ? <LoadError error={error} onRetry={reload} /> : null}
       {!rows ? (
         error ? null : <Skeleton kpis={0} />
@@ -319,7 +319,7 @@ export function PeoplePage({ params }: { params: URLSearchParams }) {
     <>
       <PageHead
         title="Students & admins"
-        sub="Add accounts, change details and roles, or remove an account. Admins see only their own university's students."
+        sub="Add accounts, change details and roles, or remove an account. Admins see every university but can't manage accounts."
         aside={
           <button type="button" className="adm-btn adm-btn-primary" onClick={() => setForm({ mode: "add" })} disabled={!universities?.length}>
             <Icon name="plus" /> Add person
@@ -574,7 +574,7 @@ function PersonForm({
             : value.role === "student"
               ? "Studies on the site. Their progress shows on the dashboard."
               : value.role === "admin"
-                ? "Sees the dashboard for their own university only."
+                ? "Sees the dashboard for every university, but can't manage universities or accounts."
                 : "Sees every university and manages universities, students and admins."}
         </p>
         <div className="adm-form-grid">

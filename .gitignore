@@ -4,3 +4,6 @@ dist
 *.local
 *.pdf
 .env.local
+
+# Holds admin passwords; run it in Supabase, never commit it.
+supabase-create-admins.sql

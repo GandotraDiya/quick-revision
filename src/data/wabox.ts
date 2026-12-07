@@ -1,0 +1,165 @@
+import type { Question } from "../types";
+
+export const waboxQuestions: Question[] = [
+  {
+    id: "wabox-f1",
+    topicId: "wabox",
+    conceptId: "wa-minmax",
+    code: "F1",
+    classification: "F",
+    important: false,
+    subtopic: "Minimum size",
+    marks: 2,
+    statement: "What do min-width and min-height do?",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "min-width is the smallest width the element can have.",
+          "min-height is the smallest height the element can have.",
+          "With min-width: 200px and min-height: 100px, the box cannot be narrower than 200px or shorter than 100px.",
+        ],
+      },
+    ],
+    keywords: ["minimum width", "minimum height", "200px", "100px"],
+  },
+  {
+    id: "wabox-f2",
+    topicId: "wabox",
+    conceptId: "wa-minmax",
+    code: "F2",
+    classification: "F",
+    important: false,
+    subtopic: "Maximum size",
+    marks: 2,
+    statement: "What do max-width and max-height do?",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "max-width is the largest width the element can have.",
+          "max-height is the largest height the element can have.",
+          "With max-width: 500px and max-height: 300px, the box cannot be wider than 500px or taller than 300px.",
+        ],
+      },
+    ],
+    keywords: ["maximum width", "maximum height", "500px", "300px"],
+  },
+  {
+    id: "wabox-f3",
+    topicId: "wabox",
+    conceptId: "wa-overflow",
+    code: "F3",
+    classification: "F",
+    important: false,
+    subtopic: "Overflow values",
+    marks: 2,
+    statement: "State the four overflow values and what each does.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "visible: extra content extends outside the element. This is the default.",
+          "hidden: extra content is clipped and no scrollbars are provided.",
+          "scroll: scrollbars are provided so the extra content can be viewed.",
+          "auto: the browser provides scrollbars when necessary.",
+        ],
+      },
+    ],
+    keywords: ["visible", "hidden", "scroll", "auto"],
+  },
+  {
+    id: "wabox-f4",
+    topicId: "wabox",
+    conceptId: "wa-boxsizing",
+    code: "F4",
+    classification: "F",
+    important: true,
+    subtopic: "content-box total",
+    marks: 2,
+    statement: "An element has width 200px, padding 10px and border 5px, with box-sizing: content-box. What is the total width?",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "content-box applies the width to the content only. Padding and border are added outside it.",
+          "Total width = content + left and right padding + left and right border.",
+          "Total width = 200 + 10 + 10 + 5 + 5 = 230px.",
+        ],
+      },
+    ],
+    keywords: ["content only", "230px"],
+  },
+  {
+    id: "wabox-f5",
+    topicId: "wabox",
+    conceptId: "wa-boxsizing",
+    code: "F5",
+    classification: "F",
+    important: true,
+    subtopic: "border-box total",
+    marks: 2,
+    statement: "The same element uses box-sizing: border-box. What is the total width, and what is the content width?",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "border-box includes content, padding and border in the specified width.",
+          "Total width = 200px.",
+          "Content width = 200 − 20 − 10 = 170px. The 20px is both sides of padding. The 10px is both sides of the border.",
+        ],
+      },
+    ],
+    keywords: ["200px", "170px"],
+  },
+  {
+    id: "wabox-a1",
+    topicId: "wabox",
+    conceptId: "wa-minmax",
+    code: "A1",
+    classification: "A",
+    important: true,
+    subtopic: "Min and max sizes, and overflow",
+    marks: 5,
+    statement: "Explain sizing elements using min and max sizes, and the overflow property with its values.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "min-width and min-height are floors. min-width: 200px and min-height: 100px stop the box going smaller than that.",
+          "max-width and max-height are ceilings. max-width: 500px and max-height: 300px stop the box going larger than that.",
+          "overflow controls content that is larger than the box.",
+          "visible (the default) lets content extend outside. hidden clips it with no scrollbar. scroll provides scrollbars. auto provides scrollbars only when necessary.",
+        ],
+      },
+      { kind: "code", label: "CSS", code: ".box {\n  width: 200px;\n  height: 100px;\n  overflow: auto;\n  border: 2px solid black;\n}" },
+    ],
+    keywords: ["min-width", "max-width", "visible", "hidden", "scroll", "auto"],
+  },
+  {
+    id: "wabox-a2",
+    topicId: "wabox",
+    conceptId: "wa-boxsizing",
+    code: "A2",
+    classification: "A",
+    important: true,
+    subtopic: "box-sizing calculation",
+    marks: 5,
+    statement: "Explain the box-sizing property, and calculate the total width of an element with width 200px, padding 10px and border 5px using content-box and border-box.",
+    answer: [
+      { kind: "text", text: "box-sizing decides how the browser calculates the total width and height." },
+      {
+        kind: "bullets",
+        items: [
+          "content-box: the width is the content only. Padding and border are added outside.",
+          "Total width = 200 + 10 + 10 + 5 + 5 = 230px.",
+          "border-box: the width includes content, padding and border.",
+          "Total width = 200px. Content width = 200 − 20 − 10 = 170px.",
+        ],
+      },
+      { kind: "code", label: "CSS", code: ".box1 {\n  width: 200px;\n  padding: 10px;\n  border: 5px solid black;\n  box-sizing: content-box;\n}\n.box2 {\n  width: 200px;\n  padding: 10px;\n  border: 5px solid black;\n  box-sizing: border-box;\n}" },
+      { kind: "note", text: "content-box totals 230px. border-box totals 200px." },
+    ],
+    keywords: ["content-box", "230px", "border-box", "200px", "170px"],
+  },
+];

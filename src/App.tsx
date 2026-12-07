@@ -49,17 +49,26 @@ export function App() {
   usePageTracking(pageContext);
 
   // The whole learning site needs sign-in: send visitors to /signin and bring them back afterwards.
+  // Someone who signs out on purpose gets a plain /signin, so the next person to sign in on this
+  // browser starts on their own home page, not on the page the last person left.
+  const wasSignedIn = useRef(false);
   useEffect(() => {
     if (auth.status === "loading") return;
+    const signedOutNow = wasSignedIn.current && auth.status === "signedOut";
+    wasSignedIn.current = auth.status === "ready";
     if (auth.recovery && route.page !== "reset") {
       navigate(paths.reset(), { replace: true });
       return;
     }
     if (isPublicRoute(route)) {
-      if (auth.status === "ready" && (route.page === "signin" || route.page === "signup")) navigate(route.next, { replace: true });
+      if (auth.status === "ready" && (route.page === "signin" || route.page === "signup")) {
+        // Admins start on their dashboard after signing in, unless they were sent here from a specific page.
+        const target = route.next === "/" && isAdminRole(auth.profile?.role) ? paths.admin() : route.next;
+        navigate(target, { replace: true });
+      }
       return;
     }
-    if (auth.status === "signedOut" || auth.status === "unconfigured") navigate(paths.signin(location), { replace: true });
+    if (auth.status === "signedOut" || auth.status === "unconfigured") navigate(paths.signin(signedOutNow ? undefined : location), { replace: true });
   }, [auth.status, auth.recovery, route, location]);
 
   useEffect(() => {

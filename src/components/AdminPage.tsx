@@ -3,6 +3,7 @@ import { subjects } from "../data/catalog";
 import { applyFilters, loadAdminData, questionTotals, studentInsights, subjectTitle, type AdminData, type Filters } from "../lib/admin";
 import { firstName, signOut, useAuth } from "../lib/auth";
 import { isAdminRole, ROLE_LABEL } from "../lib/db";
+import { refreshUniversityNames, useUniversityNames } from "../lib/universities";
 import { Link, navigate, paths, useLocation } from "../router";
 import { applyTheme, readTheme, type ThemeName } from "../theme";
 import { dayKey, daysBetween, DEFAULT_RANGE_KEY, DateRangePicker, presetRange, rangeFromParams, writeRange, type DateRange } from "./DateRangePicker";
@@ -13,8 +14,8 @@ import { SubjectPage, SubjectsPage, TopicPage } from "./admin/Subjects";
 import { adminHref, adminPaths, Icon, INACTIVE_DAYS, Notice, showFromSlug, Skeleton, type IconName } from "./admin/ui";
 
 /**
- * /admin: for admins and super admins. The database rules decide what each one sees: an admin gets only
- * their own university's students, a super admin gets everyone and the Manage pages.
+ * /admin: for admins and super admins. The database rules decide what each one sees: an admin sees every
+ * university's students, a super admin sees everyone too and also gets the Manage pages.
  */
 export default function AdminPage() {
   const auth = useAuth();
@@ -127,12 +128,30 @@ function Dashboard() {
   // The phone menu closes when the page changes.
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  // The Manage pages are for the super admin only: anyone else who lands there (for example from a link
+  // the super admin left behind when signing out) goes straight to the overview, without a notice first.
+  const blocked = managing && !superAdmin;
+  useEffect(() => {
+    if (blocked) navigate(adminPaths.overview(), { replace: true });
+  }, [blocked]);
+
+  // Changes the super admin makes (a new university, student or admin) show up when this tab is opened
+  // again, not only after a full page reload.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") setReload((value) => value + 1);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   useEffect(() => {
     // The Manage pages load their own data; the progress numbers load when the admin goes back.
     if (managing) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
+    void refreshUniversityNames();
     loadAdminData(filters.from, filters.to)
       .then((value) => {
         if (!cancelled) setData(value);
@@ -166,10 +185,10 @@ function Dashboard() {
   }
 
   let page: ReactNode = null;
-  if (managing) {
-    page = !superAdmin ? (
-      <Notice tone="info">Only a super admin can manage universities and accounts.</Notice>
-    ) : view.page === "universities" ? (
+  if (blocked) {
+    return null;
+  } else if (managing) {
+    page = view.page === "universities" ? (
       <UniversitiesPage />
     ) : (
       <PeoplePage params={params} />
@@ -264,7 +283,6 @@ function Dashboard() {
 /* ===================================================================== chrome */
 
 function Sidebar({ section, superAdmin, onClose }: { section: Section | null; superAdmin: boolean; onClose: () => void }) {
-  const auth = useAuth();
   return (
     <aside className="adm-side" aria-label="Dashboard">
       <div className="adm-side-top">
@@ -272,7 +290,7 @@ function Sidebar({ section, superAdmin, onClose }: { section: Section | null; su
           <Logo />
           <span className="adm-brand-text">
             <span className="adm-brand-name">Quick Revision</span>
-            <span className="adm-brand-sub">{superAdmin ? "Super admin" : auth.profile?.university ?? "Admin dashboard"}</span>
+            <span className="adm-brand-sub">{superAdmin ? "Super admin" : "Admin"}</span>
           </span>
         </Link>
         <button type="button" className="adm-btn adm-btn-ghost adm-icon-btn adm-side-close" aria-label="Close the menu" onClick={onClose}>
@@ -378,7 +396,7 @@ function Me() {
           <p className="adm-me-menu-name">{name}</p>
           {auth.user?.email ? <p className="adm-me-menu-email">{auth.user.email}</p> : null}
           <p className="adm-me-menu-role">{auth.profile ? ROLE_LABEL[auth.profile.role] : "Admin"}</p>
-          {auth.profile?.role === "admin" ? <p className="adm-me-menu-email">Sees {auth.profile.university} only</p> : null}
+          {auth.profile?.role === "admin" ? <p className="adm-me-menu-email">Sees all universities</p> : null}
           <button type="button" className="adm-me-menu-item is-danger" onClick={() => void signOut()}>
             <Icon name="arrowLeft" />
             Sign out
@@ -429,9 +447,11 @@ function FilterBar({
   const [open, setOpen] = useState(false);
   const update = (patch: Partial<BaseFilters>) => setDraft((current) => ({ ...current, ...patch }));
 
-  // Dropdown choices come from the students who signed up; each narrows the next.
+  // Universities come from the list the super admin manages (so a new one shows before anyone joins it);
+  // batches come from the students who signed up, narrowed by the chosen university.
+  const universityNames = useUniversityNames();
   const students = useMemo(() => (data?.profiles ?? []).filter((profile) => profile.role === "student"), [data]);
-  const universities = unique(students.map((profile) => profile.university));
+  const universities = unique([...universityNames, ...students.map((profile) => profile.university)]);
   const batches = unique(students.filter((profile) => !draft.university || profile.university === draft.university).map((profile) => profile.batch ?? "")).filter(Boolean);
   const active = [draft.university, draft.batch, draft.subject].filter(Boolean).length;
 

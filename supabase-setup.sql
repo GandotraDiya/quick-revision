@@ -1,7 +1,7 @@
 -- Quick Revision: sign-up, universities, roles, engagement tracking, MCQ attempts and the admin dashboard views.
 --
--- Roles: 'student'; 'admin' sees only the students of their own university; 'super_admin' sees everything
--- and manages universities, students and admins from the dashboard.
+-- Roles: 'student'; 'admin' sees every university's students on the dashboard but manages nothing;
+-- 'super_admin' sees everything and manages universities, students and admins from the dashboard.
 -- Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
 -- It is safe to run again: it only creates what is missing and replaces the policies, function and views.
 
@@ -79,8 +79,8 @@ as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'super_admin');
 $$;
 
--- May the signed-in user see this person's profile and numbers? Themselves always; a super admin
--- everyone; an admin only the people of their own university.
+-- May the signed-in user see this person's profile and numbers? Themselves always; an admin or a
+-- super admin everyone, in every university.
 create or replace function public.can_view(target uuid)
 returns boolean
 language sql
@@ -91,13 +91,11 @@ as $$
   select target = auth.uid() or exists (
     select 1 from public.profiles me
     where me.id = auth.uid()
-      and (me.role = 'super_admin'
-        or (me.role = 'admin' and exists (select 1 from public.profiles t where t.id = target and t.university = me.university)))
+      and me.role in ('admin', 'super_admin')
   );
 $$;
 
--- Only a super admin changes a role or a university (so an admin can't move themselves to see another
--- university). The SQL editor (no signed-in user) can do anything, to make the first super admin.
+-- Only a super admin changes a role or a university. The SQL editor (no signed-in user) can do anything, to make the first super admin.
 -- There must always be one super admin left.
 create or replace function public.protect_profile()
 returns trigger
@@ -196,7 +194,7 @@ create policy "universities update" on public.universities for update to authent
 create policy "universities delete" on public.universities for delete to authenticated using (public.is_super_admin());
 
 -- profiles: students see and edit only their own row, and can only create it as a student. Admins see
--- their university's people; a super admin sees, adds and edits everyone.
+-- everyone; only a super admin adds and edits other people.
 drop policy if exists "profiles read"   on public.profiles;
 drop policy if exists "profiles insert" on public.profiles;
 drop policy if exists "profiles update" on public.profiles;
@@ -206,7 +204,7 @@ create policy "profiles insert" on public.profiles for insert to authenticated
 create policy "profiles update" on public.profiles for update to authenticated
   using (id = auth.uid() or public.is_super_admin()) with check (id = auth.uid() or public.is_super_admin());
 
--- view_sessions: students add and update their own rows; admins read their university's rows.
+-- view_sessions: students add and update their own rows; admins read everyone's rows.
 drop policy if exists "sessions read"   on public.view_sessions;
 drop policy if exists "sessions insert" on public.view_sessions;
 drop policy if exists "sessions update" on public.view_sessions;

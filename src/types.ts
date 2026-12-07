@@ -87,7 +87,20 @@ export type TopicId =
   | "mrpast1"
   | "mrpast2"
   | "mrpast3"
-  | "mremail";
+  | "mremail"
+  | "wahtml"
+  | "wacss"
+  | "wabox"
+  | "waflex"
+  | "wamedia"
+  | "wagrid"
+  | "wapos"
+  | "watail"
+  | "mcerr"
+  | "mcprob"
+  | "mcmat"
+  | "mcseq"
+  | "mcset";
 
 export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "aptitude" | "daa";
 

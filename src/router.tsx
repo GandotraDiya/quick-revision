@@ -92,6 +92,19 @@ export const topicSlugs: Record<TopicId, string> = {
   mrpast2: "past-simple-2",
   mrpast3: "past-simple-3",
   mremail: "email-writing-formal",
+  wahtml: "html5-semantics-and-genai",
+  wacss: "css-concepts-selectors-and-specificity",
+  wabox: "sizing-overflow-and-box-sizing",
+  waflex: "css-flexbox",
+  wamedia: "media-queries-and-responsive-pages",
+  wagrid: "css-grid-and-flexbox",
+  wapos: "css-positioning",
+  watail: "tailwind-css",
+  mcerr: "error-detection-techniques",
+  mcprob: "conditional-probability-and-bayes",
+  mcmat: "matrix-applications",
+  mcseq: "means-hp-and-agp",
+  mcset: "sets-functions-and-binary-operations",
 };
 
 export type Section =

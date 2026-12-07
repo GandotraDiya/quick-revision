@@ -1587,3 +1587,62 @@ a.adm-qchip { text-decoration: none; }
 @media (max-width: 560px) {
   .auth-input { min-height: 44px; font-size: 16px; }
 }
+
+/* ---------- admin dashboard: a little more compact on laptop and desktop screens ---------- */
+@media (min-width: 961px) {
+  .adm-shell { grid-template-columns: 220px minmax(0, 1fr); }
+  .adm-side { gap: 14px; padding: 14px 12px; }
+  .adm-side .adm-brand-name { font-size: 1rem; }
+  .adm-side .adm-brand-sub { font-size: 0.75rem; }
+  .adm-nav-link { gap: 10px; min-height: 36px; padding: 0 10px; font-size: 0.88rem; }
+  .adm-nav-link .adm-icon { width: 17px; height: 17px; }
+  .adm-side-foot { padding-top: 10px; }
+  .adm-side-foot .adm-nav-link { min-height: 34px; font-size: 0.84rem; }
+  .adm-me-card { padding: 6px; }
+  .adm-me-card .adm-avatar { width: 30px; height: 30px; }
+
+  /* filters: one row down to 1100px wide */
+  .adm-head-top { padding: 10px 24px; }
+  .adm-head .adm-field { gap: 4px; }
+  .adm-head .adm-field-label { font-size: 0.8rem; }
+  .adm-shell .adm-head .adm-input, .adm-shell .adm-head .drp-trigger, .adm-shell .adm-head .adm-field-actions .adm-btn { min-height: 36px; font-size: 0.88rem; }
+  .adm-shell .adm-head .adm-field-actions .adm-btn { min-width: 72px; }
+  .adm-shell .adm-head .adm-date { min-width: 170px; max-width: 240px; }
+  .adm-head .adm-filterline, .adm-head .adm-filters { gap: 10px; }
+
+  .adm-shell .adm-main { padding: 18px 24px 56px; }
+  .adm .adm-h1 { font-size: 1.35rem; }
+  .adm-pagehead-sub { font-size: 0.86rem; }
+  .adm-card { padding: 16px 18px; border-radius: 12px; }
+  .adm-card-head { margin-bottom: 12px; }
+  .adm-card-title { font-size: 1.02rem; }
+  .adm-card-lg .adm-card-title { font-size: 1.12rem; }
+  .adm-card-icon .adm-icon { width: 18px; height: 18px; }
+  .adm-summary { gap: 22px; padding: 14px 18px; }
+  .adm-summary-head { padding-right: 22px; }
+  .adm-summary-head h2 { font-size: 1.08rem; }
+  .adm-summary-head p { font-size: 0.85rem; }
+  .adm .adm-summary-text { font-size: 0.92rem; line-height: 1.5; }
+  .adm .adm-kpis { gap: 12px; }
+  .adm .adm-kpi { gap: 10px; min-height: 68px; padding: 12px 14px; }
+  .adm .adm-kpi-icon { width: 36px; height: 36px; }
+  .adm .adm-kpi-icon .adm-icon { width: 18px; height: 18px; }
+  .adm .adm-kpi-value { font-size: 1.22rem; }
+  .adm .adm-kpi-label { font-size: 0.82rem; }
+  .adm-tiles { gap: 12px; margin-bottom: 16px; }
+  .adm-tiles .adm-kpi { min-height: 70px; padding: 12px 18px; gap: 12px; }
+  .adm-engage { gap: 14px; }
+  .adm-engage li { font-size: 0.86rem; }
+  .adm-engage-track { height: 8px; }
+  .adm-donut { grid-template-columns: 160px minmax(0, 1fr); gap: 20px; }
+  .adm-donut-fig { width: 150px; height: 150px; }
+  .adm-donut-centre strong { font-size: 1.45rem; }
+  .adm-donut-centre span { font-size: 0.8rem; }
+  .adm-donut-legend li { gap: 10px; padding: 8px 0; font-size: 0.86rem; }
+  .adm-study { grid-template-columns: 180px minmax(0, 1fr); gap: 18px; }
+}
+@media (min-width: 1100px) and (max-width: 1280px) {
+  .adm-shell .adm-head .adm-filterline { flex-wrap: nowrap; }
+  .adm-shell .adm-head .adm-date { flex: 1 1 0; max-width: 220px; }
+  .adm-shell .adm-head .adm-filters { flex: 4 1 0; }
+}

@@ -299,7 +299,9 @@ function StudyTime({ days, total }: { days: DayActivity[]; total: number }) {
               ))}
             </div>
           </div>
-          <table className="sr-only">
+          {/* A table can't be shrunk to 1px, so the hidden box around it does the hiding (else it lengthens the page). */}
+          <div className="sr-only">
+          <table>
             <caption>Study time and active students per day</caption>
             <thead>
               <tr>
@@ -318,6 +320,7 @@ function StudyTime({ days, total }: { days: DayActivity[]; total: number }) {
               ))}
             </tbody>
           </table>
+          </div>
         </figure>
       ) : (
         <Empty>No study time in this period yet.</Empty>

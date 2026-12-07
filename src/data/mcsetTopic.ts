@@ -1,0 +1,211 @@
+import type { Topic } from "../types";
+import { checkTopics } from "./ennounsTopic";
+import { mcsetQuestions } from "./mcset";
+
+const WORK = { heading: "Working", panel: "Working" };
+
+export const mcsetTopics: Topic[] = [
+  {
+    id: "mcset",
+    title: "Sets, Functions and Binary Operations",
+    summary: "Inclusion-exclusion, Cartesian products, a relation that is both symmetric and antisymmetric, injective and surjective functions, and two Cayley tables.",
+    counts: { total: 16, foundational: 8, applied: 8, important: 8 },
+    concepts: [
+      {
+        id: "mc-three",
+        title: "Three-set inclusion-exclusion",
+        summary: "Add the three sizes, subtract the three pairwise intersections, then add the triple intersection back. The result is 79.",
+        demo: "mc-three",
+        definition: {
+          term: "n(A ∪ B ∪ C)",
+          text: "n(A ∪ B ∪ C) = n(A) + n(B) + n(C) − n(A ∩ B) − n(A ∩ C) − n(B ∩ C) + n(A ∩ B ∩ C). With the given sizes this is 40 + 35 + 30 − 12 − 10 − 8 + 4 = 79.",
+        },
+        memory: [
+          "Add 40 + 35 + 30 = 105.",
+          "Subtract the pairwise intersections 12 + 10 + 8 = 30.",
+          "Add the triple intersection 4 back.",
+          "105 − 30 + 4 = 79.",
+        ],
+        syntax: "40 + 35 + 30 − 12 − 10 − 8 + 4 = 79",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f1", "mcset-a1"],
+        searchTerms: ["inclusion-exclusion", "three sets", "79", "Venn"],
+      },
+      {
+        id: "mc-clubs",
+        title: "Two clubs",
+        summary: "48 students are in at least one club, 17 are in both, and 31 are in exactly one.",
+        demo: "mc-clubs",
+        definition: {
+          term: "Exactly one club",
+          text: "n(C ∪ R) = 60 − 12 = 48. n(C ∩ R) = 35 + 30 − 48 = 17. Exactly one club is (35 − 17) + (30 − 17) = 31.",
+        },
+        memory: [
+          "Neither club: 12, so the union has 48.",
+          "Intersection: 35 + 30 − 48 = 17.",
+          "Coding only 18, Robotics only 13.",
+          "Exactly one club: 31.",
+        ],
+        syntax: "n(C ∪ R) = 48\nn(C ∩ R) = 17\nexactly one = 18 + 13 = 31",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f2", "mcset-a2"],
+        searchTerms: ["Venn", "clubs", "exactly one", "intersection", "17", "31"],
+      },
+      {
+        id: "mc-cart",
+        title: "Cartesian products",
+        summary: "A × B and B × A each have 6 pairs, and they share none.",
+        demo: "mc-cart",
+        definition: {
+          term: "Cartesian product",
+          text: "A × B is the set of pairs (a, b) with a in A and b in B. For A = {1, 2, 3} and B = {p, q} the products A × B and B × A each have 6 pairs, but (1, p) is only in the first and (p, 1) is only in the second.",
+        },
+        memory: [
+          "A × B has the six pairs (1, p), (1, q), (2, p), (2, q), (3, p), (3, q).",
+          "B × A has (p, 1), (p, 2), (p, 3), (q, 1), (q, 2), (q, 3).",
+          "(1, p) is in A × B and not in B × A.",
+          "(p, 1) is in B × A and not in A × B. No pair is shared.",
+        ],
+        syntax: "A × B = {(1,p),(1,q),(2,p),(2,q),(3,p),(3,q)}\nB × A = {(p,1),(p,2),(p,3),(q,1),(q,2),(q,3)}",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f3", "mcset-a3"],
+        searchTerms: ["Cartesian product", "A × B", "B × A", "ordered pair"],
+      },
+      {
+        id: "mc-rel",
+        title: "Symmetric and antisymmetric together",
+        summary: "A pair of distinct elements cannot be in both. The largest such relation is the full diagonal.",
+        demo: "mc-rel",
+        definition: {
+          term: "Relation that is both symmetric and antisymmetric",
+          text: "If (a, b) is in R with a ≠ b, symmetry forces (b, a) in R, and antisymmetry then forces a = b, a contradiction. So every pair has the form (a, a). The largest such R on {1, 2, 3} is {(1, 1), (2, 2), (3, 3)}.",
+        },
+        memory: [
+          "An off-diagonal pair forces its reverse, then forces a = b.",
+          "That is a contradiction, so no distinct pair is allowed.",
+          "Largest R = {(1, 1), (2, 2), (3, 3)}.",
+          "Any subset of the diagonal also works.",
+        ],
+        syntax: "R = {(1,1), (2,2), (3,3)}",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f4", "mcset-a4"],
+        searchTerms: ["symmetric", "antisymmetric", "diagonal", "relation"],
+      },
+      {
+        id: "mc-bij",
+        title: "Injective functions on equal finite sets",
+        summary: "Three distinct outputs in a 3-element codomain hit everything. There are 3 × 2 × 1 = 6 such functions.",
+        demo: "mc-bij",
+        definition: {
+          term: "Injective, hence bijective",
+          text: "An injective f: {1, 2, 3} → {a, b, c} produces three distinct outputs, which must be all of the codomain, so f is also surjective and therefore bijective. There are 3 × 2 × 1 = 6 such functions.",
+        },
+        memory: [
+          "Injective means the three outputs are pairwise distinct.",
+          "Three distinct values from {a, b, c} are the whole codomain.",
+          "So f is surjective, and injective plus surjective is bijective.",
+          "Count: 3 × 2 × 1 = 6.",
+        ],
+        syntax: "3 × 2 × 1 = 6",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f5", "mcset-a5"],
+        searchTerms: ["injective", "surjective", "bijective", "6"],
+      },
+      {
+        id: "mc-map",
+        title: "A function from a larger set",
+        summary: "g hits a, b and c, so it is surjective, but repeats outputs. No function from 5 elements to 3 can be bijective.",
+        demo: "mc-map",
+        definition: {
+          term: "Range, injective, surjective",
+          text: "The range of g is {a, b, c}, so g is surjective. It is not injective because g(1) = g(5) = a. It cannot be bijective because |A| = 5 > |B| = 3, so some output is always repeated.",
+        },
+        memory: [
+          "g = {(1, a), (2, b), (3, c), (4, b), (5, a)}.",
+          "Range = {a, b, c} = codomain, so surjective.",
+          "g(1) = g(5) = a, so not injective.",
+          "|A| = 5 > |B| = 3, so injectivity always fails.",
+        ],
+        syntax: "1→a, 2→b, 3→c, 4→b, 5→a\nrange = {a, b, c}",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f6", "mcset-a6"],
+        searchTerms: ["range", "injective", "surjective", "bijective", "5 > 3"],
+      },
+      {
+        id: "mc-mul",
+        title: "Multiplication mod 4",
+        summary: "The Cayley table stays inside {0, 1, 2, 3}, is symmetric, and has identity 1.",
+        demo: "mc-mul",
+        definition: {
+          term: "a * b = (a × b) mod 4",
+          text: "On S = {0, 1, 2, 3} the operation is closed and commutative. The identity is e = 1, because row 1 and column 1 reproduce the headers.",
+        },
+        memory: [
+          "Row 0 is all zeros. Row 1 is 0 1 2 3.",
+          "Row 2 is 0 2 0 2. Row 3 is 0 3 2 1.",
+          "Every entry is in S, so it is closed.",
+          "The table is symmetric, so it is commutative. Identity e = 1.",
+        ],
+        syntax: "* | 0 1 2 3\n0 | 0 0 0 0\n1 | 0 1 2 3\n2 | 0 2 0 2\n3 | 0 3 2 1",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f7", "mcset-a7"],
+        searchTerms: ["Cayley", "mod 4", "identity", "closed", "commutative"],
+      },
+      {
+        id: "mc-add",
+        title: "Addition mod 5",
+        summary: "The table is closed and commutative, the identity is 0, and the inverse of 2 is 3.",
+        demo: "mc-add",
+        definition: {
+          term: "a * b = (a + b) mod 5",
+          text: "On S = {0, 1, 2, 3, 4} the operation is closed and commutative. The identity is 0. The inverse of 2 is 3, because (2 + 3) mod 5 = 0.",
+        },
+        memory: [
+          "Every entry lies in {0, 1, 2, 3, 4}.",
+          "The table is symmetric about the main diagonal.",
+          "Identity = 0.",
+          "2 * 3 = 0, so the inverse of 2 is 3.",
+        ],
+        syntax: "identity = 0\n2 * 3 = (2 + 3) mod 5 = 0",
+        syntaxLabel: WORK,
+        questionIds: ["mcset-f8", "mcset-a8"],
+        searchTerms: ["Cayley", "mod 5", "inverse", "identity 0"],
+      },
+    ],
+    revision: [
+      { label: "Three sets", text: "40 + 35 + 30 − 12 − 10 − 8 + 4 = 79.", conceptId: "mc-three" },
+      { label: "Clubs", text: "Union 48, intersection 17, exactly one 31.", conceptId: "mc-clubs" },
+      { label: "Products", text: "Six pairs each. (1, p) and (p, 1) show the products differ.", conceptId: "mc-cart" },
+      { label: "Both symmetries", text: "Largest R is the diagonal {(1,1), (2,2), (3,3)}.", conceptId: "mc-rel" },
+      { label: "Equal sets", text: "Injective implies bijective. There are 6.", conceptId: "mc-bij" },
+      { label: "Larger domain", text: "g is surjective, not injective. 5 > 3 blocks every bijection.", conceptId: "mc-map" },
+      { label: "Mod 4", text: "Closed, commutative, identity 1.", conceptId: "mc-mul" },
+      { label: "Mod 5", text: "Closed, commutative, identity 0, inverse of 2 is 3.", conceptId: "mc-add" },
+    ],
+    quickCheck: [
+      {
+        id: "mcset-q1",
+        prompt: "What is n(A ∪ B ∪ C) for the sizes in the paper?",
+        options: ["105", "75", "79", "4"],
+        answer: 2,
+        explanation: "105 − 30 + 4 = 79.",
+      },
+      {
+        id: "mcset-q2",
+        prompt: "How many students are in exactly one club?",
+        options: ["17", "12", "48", "31"],
+        answer: 3,
+        explanation: "C only is 18 and R only is 13, so exactly one club is 31.",
+      },
+      {
+        id: "mcset-q3",
+        prompt: "For addition mod 5, what is the inverse of 2?",
+        options: ["0", "2", "3", "4"],
+        answer: 2,
+        explanation: "(2 + 3) mod 5 = 0, the identity, so the inverse of 2 is 3.",
+      },
+    ],
+  },
+];
+
+checkTopics(mcsetTopics, mcsetQuestions);

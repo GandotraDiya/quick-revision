@@ -54,6 +54,11 @@ export const topicSlugs: Record<TopicId, string> = {
   wagrid: "css-grid-and-flexbox",
   wapos: "css-positioning",
   watail: "tailwind-css",
+  mcerr: "error-detection-techniques",
+  mcprob: "conditional-probability-and-bayes",
+  mcmat: "matrix-applications",
+  mcseq: "means-hp-and-agp",
+  mcset: "sets-functions-and-binary-operations",
 };
 
 export type Section =

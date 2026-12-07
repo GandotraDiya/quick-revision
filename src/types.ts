@@ -49,9 +49,14 @@ export type TopicId =
   | "wamedia"
   | "wagrid"
   | "wapos"
-  | "watail";
+  | "watail"
+  | "mcerr"
+  | "mcprob"
+  | "mcmat"
+  | "mcseq"
+  | "mcset";
 
-export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "webapp";
+export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "webapp" | "mcmath";
 
 export type Level = "L1" | "L2" | "L3";
 

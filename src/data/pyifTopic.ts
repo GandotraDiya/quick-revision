@@ -14,12 +14,11 @@ export const pyifTopics: Topic[] = [
       {
         id: "py-if-if",
         title: "The if statement",
-        summary: "An if block runs only when its condition is True. Otherwise it is skipped.",
+        summary: "if is a gate: it opens only when the condition is True.",
         demo: "py-if-if",
         definition: {
           term: "if statement",
           text: "An if statement runs a block of code only when its condition is True. If the condition is False, the block is skipped. The condition is followed by a colon :, and the statements inside the block are indented.",
-          syntax: "if condition:  →  indented block",
         },
         memory: [
           "The block runs only when the condition is True.",
@@ -27,6 +26,7 @@ export const pyifTopics: Topic[] = [
           "The condition is followed by a colon :.",
           "The statements inside the block are indented.",
           "marks = 45: 45 >= 35 is True, so Pass is printed.",
+          "if condition:  →  indented block",
         ],
         syntax: 'marks = 45\nif marks >= 35:\n    print("Pass")',
         syntaxLabel: SYNTAX,
@@ -47,7 +47,7 @@ export const pyifTopics: Topic[] = [
       {
         id: "py-if-indent",
         title: "Indentation and IndentationError",
-        summary: "The 4 spaces at the start of a line show which block a statement belongs to.",
+        summary: "The spaces at the start of a line show which block it belongs to.",
         demo: "py-if-indent",
         definition: {
           term: "Indentation",
@@ -78,18 +78,18 @@ export const pyifTopics: Topic[] = [
       {
         id: "py-if-else",
         title: "if-else",
-        summary: "if-else chooses between two blocks: one for True, one for False.",
+        summary: "Two roads: True takes the if road, False takes the else road.",
         demo: "py-if-else",
         definition: {
           term: "if-else",
           text: "An if–else statement chooses between two blocks of code. If the condition is True, the if block runs; otherwise, the else block runs.",
-          syntax: "if condition: → if block   else: → else block",
         },
         memory: [
           "if–else chooses between two blocks of code.",
           "True → the if block runs; otherwise the else block runs.",
           "Divisible by 5: the remainder after dividing by 5 is 0 (num % 5 == 0).",
           "35 % 5 = 0 → Multiple of 5. 42 % 5 = 2 → Not a multiple of 5.",
+          "if condition: → if block   else: → else block",
         ],
         syntax: 'num = int(input())      # user types 35\nif num % 5 == 0:\n    print("Multiple of 5")\nelse:\n    print("Not a multiple of 5")',
         syntaxLabel: PROGRAM,
@@ -110,12 +110,11 @@ export const pyifTopics: Topic[] = [
       {
         id: "py-if-elif",
         title: "if-elif-else",
-        summary: "Conditions are checked from the top. The first True one runs, and the rest are skipped.",
+        summary: "Checked top to bottom; the first True one wins, the rest are skipped.",
         demo: "py-if-elif",
         definition: {
           term: "if-elif-else",
           text: "When there are more than two possible outcomes, elif (else if) is used. Python checks the conditions from top to bottom, runs the block of the first condition that is True, and skips the rest. If no condition is True, the else block runs.",
-          syntax: "if … elif … elif … else  (first True runs)",
         },
         memory: [
           "elif (else if) is used when there are more than two outcomes.",
@@ -124,6 +123,7 @@ export const pyifTopics: Topic[] = [
           "If no condition is True, the else block runs.",
           "-8 → Negative, 0 → Zero. 82 → Grade: B, 47 → Grade: Fail.",
           "Writing the highest range first means each later condition only needs a lower limit.",
+          "if … elif … elif … else  (first True runs)",
         ],
         syntax: 'num = int(input())      # user types -8\nif num > 0:\n    print("Positive")\nelif num < 0:\n    print("Negative")\nelse:\n    print("Zero")',
         syntaxLabel: PROGRAM,
@@ -146,7 +146,7 @@ export const pyifTopics: Topic[] = [
       {
         id: "py-if-vs",
         title: "Separate ifs vs an if-elif chain",
-        summary: "Separate ifs can run several blocks. An if-elif chain runs only one.",
+        summary: "Separate ifs can all run; an if-elif chain picks only one.",
         demo: "py-if-vs",
         definition: {
           term: "Separate ifs and elif",
@@ -180,7 +180,7 @@ export const pyifTopics: Topic[] = [
       {
         id: "py-if-order",
         title: "Why the order of conditions matters",
-        summary: "Check the smallest range first, or values fall into the wrong block.",
+        summary: "Check the smallest range first, or numbers land in the wrong group.",
         demo: "py-if-order",
         definition: {
           term: "Order of conditions",

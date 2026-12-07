@@ -13,12 +13,11 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-terms",
         title: "Tree terms: root, leaf, height",
-        summary: "The root is the only node with no parent; a leaf has no children. Height counts the edges on the longest root-to-leaf path: −1 for an empty tree, 0 for a single node. Height matters because every BST search or insert costs O(h).",
+        summary: "Root at the top, leaves at the bottom, height is the longest path down.",
         demo: "daa-t-terms",
         definition: {
           term: "Root, leaf and height",
           text: "Root: the top node, the only one with no parent. Leaf: a node with no children. Height: the number of edges on the longest path from the root down to a leaf. A tree is a node plus two subtrees, and the longest path goes one edge down into the taller subtree, so height(node) = 1 + max(height(left), height(right)). An empty tree is −1, which makes a single node 1 + (−1) = 0.",
-          syntax: "height(node) = 1 + max(height(left), height(right))",
         },
         deeper:
           "Why −1 for NULL? The formula adds one edge for the step from a node to its child. A single node has no edges, so 1 + max(height(NULL), height(NULL)) must be 0, which forces height(NULL) = −1. (Some books count nodes instead of edges: then an empty tree is 0 and a single node is 1, so check which convention a question uses.) Height has to be computed bottom-up, in postorder, because a node's value needs both children's values first. It is important because it bounds every BST operation: a balanced tree of n nodes has height about log₂ n, while a chain has height n − 1.",
@@ -27,6 +26,7 @@ export const dtreesTopics: Topic[] = [
           "Empty tree → −1; single node → 0.",
           "Root 1 with left child 2, which has left child 3: height(3) = 0, height(2) = 1, height(1) = 2.",
           "Height is worked out bottom-up: children first, then the parent.",
+          "height(node) = 1 + max(height(left), height(right))",
         ],
         syntax: "height(node):\n    if node == NULL: return -1\n    return 1 + max(height(node.left), height(node.right))",
         syntaxLabel: PSEUDO,
@@ -36,7 +36,7 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-trav",
         title: "Traversals: preorder, inorder, postorder",
-        summary: "A traversal visits every node exactly once. The three orders differ only in when the node is printed: before its subtrees (preorder: node, left, right), between them (inorder: left, node, right) or after them (postorder: left, right, node). Preorder can also run with a stack by pushing the right child before the left.",
+        summary: "Pre, in, post: visit the node before, between or after its children.",
         demo: "daa-t-trav",
         definition: {
           term: "Traversals",
@@ -71,12 +71,11 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-bst",
         title: "Binary search tree property",
-        summary: "In a BST every value in a node’s left subtree is smaller and every value in its right subtree is larger. So one comparison tells you which side a key must be on, a search follows a single path (O(h)), and inorder gives the values in ascending order.",
+        summary: "Smaller goes left, bigger goes right, at every node.",
         demo: "daa-t-bst",
         definition: {
           term: "Binary search tree (BST)",
           text: "A BST is a binary tree in which, for every node, all values in the left subtree are smaller and all values in the right subtree are larger. This is what makes it fast: comparing x with a node rules out one whole subtree, just as binary search rules out half of a sorted array. Search, insert and delete each follow one root-to-leaf path, so they cost O(h): about log₂ n when the tree is balanced, but up to n − 1 steps when it has become a chain.",
-          syntax: "left subtree < node < right subtree",
         },
         deeper:
           "Why inorder is sorted: inorder prints the left subtree, then the node, then the right subtree. Every key on the left is smaller than the node and every key on the right is larger, so if each subtree comes out sorted (true for the smaller trees, by induction), the whole output is sorted. Why the shape matters: the BST rule says nothing about balance. Inserting 10, 20, 30, 40 in that order gives a chain in which every node has only a right child, the height is 3, and a search becomes a linear scan. Self-balancing trees such as AVL and red–black trees add rotations to keep the height O(log n).",
@@ -86,6 +85,7 @@ export const dtreesTopics: Topic[] = [
           "The rule is about whole subtrees, not just children: in 50 (30 (20, 60), 70), the 60 is wrong even though 60 > 30, because it sits in 50’s left subtree.",
           "Inorder of a BST is sorted; preorder prints the root before smaller values.",
           "The smallest value is the leftmost node; the largest is the rightmost.",
+          "left subtree < node < right subtree",
         ],
         comparisons: [
           {
@@ -105,7 +105,7 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-insert",
         title: "BST search and insert",
-        summary: "Search: start at the root; equal means found, smaller goes left, larger goes right, and reaching NULL means absent. Insert is the same walk: the new key’s only correct place is the NULL where an unsuccessful search for it ends, so it is attached there as a leaf. Both are O(h).",
+        summary: "Walk down as if searching; the new key goes where you fall off.",
         demo: "daa-t-insert",
         definition: {
           term: "BST search and insert",
@@ -141,7 +141,7 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-queries",
         title: "BST queries: maximum, kth smallest, lowest common ancestor",
-        summary: "All three use the BST order instead of visiting every node. Maximum: larger keys are to the right, so go right until there is no right child. Kth smallest: inorder visits keys in ascending order, so the kth visit is the answer. LCA of p and q: walk down while both are on the same side; the first node that splits them (or equals one of them) is the LCA.",
+        summary: "Use small-left, big-right to go straight to the answer.",
         demo: "daa-t-queries",
         definition: {
           term: "Lowest common ancestor (LCA)",
@@ -175,12 +175,11 @@ export const dtreesTopics: Topic[] = [
       {
         id: "daa-t-leaves",
         title: "Counting leaves",
-        summary: "The leaves of a tree are the leaves of its left subtree plus the leaves of its right subtree. So an empty subtree counts 0 and a leaf counts 1 (the base cases), and any other node returns left + right, worked out bottom-up in O(n).",
+        summary: "Leaves = left leaves + right leaves; a leaf itself counts 1.",
         demo: "daa-t-leaves",
         definition: {
           term: "Counting leaves",
           text: "A leaf has no children and counts 1; an empty tree counts 0. Any other node is not a leaf itself, so its count is the sum of its two subtrees’ counts. The two subtrees share no nodes, so every leaf is counted exactly once.",
-          syntax: "countLeaves(node) = countLeaves(left) + countLeaves(right)",
         },
         deeper:
           "Both base cases are needed. Without the NULL case the code would fail on a node with only one child; without the leaf case every answer would be 0, because the recursion would only ever add zeros. This is the same bottom-up pattern as height; only the combine step differs (1 + max for height, + for leaves). A related fact: in a full binary tree, where every node has 0 or 2 children, the number of leaves is the number of internal nodes + 1.",
@@ -188,6 +187,7 @@ export const dtreesTopics: Topic[] = [
           "Complexity: O(n), each node visited once with O(1) work.",
           "NULL → 0; a leaf → 1.",
           "45 (25 (15, 35), 65 (55, NULL)): countLeaves(25) = 1 + 1 = 2; countLeaves(65) = 1 + 0 = 1; total = 3.",
+          "countLeaves(node) = countLeaves(left) + countLeaves(right)",
         ],
         syntax: "countLeaves(node):\n    if node == NULL: return 0\n    if node.left == NULL and node.right == NULL: return 1\n    return countLeaves(node.left) + countLeaves(node.right)",
         syntaxLabel: PSEUDO,

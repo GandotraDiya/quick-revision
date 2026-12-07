@@ -13,12 +13,11 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-prefix",
         title: "Prefix sum array and range queries",
-        summary: "Problem: many range-sum queries on one array. Idea: store running totals once, prefix[i] = sum of arr[0..i]. A range sum is then the difference of two totals: O(n) to build, O(1) per query.",
+        summary: "Keep running totals once; any range sum is then one subtraction.",
         demo: "daa-p-prefix",
         definition: {
           term: "Prefix sum array",
           text: "A prefix sum array stores at index i the sum of arr[0..i]. Each cell reuses the one before it, prefix[i] = prefix[i-1] + arr[i], so the whole array is built in one pass. A range l..r is “everything up to r” minus “everything before l”, so Sum(l, r) = prefix[r] − prefix[l−1]: the shared start cancels and only arr[l..r] is left.",
-          syntax: "Sum(l, r) = prefix[r] − prefix[l−1]",
         },
         deeper:
           "Why it is correct: prefix[r] = arr[0] + … + arr[l−1] + arr[l] + … + arr[r], and prefix[l−1] = arr[0] + … + arr[l−1]. Subtracting removes exactly the first l elements, leaving arr[l] + … + arr[r]. Why it is faster: looping over a range costs up to n additions, and it is paid again for every query, so q queries cost O(n·q). Prefix sums pay n − 1 additions once and then 1 subtraction per query, O(n + q). For n = q = 10⁵ that is about 10¹⁰ steps against 2 × 10⁵. The trade-off is O(n) extra space for the prefix array, and it only works while the array does not change.",
@@ -29,6 +28,7 @@ export const dprefixTopics: Topic[] = [
           "arr = [4, 2, 7, 1, 5, 3] → prefix = [4, 6, 13, 14, 19, 22]. Sum(1, 3) = 14 − 4 = 10. Sum(2, 5) = 22 − 6 = 16.",
           "When l = 0, Sum(0, r) is just prefix[r].",
           "For [5, 2, 6, 1] the prefix array is [5, 7, 13, 14]; [14, 9, 7, 1] is the suffix array.",
+          "Sum(l, r) = prefix[r] − prefix[l−1]",
         ],
         syntax: "prefix[0] = arr[0]\nfor i = 1 to n-1:\n    prefix[i] = prefix[i-1] + arr[i]\nSum(l, r) = prefix[r] - (l > 0 ? prefix[l-1] : 0)",
         syntaxLabel: PSEUDO,
@@ -51,12 +51,11 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-suffix",
         title: "Suffix sum array",
-        summary: "The mirror of prefix sums: suffix[i] is the sum of arr[i..n-1]. Each cell reuses the one to its right, so it is built from the right in O(n), and a range sum is again one subtraction, O(1).",
+        summary: "Same as prefix sums, but the totals run from the right end.",
         demo: "daa-p-suffix",
         definition: {
           term: "Suffix sum array",
           text: "A suffix sum array stores, at each index i, the sum of arr[i..n-1]. It is built from the right because suffix[i] = suffix[i+1] + arr[i] needs the cell on its right first. A range l..r is “everything from l to the end” minus “everything after r”, so Sum(l, r) = suffix[l] − suffix[r+1]: the shared tail cancels.",
-          syntax: "Sum(l, r) = suffix[l] − suffix[r+1]",
         },
         memory: [
           "Complexity: building O(n) (one addition per cell); each query O(1) (one subtraction).",
@@ -65,6 +64,7 @@ export const dprefixTopics: Topic[] = [
           "arr = [2, 4, 1, 3] → suffix = [10, 8, 4, 3].",
           "Sum(1, 2) = suffix[1] − suffix[3] = 8 − 3 = 5.",
           "When r = n-1, Sum(l, r) is just suffix[l].",
+          "Sum(l, r) = suffix[l] − suffix[r+1]",
         ],
         syntax: "suffix[n-1] = arr[n-1]\nfor i = n-2 down to 0:\n    suffix[i] = suffix[i+1] + arr[i]\n\nSum(l, r) = suffix[l] - (r < n-1 ? suffix[r+1] : 0)",
         syntaxLabel: PSEUDO,
@@ -87,12 +87,11 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-equil",
         title: "Equilibrium index with a running prefix sum",
-        summary: "Find an index whose left sum equals its right sum. Keep leftSum as a running total; the right side is never added up, because it is just total − leftSum − a[i]. One pass, O(n), instead of O(n²).",
+        summary: "Find where the left total equals the right total, in one pass.",
         demo: "daa-p-equil",
         definition: {
           term: "Equilibrium index",
           text: "An index where the sum of elements on its left equals the sum on its right (a[i] itself is on neither side). Every element is left of i, at i, or right of i, so leftSum + a[i] + rightSum = total. Rearranged, rightSum = total − leftSum − a[i]: once total is known, the right side costs two subtractions instead of a loop.",
-          syntax: "rightSum = total − leftSum − a[i]",
         },
         deeper:
           "Naive method: for every i, add up the left side and the right side from scratch. That is about n additions per index, O(n²) in all. The running-sum method adds each element to leftSum exactly once as the pivot passes it, and gets rightSum from the total, so it is one pass for the total plus one pass for the pivot: O(n) time and O(1) extra space. It is correct because the identity leftSum + a[i] + rightSum = total holds at every i, and every index is tried in order, so the first balancing index is returned and −1 only when none balances.",
@@ -102,6 +101,7 @@ export const dprefixTopics: Topic[] = [
           "i = 2: leftSum = 4, rightSum = 13 − 4 − 5 = 4 → equilibrium index 2.",
           "a[i] itself is on neither side.",
           "If no index balances, return -1.",
+          "rightSum = total − leftSum − a[i]",
         ],
         syntax: "total = sum of all elements; leftSum = 0\nfor i = 0 to n-1:\n    rightSum = total - leftSum - a[i]\n    if leftSum == rightSum: return i\n    leftSum = leftSum + a[i]\nreturn -1",
         syntaxLabel: PSEUDO,
@@ -111,12 +111,11 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-window",
         title: "Sliding window of fixed size k",
-        summary: "For every block of k consecutive elements: neighbouring blocks share k − 1 elements, so slide the block one step by adding the element that enters and removing the one that leaves. O(n) instead of O(n·k).",
+        summary: "Slide the window: add the new item, drop the old one.",
         demo: "daa-p-window",
         definition: {
           term: "Sliding window",
           text: "A sliding window keeps a block of k consecutive elements and moves it one step at a time. Two neighbouring windows differ in only two elements, so the new sum is the old sum + the element entering − the element leaving, instead of re-adding all k. It is used for contiguous subarrays of fixed size k (maximum, minimum or count of window sums).",
-          syntax: "window = window + a[i] − a[i−k]",
         },
         deeper:
           "Why the update is correct: if window = a[i−k] + … + a[i−1], then window + a[i] − a[i−k] = a[i−k+1] + … + a[i], which is exactly the next window. The loop produces all n − k + 1 windows, so the max, min or count is taken over every window; sliding saves work but never skips a window. Cost: k additions for the first window, then 2 operations for each of the other n − k windows, so O(n). The brute force re-adds k elements for each of the n − k + 1 windows, O(n·k). For n = 10⁵ and k = 10³ that is about 10⁸ steps against 2 × 10⁵.",
@@ -127,6 +126,7 @@ export const dprefixTopics: Topic[] = [
           "[4, 2, 7, 1, 3], k = 2: windows 6, 9, 8, 4 → minimum sum = 4 (elements 1 and 3).",
           "[3, 1, 4, 2, 5], k = 3, T = 9: sums 8, 7, 11 → count = 1.",
           "Window sum of [5, 1, 3] becomes [1, 3, 6] by sum = 9 + 6 − 5 = 10.",
+          "window = window + a[i] − a[i−k]",
         ],
         syntax: "window = sum of a[0..k-1]; best = window\nfor i = k to n-1:\n    window = window + a[i] - a[i-k]\n    best = min(best, window)\nreturn best",
         syntaxLabel: PSEUDO,
@@ -148,12 +148,11 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-pair",
         title: "Two pointers on a sorted array: pair sum",
-        summary: "Find two values that add up to S in a sorted array. Start l at the left end and r at the right end. Too small → move l right; too big → move r left. Each move rules out one value for good, so one pass, O(n), replaces checking all O(n²) pairs.",
+        summary: "Too small? Move the left pointer right. Too big? Move the right pointer left.",
         demo: "daa-p-pair",
         definition: {
           term: "Two-pointer pair sum",
           text: "In a sorted array, put l at the smallest value and r at the largest. If a[l] + a[r] < S, then a[l] is too small even with the largest partner, so move l right. If a[l] + a[r] > S, then a[r] is too big even with the smallest partner, so move r left. Sorting is what makes each move safe: no possible pair is ever skipped.",
-          syntax: "sum < S → l = l + 1;  sum > S → r = r − 1",
         },
         deeper:
           "Correctness argument: a value is thrown away only when it cannot be part of any pair with sum S. When sum < S, every remaining partner of a[l] is at most a[r], so a[l] + (any partner) ≤ a[l] + a[r] < S. When sum > S, every remaining partner of a[r] is at least a[l], so a[r] + (any partner) ≥ a[l] + a[r] > S. So if a valid pair exists, neither of its values is ever dropped, and the pointers must meet it before they meet each other. Cost: every step moves l or r one place inwards, so there are at most n − 1 steps: O(n). Two nested loops check n(n − 1)/2 pairs: for n = 1000 that is 499,500 checks against at most 999. If the array is not sorted, sorting first costs O(n log n), which is still better than O(n²).",
@@ -163,6 +162,7 @@ export const dprefixTopics: Topic[] = [
           "Why: too small → a[l] fails even with the biggest partner; too big → a[r] fails even with the smallest.",
           "Checking every pair is O(n²); for n = 1000, about 500,000 pair checks vs at most 999 pointer moves.",
           "a = [1, 3, 4, 6, 9], S = 10: 1 + 9 = 10 → pair (1, 9) found in the first step.",
+          "sum < S → l = l + 1;  sum > S → r = r − 1",
         ],
         syntax: "l = 0; r = n-1\nwhile l < r:\n    sum = a[l] + a[r]\n    if sum == S: return (a[l], a[r])\n    else if sum < S: l = l + 1\n    else: r = r - 1\nreturn not found",
         syntaxLabel: PSEUDO,
@@ -186,7 +186,7 @@ export const dprefixTopics: Topic[] = [
       {
         id: "daa-p-inplace",
         title: "Two pointers in place: remove duplicates, reverse",
-        summary: "Change the array without a second array. Remove duplicates: fast scans ahead and slow marks the end of the unique part. Reverse: swap mirror pairs from the two ends inwards. Both O(n) time, O(1) extra space.",
+        summary: "Two fingers on one array do the job without a second array.",
         demo: "daa-p-inplace",
         definition: {
           term: "In-place two pointers",

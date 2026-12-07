@@ -2930,3 +2930,103 @@ button:not(.sp-dot), [role="button"], .ai-predict > summary, .button-small { min
   .en-sc .en-sc-old { display: none; }
   .en-sc .en-sc-arrows path { stroke-dasharray: none; stroke-dashoffset: 0; }
 }
+
+/* Python Programming (Malla Reddy): source tag, marking scheme box, sample input line, exam tip. */
+.q-source { color: var(--muted); font-size: 0.78rem; }
+.answer-scheme { margin: 10px 0; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--sunken); font-size: 0.9rem; }
+.answer-scheme p { margin: 0; }
+.answer-scheme-label { margin-bottom: 2px !important; color: var(--accent-strong); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.answer-sample { margin: 10px 0 4px; font-family: var(--mono); font-size: 0.88rem; }
+.answer-sample span { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 6px; background: var(--sunken); color: var(--muted); font-family: var(--sans, inherit); font-size: 0.76rem; font-weight: 600; }
+.exam-tip { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--star, #b07a00); border-radius: 10px; background: var(--star-soft, var(--sunken)); max-width: 72ch; }
+.exam-tip p { margin: 0; }
+.exam-tip-label { margin-bottom: 4px !important; color: var(--star, var(--accent-strong)); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+/* Why box, word chips and a table under the statement (Malla Reddy English). */
+.answer-why { border-left-color: var(--look, #b7791f); }
+.answer-chips { margin: 10px 0; }
+.answer-chips ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.answer-chips li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.9rem; font-weight: 600; }
+.q-statement-table { margin: 8px 0 4px; }
+.topic-subtitle { margin: -4px 0 8px; color: var(--accent-strong); font-size: 0.95rem; font-weight: 600; }
+.topic-card .topic-subtitle { margin: -2px 0 6px; font-size: 0.875rem; }
+.nav-topic-sub { margin: 0; color: var(--muted); font-size: 0.875rem; }
+/* Malla Reddy question cards: a wide answer table scrolls inside its box instead of widening the card. */
+.q-card[data-topic^="mr"] { min-width: 0; max-width: 100%; }
+
+/* Subject chooser (home page) and course pages: one colour (--hue) per subject. */
+.cat-page, .subj-page { --hue: #0f6e6a; }
+.cat-page { max-width: 1120px; }
+.cat-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+.cat-hero h1 { font-size: clamp(1.9rem, 3.4vw, 2.5rem); letter-spacing: -0.02em; }
+.cat-hero .lede { margin-top: 8px; }
+.cat-search {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  width: min(100%, 440px); min-height: 52px; padding: 0 14px 0 16px;
+  border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface);
+  color: var(--muted); box-shadow: 0 1px 2px rgba(21, 24, 30, 0.04), 0 6px 20px rgba(21, 24, 30, 0.05);
+  transition: border-color 140ms, box-shadow 140ms;
+}
+.cat-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); color: var(--accent-strong); }
+.cat-search svg { flex: none; }
+.cat-search input { flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; }
+.cat-search input::placeholder { color: var(--muted); }
+.cat-search input::-webkit-search-cancel-button { display: none; }
+.cat-search-clear { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--sunken); color: var(--ink-2); font-size: 0.85rem; cursor: pointer; }
+.cat-search-clear:hover { color: var(--ink); }
+.cat-found { margin: -12px 0 16px; color: var(--muted); font-size: 0.92rem; }
+.cat-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
+.cat-card {
+  position: relative; display: flex; flex-direction: column; gap: 12px;
+  padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  transition: border-color 140ms, box-shadow 140ms, transform 140ms;
+}
+.cat-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 16px 16px 0 0; background: var(--hue); opacity: 0.85; }
+.cat-card:hover { border-color: var(--line-strong); box-shadow: 0 10px 28px rgba(21, 24, 30, 0.08); transform: translateY(-2px); }
+.cat-card:focus-within { border-color: var(--hue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 25%, transparent); }
+[data-subject="web"] { --hue: #2f6fd6; }
+[data-subject="aitools"] { --hue: #7a4fd0; }
+[data-subject="programming"] { --hue: #0f8a7e; }
+[data-subject="english"] { --hue: #c4572c; }
+[data-subject="maths"] { --hue: #a87a12; }
+[data-subject="aptitude"] { --hue: #c23a6c; }
+[data-subject="daa"] { --hue: #3d7f2e; }
+.cat-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cat-mark {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: color-mix(in srgb, var(--hue) 14%, var(--surface)); color: color-mix(in srgb, var(--hue) 80%, var(--ink));
+  font-family: var(--mono); font-size: 0.95rem; font-weight: 700;
+}
+.cat-title { font-size: 1.12rem; line-height: 1.35; letter-spacing: -0.005em; }
+.cat-title a { color: var(--ink); text-decoration: none; }
+.cat-topics { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-content: flex-start; }
+.cat-topics li { padding: 3px 10px; border-radius: 999px; background: var(--sunken); color: var(--ink-2); font-size: 0.8rem; line-height: 1.5; }
+.cat-topics .is-hit { background: color-mix(in srgb, var(--hue) 14%, var(--surface)); color: color-mix(in srgb, var(--hue) 80%, var(--ink)); font-weight: 600; }
+.cat-topics .is-hit a { color: inherit; text-decoration: none; }
+.cat-topics .is-hit a:hover { text-decoration: underline; }
+.cat-topics .cat-more { background: transparent; color: var(--muted); padding-left: 2px; }
+.cat-progress { height: 6px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.cat-progress span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: var(--hue); }
+.cat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: 0.85rem; }
+.cat-go { margin-left: auto; color: color-mix(in srgb, var(--hue) 80%, var(--ink)); font-weight: 600; }
+@media (max-width: 760px) { .cat-search { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cat-card, .cat-card:hover { transition: none; transform: none; } }
+
+/* Course page: header with the subject mark, and topic cards in the subject's colour. */
+.subj-hero { display: flex; align-items: center; gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.subj-hero h1 { letter-spacing: -0.02em; }
+.subj-hero .lede { margin-top: 6px; }
+.subj-mark { width: 56px; height: 56px; border-radius: 16px; font-size: 1.1rem; flex: none; }
+.subj-page .topic-grid { gap: 18px; }
+.subj-page .topic-card { border-radius: 16px; overflow: hidden; }
+.subj-page .topic-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--hue); opacity: 0.85; }
+.subj-page .topic-card:hover { box-shadow: 0 10px 28px rgba(21, 24, 30, 0.08); transform: translateY(-2px); }
+.subj-page .topic-card:focus-within { border-color: var(--hue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 25%, transparent); }
+.subj-page .topic-number { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-family: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.subj-num { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 10px; background: color-mix(in srgb, var(--hue) 14%, var(--surface)); color: color-mix(in srgb, var(--hue) 80%, var(--ink)); font-family: var(--mono); font-size: 0.9rem; font-weight: 700; letter-spacing: 0; }
+.subj-page .topic-subtitle { color: color-mix(in srgb, var(--hue) 80%, var(--ink)); }
+.subj-page .topic-stats dd { color: var(--ink); }
+.subj-page .progress { height: 6px; background: var(--sunken); }
+.subj-page .progress span { background: var(--hue); }
+.subj-page .topic-open { color: color-mix(in srgb, var(--hue) 80%, var(--ink)); }
+.subj-page .score-pill, .cat-page .score-pill { background: color-mix(in srgb, var(--hue) 12%, var(--surface)); color: color-mix(in srgb, var(--hue) 80%, var(--ink)); }
+@media (prefers-reduced-motion: reduce) { .subj-page .topic-card:hover { transform: none; } }

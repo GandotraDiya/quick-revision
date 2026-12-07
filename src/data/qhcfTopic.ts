@@ -15,7 +15,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-prime",
         title: "HCF and LCM by prime factorisation",
-        summary: "The HCF takes the lowest power of each common prime; the LCM takes the highest power of every prime that appears.",
+        summary: "HCF takes the smaller power; LCM takes the bigger power.",
         demo: "q-hc-prime",
         definition: {
           term: "HCF and LCM",
@@ -58,7 +58,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-product",
         title: "HCF × LCM = product",
-        summary: "For each prime, one number has the lower power and the other the higher. The HCF gets the lower, the LCM the higher, so nothing is lost: a × b = HCF × LCM. Use it to check an answer or to find the other number.",
+        summary: "The two numbers multiplied equal HCF × LCM.",
         demo: "q-hc-product",
         definition: {
           term: "HCF × LCM = a × b",
@@ -74,7 +74,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-bells",
         title: "LCM word problems: bells",
-        summary: "Things that repeat meet again after a common multiple of their intervals. The first meeting is the LCM: the highest power of each prime, so every interval fits into it.",
+        summary: "Bells ringing at different gaps ring together again at the LCM.",
         demo: "q-hc-bells",
         definition: {
           term: "Bells ringing together",
@@ -89,7 +89,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-tiles",
         title: "HCF word problems: tiles and ribbons",
-        summary: "The largest equal piece or tile must go into every length exactly, so it can only use the lowest power of each prime: the HCF of the lengths.",
+        summary: "The biggest equal piece that fits every length exactly is the HCF.",
         demo: "q-hc-tiles",
         definition: {
           term: "Largest equal piece",
@@ -117,7 +117,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-fractions",
         title: "HCF and LCM of fractions and decimals",
-        summary: "The same two rules run on the tops and the bottoms. HCF = HCF of numerators ÷ LCM of denominators; LCM = LCM of numerators ÷ HCF of denominators. Write decimals as fractions in lowest terms first.",
+        summary: "HCF of the tops over LCM of the bottoms; LCM the other way round.",
         demo: "q-hc-fractions",
         definition: {
           term: "Fractions",
@@ -143,7 +143,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-common",
         title: "Common multiples vs product",
-        summary: "The LCM takes the highest power of each prime, but a × b adds the powers, so a shared prime is counted twice. A common multiple must be a multiple of LCM(a, b), not necessarily of a × b. They are equal only when a and b are co-prime.",
+        summary: "Common multiples follow the LCM, not the plain product.",
         demo: "q-hc-common",
         definition: {
           term: "Common multiples",
@@ -158,7 +158,7 @@ export const qhcfTopics: Topic[] = [
       {
         id: "q-hc-remainder",
         title: "Largest number leaving the same remainder",
-        summary: "If a number leaves remainder r in each case, it divides (number − r) exactly. So take the remainder off first, then the HCF (lowest powers) of the reduced numbers.",
+        summary: "Take the remainder away first, then find the HCF.",
         demo: "q-hc-remainder",
         definition: {
           term: "Same remainder",

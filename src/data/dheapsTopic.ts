@@ -13,12 +13,11 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-array",
         title: "Heap as an array: parent and child indexes",
-        summary: "A heap is a complete binary tree (every level full except the last, which fills left to right) that obeys the heap order: in a max heap every parent is ≥ its children. Complete means no gaps, so it is stored level by level in an array with no pointers: the left child of index i is 2i + 1, the right child is 2i + 2, and the parent is (i − 1) / 2.",
+        summary: "No arrows needed: the children of i sit at 2i + 1 and 2i + 2.",
         demo: "daa-h-array",
         definition: {
           term: "Array heap",
           text: "A heap is a complete binary tree kept in an array level by level. For index i: left child 2i + 1, right child 2i + 2, parent (i − 1) / 2 (whole-number division). In a max heap every node is ≥ both children, so the root holds the maximum; a min heap is the mirror image. Only internal nodes (indexes 0 to (n − 2)/2) have children, so only they need checking. A heap is not sorted: siblings and cousins can be in any order.",
-          syntax: "left = 2i+1   right = 2i+2   parent = (i-1)/2",
         },
         deeper:
           "Why the formulas work: level d holds 2^d nodes and starts at index 2^d − 1. If i is the j-th node of its level (counting from 0), its children are the 2j-th and (2j + 1)-th nodes of the next level, which works out to indexes 2i + 1 and 2i + 2; reversing that gives the parent (i − 1) / 2. Why checking parent–child pairs is enough: ≥ is transitive, so if every parent is ≥ its children, every node is ≥ everything below it and the root is the maximum. Because the tree is complete, its height is only ⌊log₂ n⌋, which is what makes insert and delete O(log n).",
@@ -27,6 +26,7 @@ export const dheapsTopics: Topic[] = [
           "Left child of index i: 2i + 1. Right child: 2i + 2. Parent: (i − 1) / 2.",
           "[90, 15, 10, 7, 12, 2] is a max heap; [9, 15, 10] is not (9 < 15).",
           "Only indexes 0 to (n − 2)/2 have children.",
+          "left = 2i+1   right = 2i+2   parent = (i-1)/2",
         ],
         syntax: "for i = 0 to (n-2)/2:\n    l = 2i+1; r = 2i+2\n    if l < n and a[i] < a[l]: return false\n    if r < n and a[i] < a[r]: return false\nreturn true",
         syntaxLabel: PSEUDO,
@@ -49,12 +49,11 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-insert",
         title: "Insert: heapify up, in max heaps and min heaps",
-        summary: "Fix the shape first, then the order: put the new value at the end of the array (the only place that keeps the tree complete), then swap it with its parent while it is larger (max heap) or smaller (min heap). Only the path up to the root can break, so this is O(log n).",
+        summary: "Add at the end, then let it bubble up to its place.",
         demo: "daa-h-insert",
         definition: {
           term: "Heapify up",
           text: "Place x at index size, the next free place in the bottom level, so the tree stays complete. Now the only pairs that can be out of order are on the path from x up to the root. While x is larger than its parent (max heap) or smaller than its parent (min heap), swap them and move up, with parent(i) = (i − 1) / 2. Stop when the parent is in order or x reaches the root.",
-          syntax: "while i > 0 and heap[parent(i)] < heap[i]: swap; i = parent(i)",
         },
         deeper:
           "Why stopping early is safe: before the insert every parent–child pair was in order. A swap changes only the pair between x and its parent; the parent moves down into x’s old place, and it was already ≥ (max heap) everything below that place, so nothing below breaks. Once x meets a parent that is in the right order, the pairs above were never touched, so the whole heap is valid. Inserting n values one at a time builds a heap in O(n log n); the bottom-up build is faster, O(n).",
@@ -63,6 +62,7 @@ export const dheapsTopics: Topic[] = [
           "Max heap [50, 30, 40, 10, 20], insert 45 → [50, 30, 45, 10, 20, 40].",
           "Min heap [2, 5, 8, 9, 7], insert 4 → [2, 5, 4, 9, 7, 8].",
           "Max heap: stop when the parent is larger. Min heap: stop when the parent is smaller.",
+          "while i > 0 and heap[parent(i)] < heap[i]: swap; i = parent(i)",
         ],
         syntax: "heap[size] = x; i = size; size = size + 1\nwhile i > 0 and heap[parent(i)] < heap[i]:\n    swap heap[parent(i)] and heap[i]\n    i = parent(i)",
         syntaxLabel: PSEUDO,
@@ -72,12 +72,11 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-delete",
         title: "Delete the root: heapify down",
-        summary: "The root is the max (or min), found in O(1). To remove it without leaving a hole, move the last element to the root (keeping the tree complete), shrink the heap, then sink that value by swapping with the larger child (max heap) or the smaller child (min heap) until it is in order. O(log n).",
+        summary: "Move the last item to the top, then let it sink down.",
         demo: "daa-h-delete",
         definition: {
           term: "Heapify down",
           text: "Heapify down (sift down) repairs a heap in which only node i may be out of place and both of its subtrees are already heaps. Compare the node with its children; if a child is larger (max heap), swap with the larger child and continue from that child’s position. Stop when the node is ≥ both children or is a leaf. A min heap uses ≤ and the smaller child.",
-          syntax: "largest = i; l = 2i+1; r = 2i+2",
         },
         deeper:
           "Why the larger child: the child that moves up becomes the parent of its sibling, so it must be ≥ that sibling, and only the larger of the two qualifies. After the swap, the upper position holds the largest of the three values and is correct; the only possible problem is in the subtree the sinking value entered, which is the same problem one level lower. Each step goes down a level, so there are at most ⌊log₂ n⌋ swaps. Why the last element fills the root: removing any other cell would leave a gap in the complete tree and break the index formulas.",
@@ -108,12 +107,11 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-build",
         title: "Building a heap bottom-up",
-        summary: "Leaves are already one-node heaps, so heapify each internal node from index n/2 − 1 back to 0. Going backwards guarantees that a node’s subtrees are already heaps when its turn comes. The total work is O(n), because most nodes are near the bottom and can only sink a little.",
+        summary: "Fix the nodes from the last parent back to the root.",
         demo: "daa-h-build",
         definition: {
           term: "Bottom-up heap building",
           text: "Leaves (indexes n/2 to n − 1) are already heaps, so heapify each internal node from the last one (index n/2 − 1) back to the root. Children have larger indexes than their parent, so when heapify(i) runs both subtrees of i are already heaps, which is exactly what heapify needs. A min heap uses the min-heap comparison (parent ≤ children), so any array, including a max heap, can be turned into a min heap the same way.",
-          syntax: "for i = n/2 - 1 down to 0: heapify(heap, n, i)",
         },
         deeper:
           "Why O(n) and not O(n log n): a node can sink at most as many levels as its own height. About n/2 nodes are leaves (no work), about n/4 sink at most 1 level, n/8 at most 2, n/16 at most 3, and so on. The total is n · (1/4 + 2/8 + 3/16 + …) = n · 1, so about n swaps: O(n). Inserting the values one by one is O(n log n) in the worst case, because each new value starts at the bottom and may climb the whole height; building bottom-up puts the many nodes where the paths are short.",
@@ -131,7 +129,7 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-sort",
         title: "Heapsort",
-        summary: "Build a max heap so the largest value is at the root. Then repeat: swap the root with the last cell of the heap part (its final sorted place), shrink the heap by one, and heapify the root to bring up the next largest. The sorted part grows from the end. O(n log n) in every case, O(1) extra space.",
+        summary: "Take the biggest from the top, put it at the end, repeat.",
         demo: "daa-h-sort",
         definition: {
           term: "Heapsort",
@@ -152,7 +150,7 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-k",
         title: "Heaps for k problems: kth smallest, k smallest, k closest",
-        summary: "To find the k smallest you only need to remember the best k seen so far. Keep them in a max heap of size k: its top is the largest kept value, the one a smaller newcomer should replace. At the end the heap holds the k smallest and its top is the kth smallest. Ordering by distance |v − x| gives the k closest. O(n log k).",
+        summary: "Keep only the best k so far; the heap top is the one to beat.",
         demo: "daa-h-k",
         definition: {
           term: "Size-k heap",
@@ -188,12 +186,11 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-merge",
         title: "Merge K sorted lists with a min heap",
-        summary: "Each list is sorted, so the next merged value is always the smallest of the K list fronts. Keep the fronts in a min heap: pop the smallest, append it to the result, and push the next node from the same list. The heap never holds more than one node per list, so the merge is O(N log K).",
+        summary: "Keep each list’s front in a heap; always take the smallest.",
         demo: "daa-h-merge",
         definition: {
           term: "K-way merge",
           text: "A min heap holds one node from each non-empty list: its front, the smallest node of that list not yet merged. The smallest front is the smallest unmerged node overall, so popping the root gives the next value of the merged list. Only that list’s front has changed, so its next node is pushed to take its place.",
-          syntax: "node = pop smallest; tail.next = node; push node.next",
         },
         deeper:
           "Why each pop is correct: every node still waiting in a list is ≥ its list’s front, and every front is ≥ the heap’s root, so the root is ≤ every unmerged node. Alternatives: comparing all K fronts each time costs O(K) per node, O(N · K) in total; merging the lists two at a time in rounds (like merge sort) also gives O(N log K). The heap method is simple, uses only O(K) extra space, and also works when the lists are streams.",
@@ -202,6 +199,7 @@ export const dheapsTopics: Topic[] = [
           "Lists 1 → 4, 2 → 5, 3 → 6: pops 1, 2, 3, 4, 5, 6 → 1 → 2 → 3 → 4 → 5 → 6.",
           "The heap holds at most K nodes, one per list.",
           "A dummy node avoids a special case for the first append.",
+          "node = pop smallest; tail.next = node; push node.next",
         ],
         syntax: "for each list i: if head[i] != NULL: push head[i] into min heap (by data)\ndummy = new node; tail = dummy\nwhile heap not empty:\n    node = pop smallest\n    tail.next = node; tail = node\n    if node.next != NULL: push node.next\ntail.next = NULL\nreturn dummy.next",
         syntaxLabel: PSEUDO,
@@ -211,12 +209,11 @@ export const dheapsTopics: Topic[] = [
       {
         id: "daa-h-second",
         title: "Second smallest with a min heap",
-        summary: "The second smallest is the smallest value left once the minimum is removed. Build a min heap (minimum at the root), delete the root (last value to the top, then sift down with the smaller child), and the new root is the second smallest. O(n).",
+        summary: "Remove the smallest; the new top is the second smallest.",
         demo: "daa-h-second",
         definition: {
           term: "Second smallest",
           text: "After building a min heap, the root is the smallest. Removing it with delete-min (move the last value to the root, then heapify down with the smaller child) leaves a valid min heap of the other values, whose root is their smallest: the second smallest. Only one copy of the minimum is removed, so if the smallest appears twice, that value is returned again.",
-          syntax: "build min heap; remove root; return heap[0]",
         },
         deeper:
           "Where the second smallest sits: every value except the root has a parent that is ≤ it, and only the minimum is smaller than the second smallest, so (in a heap of at least two values) the second smallest always appears at index 1 or 2, a child of the root. So after building you could also return the smaller of heap[1] and heap[2]. A single pass that tracks the smallest and second smallest is also O(n) time with O(1) space; the heap method pays off when you need the 2nd, 3rd, 4th … smallest one after another, each for O(log n).",
@@ -224,6 +221,7 @@ export const dheapsTopics: Topic[] = [
           "Complexity: O(n): building is O(n), one removal is O(log n).",
           "[6, 2, 9, 4] → min heap [2, 4, 9, 6] → remove 2 → [6, 4, 9] → [4, 6, 9] → second smallest 4.",
           "[5, 1, 1, 8] returns 1: the smallest value appears twice.",
+          "build min heap; remove root; return heap[0]",
         ],
         syntax: "build min heap from the array\nmin = heap[0]; heap[0] = heap[size-1]; size = size - 1\nheapify-down(0) using min-heap comparison\nreturn heap[0]",
         syntaxLabel: PSEUDO,

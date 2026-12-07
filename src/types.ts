@@ -53,7 +53,41 @@ export type TopicId =
   | "dlists"
   | "dstacks"
   | "dtrees"
-  | "dheaps";
+  | "dheaps"
+  | "mrnested"
+  | "mrloopctl"
+  | "mrstrcmp"
+  | "mrlists"
+  | "mrlistwork"
+  | "mrliststr"
+  | "mrfunc"
+  | "mrargs"
+  | "mrbuiltin"
+  | "mrlistmeth"
+  | "mrtuples"
+  | "mrsets"
+  | "mrsetops"
+  | "mrdict"
+  | "mrdict2"
+  | "mrdictwork"
+  | "mrstdlib"
+  | "mradj"
+  | "mrarticles"
+  | "mrprep"
+  | "mrqwords"
+  | "mradverbs"
+  | "mrinterj"
+  | "mrconj"
+  | "mrhave"
+  | "mrps1"
+  | "mrps2"
+  | "mrps3"
+  | "mrps4"
+  | "mrpsscene"
+  | "mrpast1"
+  | "mrpast2"
+  | "mrpast3"
+  | "mremail";
 
 export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "aptitude" | "daa";
 
@@ -90,7 +124,15 @@ export type AnswerPart =
   /** Worked steps, shown as a numbered list. */
   | { kind: "steps"; items: string[] }
   /** The final answer line, shown highlighted. */
-  | { kind: "result"; text: string };
+  | { kind: "result"; text: string }
+  /** A marking-scheme line ("Scheme: … – 1M"), shown in a small "Marking scheme" box. */
+  | { kind: "scheme"; text: string }
+  /** A "Sample input:" line, shown as a small labelled line above the output. */
+  | { kind: "sample"; text: string }
+  /** A "Why:" line, shown in a small "Why" box. */
+  | { kind: "why"; text: string }
+  /** Words shown as chips under a label, such as "Irregular verbs used". */
+  | { kind: "chips"; label: string; items: string[] };
 
 export type Question = {
   id: string;
@@ -106,9 +148,13 @@ export type Question = {
   statement: string;
   /** Code shown under the statement, such as the exact output a program must produce. */
   statementCode?: { code: string; label: string };
+  /** A table shown under the statement, such as a timetable the question is about. */
+  statementTable?: { headers: string[]; rows: string[][] };
   /** Words shown in bold inside the statement (for "the word in bold" questions). */
   emphasis?: string[];
   indexOnly?: boolean;
+  /** Where the question was set, such as "Mid-2 Set 1, Q4", shown as a small grey tag. */
+  source?: string;
   answer: AnswerPart[];
   keywords: string[];
 };
@@ -155,6 +201,8 @@ export type RevisionItem = {
 export type Topic = {
   id: TopicId;
   title: string;
+  /** A small line under the title saying what this part covers (e.g. "Negatives"). */
+  subtitle?: string;
   summary: string;
   counts: {
     total: number;
@@ -165,6 +213,8 @@ export type Topic = {
   concepts: Concept[];
   revision: RevisionItem[];
   quickCheck: QuickCheckItem[];
+  /** One exam tip from the marking schemes, shown on the overview and the quick revision page. */
+  examTip?: string;
 };
 
 export type SearchKind = "Concept" | "Definition" | "Question";

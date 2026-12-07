@@ -14,12 +14,11 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-what",
         title: "What is Generative AI",
-        summary: "Generative AI makes something new from a prompt. It does not just analyse or classify.",
+        summary: "You give a prompt, and it makes something brand new.",
         demo: "genai-what",
         definition: {
           term: "Generative AI",
           text: "Generative AI is a type of artificial intelligence that creates new content such as text, images, audio, video, music or code. It learns patterns from a very large amount of existing data and uses them to produce fresh output from a prompt.",
-          syntax: "large data → learned patterns → prompt → new content",
         },
         memory: [
           "Generative means it creates: text, images, audio, video, music or code.",
@@ -27,6 +26,7 @@ export const genaiTopics: Topic[] = [
           "A prompt is the simple instruction you give it.",
           "It does not just analyse or classify existing data; it makes something new.",
           'Example: "Write a four-line poem on the monsoon" gives a brand-new poem in seconds.',
+          "large data → learned patterns → prompt → new content",
         ],
         syntax: "Prompt:  Write a four-line poem on the monsoon\nOutput:  a brand-new poem, in seconds",
         syntaxLabel: PROMPT,
@@ -50,7 +50,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-traditional",
         title: "Traditional AI",
-        summary: "Traditional AI analyses existing data to classify, predict or decide. It does not create.",
+        summary: "Traditional AI sorts and predicts; it never makes anything new.",
         demo: "genai-traditional",
         definition: {
           term: "Traditional AI",
@@ -83,7 +83,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-content",
         title: "Content types and example tools",
-        summary: "Each kind of content has its own Gen AI tools. One project can use several of them.",
+        summary: "Text, pictures, music, video, code: each has its own AI tools.",
         demo: "genai-content",
         definition: {
           term: "Application domains",
@@ -122,7 +122,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-hallucination",
         title: "AI hallucination",
-        summary: "A confident, correct-sounding answer that is actually false or made up.",
+        summary: "Sounding sure is not the same as being right, so always check.",
         demo: "genai-hallucination",
         definition: {
           term: "AI hallucination",
@@ -158,7 +158,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-disruption",
         title: "Disruption of traditional workflows",
-        summary: "Work that needed several specialists and days can now start as a first draft in minutes.",
+        summary: "Work that took a team many days can start as a draft in minutes.",
         demo: "genai-disruption",
         definition: {
           term: "Workflow disruption",
@@ -194,7 +194,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-vs",
         title: "Generative AI vs traditional AI",
-        summary: "Traditional AI decides about data. Generative AI produces new content.",
+        summary: "Old AI judges what already exists; Gen AI makes something new.",
         demo: "genai-vs",
         definition: {
           term: "Generative vs traditional AI",
@@ -230,7 +230,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-responsible",
         title: "Responsible use of Gen AI",
-        summary: "Check facts, protect private data, follow college rules, and do your own thinking.",
+        summary: "Use AI like a helper: check its facts and keep secrets private.",
         demo: "genai-responsible",
         definition: {
           term: "Responsible use",
@@ -266,7 +266,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-models",
         title: "Pre-trained vs fine-tuned models",
-        summary: "A pre-trained model is general. A fine-tuned model is trained further to be an expert in one area.",
+        summary: "General model is an all-rounder; fine-tuned model is a specialist.",
         demo: "genai-models",
         definition: {
           term: "Pre-trained and fine-tuned models",
@@ -300,7 +300,7 @@ export const genaiTopics: Topic[] = [
       {
         id: "genai-open",
         title: "Open-source vs closed-source models",
-        summary: "Open-source models can be downloaded and run yourself. Closed-source models are used through the company's service.",
+        summary: "Open models you can download; closed models you use through the company’s app.",
         demo: "genai-open",
         definition: {
           term: "Open-source and closed-source models",

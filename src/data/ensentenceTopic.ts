@@ -14,18 +14,18 @@ export const ensentenceTopics: Topic[] = [
       {
         id: "en-se-svo",
         title: "Parts of a sentence: Subject–Verb–Object",
-        summary: "A subject (the doer), a verb (the action) and often an object (the receiver). English follows SVO order; time and place usually come at the end.",
+        summary: "Who did it, what they did, to what: Priya wrote a report.",
         demo: "en-se-svo",
         definition: {
           term: "Subject–Verb–Object",
           text: "A simple English sentence has a subject (the doer), a verb (the action) and often an object (the receiver of the action). English normally follows the Subject–Verb–Object (SVO) order. Extra details of time or place usually come at the end.",
-          syntax: "Priya (S) wrote (V) a report (O) yesterday (time).",
         },
         memory: [
           "Subject = the doer. Verb = the action. Object = the receiver of the action.",
           "English normally follows Subject–Verb–Object order.",
           "Extra details of time or place usually come at the end.",
           "A report wrote Priya: changing the order makes the meaning wrong.",
+          "Priya (S) wrote (V) a report (O) yesterday (time).",
         ],
         syntax: "Subject + Verb + Object + (time / place)\nPriya   + wrote + a report + yesterday",
         syntaxLabel: PATTERN,
@@ -48,7 +48,7 @@ export const ensentenceTopics: Topic[] = [
       {
         id: "en-se-types",
         title: "Types of sentences by purpose",
-        summary: "Declarative states, interrogative asks, imperative commands or requests, exclamatory shows strong feeling.",
+        summary: "Tell, ask, order or exclaim: the end mark shows which.",
         demo: "en-se-types",
         definition: {
           term: "Sentence types by purpose",
@@ -81,7 +81,7 @@ export const ensentenceTopics: Topic[] = [
       {
         id: "en-se-rearrange",
         title: "Rearranging phrases",
-        summary: "Put the subject first, then the helping and main verb, then the object, and the time phrase at the end.",
+        summary: "Doer first, then the action, then the object, time at the end.",
         demo: "en-se-rearrange",
         definition: {
           term: "Rearranging phrases",
@@ -113,7 +113,7 @@ export const ensentenceTopics: Topic[] = [
       {
         id: "en-se-order",
         title: "Ordering sentences into a paragraph",
-        summary: "Start with the sentence that introduces the person or topic, then follow the sequence words: First, Next, After that, Finally.",
+        summary: "Introduce first, then follow First, Next, After that, Finally.",
         demo: "en-se-order",
         definition: {
           term: "Paragraph order",
@@ -147,7 +147,7 @@ export const ensentenceTopics: Topic[] = [
       {
         id: "en-se-combine",
         title: "Combining sentences with conjunctions",
-        summary: "and adds, or gives a choice, so shows result, because shows reason, although shows contrast.",
+        summary: "Join short sentences with the right linking word to show how they connect.",
         demo: "en-se-combine",
         definition: {
           term: "Conjunctions",
@@ -181,7 +181,7 @@ export const ensentenceTopics: Topic[] = [
       {
         id: "en-se-question",
         title: "Forming questions",
-        summary: "Move the helping verb before the subject. With no helping verb, add do/does/did and use the base form of the main verb.",
+        summary: "Move the helping verb to the front, or add do / does / did.",
         demo: "en-se-question",
         definition: {
           term: "Forming questions",

@@ -15,7 +15,7 @@ export const qunitTopics: Topic[] = [
       {
         id: "q-un-cycles",
         title: "Units-digit cycles of 0 to 9",
-        summary: "Only the units digit of the base matters: each new units digit is the last one × the base digit. So the units digits repeat in a cycle; the number of terms before it repeats is the cyclicity.",
+        summary: "Last digits of powers go round in a circle and repeat.",
         demo: "q-un-cycles",
         definition: {
           term: "Cycle and cyclicity",
@@ -68,7 +68,7 @@ export const qunitTopics: Topic[] = [
       {
         id: "q-un-four",
         title: "Cyclicity 4: 2, 3, 7 and 8",
-        summary: "The cycle has 4 places, and every full lap of 4 brings you back to the start. So divide the exponent by 4 and use the remainder to pick the term; remainder 0 means the 4th term.",
+        summary: "2, 3, 7, 8 repeat every 4: use the remainder of the power ÷ 4.",
         demo: "q-un-four",
         definition: {
           term: "Cyclicity 4",
@@ -102,7 +102,7 @@ export const qunitTopics: Topic[] = [
       {
         id: "q-un-two",
         title: "Cyclicity 2: 4 and 9",
-        summary: "4 and 9 have a 2-place cycle, so they alternate: odd powers give 4 or 9, even powers give 6 or 1. Odd or even is just the remainder on ÷ 2.",
+        summary: "4 and 9 flip-flop: odd power gives one digit, even power the other.",
         demo: "q-un-two",
         definition: {
           term: "Cyclicity 2",
@@ -129,7 +129,7 @@ export const qunitTopics: Topic[] = [
       {
         id: "q-un-one",
         title: "Cyclicity 1: 0, 1, 5 and 6",
-        summary: "Every power of 0, 1, 5 or 6 ends in that same digit, because d × d ends in d again (6 × 6 = 36). The cycle has one place, so its length is 1.",
+        summary: "0, 1, 5 and 6 always end in themselves.",
         demo: "q-un-one",
         definition: {
           term: "Cyclicity 1",
@@ -144,7 +144,7 @@ export const qunitTopics: Topic[] = [
       {
         id: "q-un-sum",
         title: "Units digit of a sum",
-        summary: "Each term is a multiple of 10 plus its units digit, and multiples of 10 never change the units place. Find each term's units digit from its cycle, add them, and keep only the last digit.",
+        summary: "Find each last digit, add them, keep only the last digit.",
         demo: "q-un-sum",
         definition: {
           term: "Units digit of a sum",
@@ -159,7 +159,7 @@ export const qunitTopics: Topic[] = [
       {
         id: "q-un-product",
         title: "Units digit of a product",
-        summary: "Multiples of 10 never change the units place, so multiply only the units digits of the factors, then keep the last digit.",
+        summary: "Multiply only the last digits; the rest never matters.",
         demo: "q-un-product",
         definition: {
           term: "Units digit of a product",

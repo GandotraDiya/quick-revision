@@ -14,7 +14,7 @@ export const enreadingTopics: Topic[] = [
       {
         id: "en-rc-skim",
         title: "Skimming and scanning",
-        summary: "Skim to get the general idea; scan to find one specific piece of information. Skim first, then scan for each answer.",
+        summary: "Skim for the big picture; scan for one exact detail.",
         demo: "en-rc-skim",
         definition: {
           term: "Skimming / scanning",
@@ -48,7 +48,7 @@ export const enreadingTopics: Topic[] = [
       {
         id: "en-rc-tf",
         title: "Strategies for True/False",
-        summary: "Underline key words, scan for the matching line, mark True only if every detail matches, and watch for extreme words.",
+        summary: "True only if every detail matches the passage exactly.",
         demo: "en-rc-tf",
         definition: {
           term: "True/False questions",
@@ -81,7 +81,7 @@ export const enreadingTopics: Topic[] = [
       {
         id: "en-rc-fact",
         title: "Fact vs opinion",
-        summary: "A fact can be checked and proved; an opinion is a personal belief, often with words like I think, best, should.",
+        summary: "Can it be proved? Fact. Is it someone’s feeling? Opinion.",
         demo: "en-rc-fact",
         definition: {
           term: "Fact / opinion",
@@ -113,7 +113,7 @@ export const enreadingTopics: Topic[] = [
       {
         id: "en-rc-main",
         title: "Finding the main idea",
-        summary: "The main idea is the central point; look at the title, the first paragraph and the last paragraph.",
+        summary: "The main idea is what the whole passage is about.",
         demo: "en-rc-main",
         definition: {
           term: "Main idea",
@@ -146,7 +146,7 @@ export const enreadingTopics: Topic[] = [
       {
         id: "en-rc-vocab",
         title: "Word meaning from context and choosing a title",
-        summary: "Read the sentence around a word and replace it with a simple word that keeps the meaning. A title covers the whole passage.",
+        summary: "Guess a word’s meaning from the sentence around it.",
         demo: "en-rc-vocab",
         definition: {
           term: "Vocabulary from context",
@@ -179,7 +179,7 @@ export const enreadingTopics: Topic[] = [
       {
         id: "en-rc-case",
         title: "Case studies and passages",
-        summary: "Part A: five True/False statements with a reason each. Part B: five short answers of 1–2 complete sentences from the passage.",
+        summary: "Every answer must come from the passage, not your own knowledge.",
         demo: "en-rc-case",
         definition: {
           term: "Case-study comprehension",

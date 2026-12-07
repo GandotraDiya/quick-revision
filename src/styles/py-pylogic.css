@@ -18,6 +18,9 @@
 .pylogic-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 8px; align-items: center; }
 .pylogic-switches.is-one { grid-template-columns: minmax(0, 1fr) auto; }
 .pylogic-switches .py-switch { min-width: 0; }
+/* Keep the track and the True/False word at full size in a narrow button, so the knob never slides over the word. */
+.pylogic-switches .py-switch-track, .pylogic-switches .py-switch-value { flex-shrink: 0; }
+.pylogic-switches .py-switch-name { min-width: 0; flex: 1 1 auto; }
 .pylogic-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-family: var(--mono); font-size: 0.95rem; }
 .pylogic-own-note { color: var(--muted); font-family: var(--font); font-size: 0.875rem; }
 .ai-unit .pic.pylogic-pic svg { max-width: 400px; }

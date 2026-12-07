@@ -1,10 +1,36 @@
 import { useRef, useState } from "react";
-import type { QuickCheckItem } from "../types";
+import { subjectOfTopic } from "../data/catalog";
+import { practiceKey, recordAttempt, useAttempts } from "../lib/attempts";
+import type { QuickCheckItem, TopicId } from "../types";
 
-function CheckItem({ item, number }: { item: QuickCheckItem; number: number }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const lock = useRef(false);
+function CheckItem({ item, number, topicId }: { item: QuickCheckItem; number: number; topicId: TopicId }) {
+  const subjectId = subjectOfTopic(topicId).id;
+  const questionKey = practiceKey(subjectId, topicId, item.id);
+  // An answer saved in the database (on any device) locks the question with that answer.
+  const saved = useAttempts().get(questionKey);
+  const [picked, setPicked] = useState<number | null>(() => (saved ? indexOf(item, saved.chosen) : null));
+  const [savedOnly] = useState(() => Boolean(saved) && indexOf(item, saved!.chosen) == null ? saved! : null);
+  const lock = useRef(Boolean(saved));
   const answered = picked != null;
+
+  if (savedOnly && picked == null) {
+    return (
+      <li className="check-card">
+        <p className="check-prompt">
+          <span className="q-code">{number}</span> {item.prompt}
+        </p>
+        <div className="feedback" role="status">
+          <p>
+            <strong>{savedOnly.is_correct ? "You answered this correctly." : "You answered this, but not correctly."}</strong> The answer is “
+            {item.options[item.answer]}”.
+          </p>
+          <p>
+            <strong>Why:</strong> {item.explanation}
+          </p>
+        </div>
+      </li>
+    );
+  }
 
   return (
     <li className="check-card">
@@ -25,6 +51,17 @@ function CheckItem({ item, number }: { item: QuickCheckItem; number: number }) {
                 if (lock.current) return;
                 lock.current = true;
                 setPicked(index);
+                void recordAttempt({
+                  subjectId,
+                  topicId,
+                  conceptId: null,
+                  questionKey,
+                  chosen: option,
+                  isCorrect: index === item.answer,
+                }).then(({ existing }) => {
+                  // Already answered on another device: show that saved answer instead.
+                  if (existing) setPicked(indexOf(item, existing.chosen) ?? index);
+                });
               }}
             >
               <span className="check-letter" aria-hidden="true">
@@ -57,7 +94,12 @@ function CheckItem({ item, number }: { item: QuickCheckItem; number: number }) {
   );
 }
 
-export function QuickCheck({ items }: { items: QuickCheckItem[] }) {
+function indexOf(item: QuickCheckItem, chosen: string): number | null {
+  const index = item.options.indexOf(chosen);
+  return index >= 0 ? index : null;
+}
+
+export function QuickCheck({ items, topicId }: { items: QuickCheckItem[]; topicId: TopicId }) {
   return (
     <section aria-labelledby="quick-check-title">
       <p className="eyebrow">Review · Optional</p>
@@ -67,7 +109,7 @@ export function QuickCheck({ items }: { items: QuickCheckItem[] }) {
       </p>
       <ol className="check-list">
         {items.map((item, index) => (
-          <CheckItem key={item.id} item={item} number={index + 1} />
+          <CheckItem key={item.id} item={item} number={index + 1} topicId={topicId} />
         ))}
       </ol>
     </section>

@@ -66,6 +66,7 @@ function TopicOverview({ topic }: { topic: Topic }) {
         Topic {String(index + 1).padStart(2, "0")} of {String(topics.length).padStart(2, "0")} · Overview
       </p>
       <h1>{topic.title}</h1>
+      {topic.subtitle ? <p className="topic-subtitle">{topic.subtitle}</p> : null}
       <p className="lede">{topic.summary}</p>
 
       <dl className="stat-row">
@@ -94,6 +95,8 @@ function TopicOverview({ topic }: { topic: Topic }) {
           are Applied index lines, which do not carry the star.
         </p>
       ) : null}
+
+      {topic.examTip ? <ExamTip text={topic.examTip} /> : null}
 
       <p className="actions">
         <Link to={paths.concept(topic.id, firstOpen.id)} className="button button-primary">
@@ -129,6 +132,16 @@ function TopicOverview({ topic }: { topic: Topic }) {
         </ol>
       </section>
     </>
+  );
+}
+
+/** One tip from the marking schemes (only topics that have one). */
+function ExamTip({ text }: { text: string }) {
+  return (
+    <aside className="exam-tip" aria-label="Exam tip">
+      <p className="exam-tip-label">Exam tip</p>
+      <p>{text}</p>
+    </aside>
   );
 }
 
@@ -182,6 +195,8 @@ function QuickRevision({ topic }: { topic: Topic }) {
         })}
       </ol>
 
+      {topic.examTip ? <ExamTip text={topic.examTip} /> : null}
+
       <p className="aside-link">
         Want a quick self-test first? <Link to={paths.practice(topic.id)}>Try the optional practice check</Link>.
       </p>
@@ -231,7 +246,7 @@ export function TopicView({
         {section.kind === "overview" ? <TopicOverview topic={topic} /> : null}
         {concept ? <ConceptBlock key={concept.id} topic={topic} concept={concept} /> : null}
         {section.kind === "revision" ? <QuickRevision topic={topic} /> : null}
-        {section.kind === "practice" ? <QuickCheck key={topic.id} items={topic.quickCheck} /> : null}
+        {section.kind === "practice" ? <QuickCheck key={topic.id} items={topic.quickCheck} topicId={topic.id} /> : null}
         <Pager previous={previous} next={next} />
       </main>
     </div>

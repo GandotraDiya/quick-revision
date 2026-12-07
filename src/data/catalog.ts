@@ -77,6 +77,56 @@ import { dtreesQuestions } from "./dtrees";
 import { dtreesTopics } from "./dtreesTopic";
 import { dheapsQuestions } from "./dheaps";
 import { dheapsTopics } from "./dheapsTopic";
+import { mrnestedQuestions } from "./mrnested";
+import { mrnestedTopics } from "./mrnestedTopic";
+import { mrloopctlQuestions } from "./mrloopctl";
+import { mrloopctlTopics } from "./mrloopctlTopic";
+import { mrstrcmpQuestions } from "./mrstrcmp";
+import { mrstrcmpTopics } from "./mrstrcmpTopic";
+import { mrlistsQuestions } from "./mrlists";
+import { mrlistsTopics } from "./mrlistsTopic";
+import { mrlistworkQuestions } from "./mrlistwork";
+import { mrlistworkTopics } from "./mrlistworkTopic";
+import { mrliststrQuestions } from "./mrliststr";
+import { mrliststrTopics } from "./mrliststrTopic";
+import { mrfuncQuestions } from "./mrfunc";
+import { mrfuncTopics } from "./mrfuncTopic";
+import { mrargsQuestions } from "./mrargs";
+import { mrargsTopics } from "./mrargsTopic";
+import { mrbuiltinQuestions } from "./mrbuiltin";
+import { mrbuiltinTopics } from "./mrbuiltinTopic";
+import { mrlistmethQuestions } from "./mrlistmeth";
+import { mrlistmethTopics } from "./mrlistmethTopic";
+import { mrtuplesQuestions } from "./mrtuples";
+import { mrtuplesTopics } from "./mrtuplesTopic";
+import { mrsetsQuestions } from "./mrsets";
+import { mrsetsTopics } from "./mrsetsTopic";
+import { mrsetopsQuestions } from "./mrsetops";
+import { mrsetopsTopics } from "./mrsetopsTopic";
+import { mrdictQuestions } from "./mrdict";
+import { mrdictTopics } from "./mrdictTopic";
+import { mrdict2Questions } from "./mrdict2";
+import { mrdict2Topics } from "./mrdict2Topic";
+import { mrdictworkQuestions } from "./mrdictwork";
+import { mrdictworkTopics } from "./mrdictworkTopic";
+import { mrstdlibQuestions } from "./mrstdlib";
+import { mrstdlibTopics } from "./mrstdlibTopic";
+import { mradjQuestions } from "./mradj";
+import { mradjTopics } from "./mradjTopic";
+import { mrarticlesQuestions } from "./mrarticles";
+import { mrarticlesTopics } from "./mrarticlesTopic";
+import { mrprepQuestions } from "./mrprep";
+import { mrprepTopics } from "./mrprepTopic";
+import { mrqwordsQuestions } from "./mrqwords";
+import { mrqwordsTopics } from "./mrqwordsTopic";
+import { mradverbsQuestions } from "./mradverbs";
+import { mradverbsTopics } from "./mradverbsTopic";
+import { mrinterjQuestions } from "./mrinterj";
+import { mrinterjTopics } from "./mrinterjTopic";
+import { mrconjQuestions } from "./mrconj";
+import { mrconjTopics } from "./mrconjTopic";
+import { mrhaveQuestions } from "./mrhave";
+import { mrhaveTopics } from "./mrhaveTopic";
 
 export const subjects: Subject[] = [
   {
@@ -84,20 +134,6 @@ export const subjects: Subject[] = [
     slug: "introduction-to-web-technologies",
     title: "Introduction to Web Technologies",
     lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
-    eyebrow: "CSE 1161 · B.Tech CSE (AI & ML) · Semester I",
-    examChip: "CAT-2 · November 2026",
-    facts: [
-      { label: "Examination", value: "Continuous Assessment Test 2" },
-      { label: "Date", value: "Friday, 20 November 2026", note: "02:30 PM – 04:00 PM" },
-      { label: "Marks and time", value: "50 marks · 90 minutes" },
-      {
-        label: "Paper",
-        value: "Part A 5 × 2 = 10",
-        note: "Part B 2 × 16 = 32 (either/or) · Part C 1 × 8 = 8 (either/or)",
-      },
-    ],
-    footnote:
-      "B.S. Abdur Rahman Crescent Institute of Science and Technology · Batch 2026–2030. Progress is saved in this browser only.",
     topics: webTopics,
   },
   {
@@ -105,13 +141,6 @@ export const subjects: Subject[] = [
     slug: "introduction-to-artificial-intelligence-tools",
     title: "Introduction to Artificial Intelligence Tools",
     lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
-    eyebrow: "26BTAI116 · B.Tech AI · Semester I",
-    examChip: "Mid-Sem 1 · October 2026",
-    facts: [
-      { label: "Examination", value: "Mid-Semester Examination 1" },
-      { label: "Date", value: "Thursday, 15 October 2026" },
-    ],
-    footnote: "JOY University · Batch 2026–2030. Progress is saved in this browser only.",
     topics: [...genaiTopics, ...aimodelsTopics, ...productivityTopics, ...customgptTopics, ...rcatfTopics, ...templatesTopics],
   },
   {
@@ -119,41 +148,20 @@ export const subjects: Subject[] = [
     slug: "computer-programming",
     title: "Computer Programming",
     lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
-    eyebrow: "26BTAI112 · B.Tech AI · Semester I",
-    examChip: "Mid-Sem 1 · October 2026",
-    facts: [
-      { label: "Examination", value: "Mid-Semester Examination 1" },
-      { label: "Date", value: "Thursday, 8 October 2026" },
-    ],
-    footnote: "JOY University · Batch 2026–2030. Progress is saved in this browser only.",
-    topics: [...pyintroTopics, ...pyvarsTopics, ...pyinputTopics, ...pystringsTopics, ...pyopsTopics, ...pylogicTopics, ...pyifTopics, ...pynestedTopics],
+    topics: [...pyintroTopics, ...pyvarsTopics, ...pyinputTopics, ...pystringsTopics, ...pyopsTopics, ...pylogicTopics, ...pyifTopics, ...pynestedTopics, ...mrnestedTopics, ...mrloopctlTopics, ...mrstrcmpTopics, ...mrlistsTopics, ...mrlistworkTopics, ...mrliststrTopics, ...mrfuncTopics, ...mrargsTopics, ...mrbuiltinTopics, ...mrlistmethTopics, ...mrtuplesTopics, ...mrsetsTopics, ...mrsetopsTopics, ...mrdictTopics, ...mrdict2Topics, ...mrdictworkTopics, ...mrstdlibTopics],
   },
   {
     id: "english",
     slug: "communicative-english-foundation",
     title: "Communicative English Foundation",
     lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
-    eyebrow: "26BTAI911 · B.Tech AI · Semester I",
-    examChip: "Mid-Sem 1 · October 2026",
-    facts: [
-      { label: "Examination", value: "Mid-Semester Examination 1" },
-      { label: "Date", value: "Friday, 16 October 2026" },
-    ],
-    footnote: "JOY University · Batch 2026–2030. Progress is saved in this browser only.",
-    topics: [...ennounsTopics, ...endeterminersTopics, ...ensvaTopics, ...ensentenceTopics, ...enparagraphTopics, ...enemailTopics, ...enreadingTopics],
+    topics: [...ennounsTopics, ...endeterminersTopics, ...ensvaTopics, ...ensentenceTopics, ...enparagraphTopics, ...enemailTopics, ...enreadingTopics, ...mradjTopics, ...mrarticlesTopics, ...mrprepTopics, ...mrqwordsTopics, ...mradverbsTopics, ...mrinterjTopics, ...mrconjTopics, ...mrhaveTopics],
   },
   {
     id: "maths",
     slug: "mathematics-for-computer-science",
     title: "Mathematics for Computer Science",
     lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
-    eyebrow: "26BTAI114 · B.Tech AI · Semester I",
-    examChip: "Mid-Sem 1 · October 2026",
-    facts: [
-      { label: "Examination", value: "Mid-Semester Examination 1" },
-      { label: "Date", value: "Tuesday, 13 October 2026" },
-    ],
-    footnote: "JOY University · Batch 2026–2030. Progress is saved in this browser only.",
     topics: [...mnumsysTopics, ...mconvertTopics, ...msignedTopics, ...mbitwiseTopics, ...mgcdTopics],
   },
   {
@@ -161,7 +169,6 @@ export const subjects: Subject[] = [
     slug: "quantitative-aptitude",
     title: "Quantitative Aptitude",
     lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
-    footnote: "Progress is saved in this browser only.",
     topics: [...qclassTopics, ...qunitTopics, ...qremTopics, ...qdivTopics, ...qfactorsTopics, ...qhcfTopics, ...qmultTopics],
   },
   {
@@ -169,7 +176,6 @@ export const subjects: Subject[] = [
     slug: "design-and-analysis-of-algorithms",
     title: "Design and Analysis of Algorithms",
     lede: "Revise one concept at a time: watch the algorithm run step by step, read the answer-key wording, then open the questions that test it.",
-    footnote: "Progress is saved in this browser only.",
     topics: [...dprefixTopics, ...dlistsTopics, ...dstacksTopics, ...dtreesTopics, ...dheapsTopics],
   },
 ];
@@ -184,7 +190,7 @@ export const subjectBySlug = Object.fromEntries(subjects.map((subject) => [subje
   Subject
 >;
 
-export const questions: Question[] = [...webQuestions, ...genaiQuestions, ...aimodelsQuestions, ...productivityQuestions, ...customgptQuestions, ...rcatfQuestions, ...templatesQuestions, ...pyintroQuestions, ...pyvarsQuestions, ...pyinputQuestions, ...pystringsQuestions, ...pyopsQuestions, ...pylogicQuestions, ...pyifQuestions, ...pynestedQuestions, ...ennounsQuestions, ...endeterminersQuestions, ...ensvaQuestions, ...ensentenceQuestions, ...enparagraphQuestions, ...enemailQuestions, ...enreadingQuestions, ...mnumsysQuestions, ...mconvertQuestions, ...msignedQuestions, ...mbitwiseQuestions, ...mgcdQuestions, ...qclassQuestions, ...qunitQuestions, ...qremQuestions, ...qdivQuestions, ...qfactorsQuestions, ...qhcfQuestions, ...qmultQuestions, ...dprefixQuestions, ...dlistsQuestions, ...dstacksQuestions, ...dtreesQuestions, ...dheapsQuestions];
+export const questions: Question[] = [...webQuestions, ...genaiQuestions, ...aimodelsQuestions, ...productivityQuestions, ...customgptQuestions, ...rcatfQuestions, ...templatesQuestions, ...pyintroQuestions, ...pyvarsQuestions, ...pyinputQuestions, ...pystringsQuestions, ...pyopsQuestions, ...pylogicQuestions, ...pyifQuestions, ...pynestedQuestions, ...ennounsQuestions, ...endeterminersQuestions, ...ensvaQuestions, ...ensentenceQuestions, ...enparagraphQuestions, ...enemailQuestions, ...enreadingQuestions, ...mnumsysQuestions, ...mconvertQuestions, ...msignedQuestions, ...mbitwiseQuestions, ...mgcdQuestions, ...qclassQuestions, ...qunitQuestions, ...qremQuestions, ...qdivQuestions, ...qfactorsQuestions, ...qhcfQuestions, ...qmultQuestions, ...dprefixQuestions, ...dlistsQuestions, ...dstacksQuestions, ...dtreesQuestions, ...dheapsQuestions, ...mrnestedQuestions, ...mrloopctlQuestions, ...mrstrcmpQuestions, ...mrlistsQuestions, ...mrlistworkQuestions, ...mrliststrQuestions, ...mrfuncQuestions, ...mrargsQuestions, ...mrbuiltinQuestions, ...mrlistmethQuestions, ...mrtuplesQuestions, ...mrsetsQuestions, ...mrsetopsQuestions, ...mrdictQuestions, ...mrdict2Questions, ...mrdictworkQuestions, ...mrstdlibQuestions, ...mradjQuestions, ...mrarticlesQuestions, ...mrprepQuestions, ...mrqwordsQuestions, ...mradverbsQuestions, ...mrinterjQuestions, ...mrconjQuestions, ...mrhaveQuestions];
 
 export const questionById: Record<string, Question> = Object.fromEntries(
   questions.map((question) => [question.id, question]),

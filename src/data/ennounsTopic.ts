@@ -43,18 +43,18 @@ export const ennounsTopics: Topic[] = [
       {
         id: "en-nn-types",
         title: "Types of nouns",
-        summary: "A noun is a naming word. Common, proper, collective and abstract nouns name different kinds of things.",
+        summary: "Names of people, places, groups and ideas are all nouns.",
         demo: "en-nn-types",
         definition: {
           term: "Noun",
           text: "A noun is a naming word for a person, place, thing or idea.",
-          syntax: "The team (collective) from Chennai (proper) showed great courage (abstract) in the match (common).",
         },
         memory: [
           "Common noun: a general name for any person, place or thing — city, student, book.",
           "Proper noun: the special name of one particular person, place or thing; always begins with a capital letter — Hyderabad, Priya, Monday.",
           "Collective noun: a name for a group taken as one unit — team, class, committee.",
           "Abstract noun: a quality, feeling or idea that we cannot touch — honesty, happiness, knowledge.",
+          "The team (collective) from Chennai (proper) showed great courage (abstract) in the match (common).",
         ],
         syntax: "The team      → collective\nfrom Chennai  → proper\ngreat courage → abstract\nin the match  → common",
         syntaxLabel: EXAMPLE,
@@ -77,12 +77,11 @@ export const ennounsTopics: Topic[] = [
       {
         id: "en-nn-pronouns",
         title: "Pronouns and their types",
-        summary: "A pronoun replaces a noun so we do not repeat it. Personal, possessive, reflexive and demonstrative are four types.",
+        summary: "Use he, she or it so you don’t repeat the same name.",
         demo: "en-nn-pronouns",
         definition: {
           term: "Pronoun",
           text: "A pronoun is a word used in place of a noun so that we do not repeat the noun again and again.",
-          syntax: "Ravi is late because he missed the bus.",
         },
         memory: [
           "Personal pronoun: I, you, he, she, they — She writes neatly.",
@@ -111,12 +110,11 @@ export const ennounsTopics: Topic[] = [
       {
         id: "en-nn-function",
         title: "Word function: noun, verb or adjective",
-        summary: "The same word can do different jobs. Its position in the sentence tells you whether it is a noun, a verb or an adjective.",
+        summary: "Same word, different job: its place in the sentence decides.",
         demo: "en-nn-function",
         definition: {
           term: "Word function",
           text: "The same word can do different jobs in a sentence. Its job depends on its position and use.",
-          syntax: "the + light → noun · Please light → verb · a light bag → adjective",
         },
         memory: [
           "Noun: names a thing; comes after an article such as the — The light in the lab is too dim.",
@@ -124,6 +122,7 @@ export const ennounsTopics: Topic[] = [
           "Adjective: describes a noun — a light bag (light = “not heavy”).",
           "A noun usually follows a/an/the/my; a verb usually follows the subject or a helping verb.",
           "The team will record the meeting (verb, after will) … the record will be shared (noun, after the).",
+          "the + light → noun · Please light → verb · a light bag → adjective",
         ],
         syntax: "a / an / the / my + WORD        → noun\nsubject or helping verb + WORD → verb\nWORD + noun                    → adjective",
         syntaxLabel: PATTERN,
@@ -147,7 +146,7 @@ export const ennounsTopics: Topic[] = [
       {
         id: "en-nn-forms",
         title: "Pronoun forms: subject, object, possessive, reflexive",
-        summary: "Use the subject form before the verb, the object form after a verb or preposition, a possessive with no apostrophe, and a reflexive that matches the subject.",
+        summary: "I before the verb, me after it; its (no apostrophe) for owning.",
         demo: "en-nn-forms",
         definition: {
           term: "Pronoun form",
@@ -182,7 +181,7 @@ export const ennounsTopics: Topic[] = [
       {
         id: "en-nn-possessive",
         title: "Possessive adjectives vs possessive pronouns",
-        summary: "my, your, their come before a noun. mine, yours, theirs stand alone. Look at the word after the blank.",
+        summary: "my comes with a noun; mine stands alone.",
         demo: "en-nn-possessive",
         definition: {
           term: "Possessive adjective / pronoun",

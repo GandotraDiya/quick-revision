@@ -14,18 +14,18 @@ export const endeterminersTopics: Topic[] = [
       {
         id: "en-dt-types",
         title: "Types of determiners",
-        summary: "A determiner sits before a noun and shows which one, whose, or how much/many.",
+        summary: "Small words before a noun that tell which, whose or how much.",
         demo: "en-dt-types",
         definition: {
           term: "Determiner",
           text: "A determiner is a word placed before a noun to show which one, whose or how much/many. Example: the book, my pen, some water.",
-          syntax: "determiner + noun → the book · my pen · some water",
         },
         memory: [
           "Articles: a, an, the — an apple.",
           "Demonstratives: this, that, these, those — these chairs.",
           "Possessives: my, your, her, their — their project.",
           "Quantifiers: some, many, much, few, every — many students.",
+          "determiner + noun → the book · my pen · some water",
         ],
         syntax: "Determiner + Noun\nan       + apple\nthese    + chairs\ntheir    + project\nmany     + students",
         syntaxLabel: PATTERN,
@@ -48,12 +48,11 @@ export const endeterminersTopics: Topic[] = [
       {
         id: "en-dt-articles",
         title: "Articles a, an, the",
-        summary: "a/an for any one thing mentioned for the first time (an before a vowel sound); the for a specific or unique thing.",
+        summary: "a / an for any one; the for the one we both know.",
         demo: "en-dt-articles",
         definition: {
           term: "Articles",
           text: "Rule: a/an for any one thing (first mention); the for a specific or unique thing.",
-          syntax: "an honest student · a new laptop · the sun · the laptop she bought",
         },
         memory: [
           "an before a vowel sound: honest begins with a vowel sound (the “h” is silent).",
@@ -81,7 +80,7 @@ export const endeterminersTopics: Topic[] = [
       {
         id: "en-dt-much",
         title: "much/many and some/any",
-        summary: "much with uncountable nouns, many with countable plurals. some in positive sentences, any mainly in negatives and questions.",
+        summary: "many books, much water; some in yes-sentences, any in questions.",
         demo: "en-dt-much",
         definition: {
           term: "much / many, some / any",
@@ -114,7 +113,7 @@ export const endeterminersTopics: Topic[] = [
       {
         id: "en-dt-few",
         title: "few/a few and little/a little",
-        summary: "few/a few with countable plurals, little/a little with uncountables. Without a the meaning is negative; with a it is positive.",
+        summary: "“a few” friends is good news; “few” friends is sad news.",
         demo: "en-dt-few",
         definition: {
           term: "few / a few, little / a little",
@@ -148,7 +147,7 @@ export const endeterminersTopics: Topic[] = [
       {
         id: "en-dt-count",
         title: "Countable vs uncountable nouns and determiner errors",
-        summary: "Match the determiner to the noun: countable or uncountable, singular or plural.",
+        summary: "Can you count it? many, few. Can’t count it? much, little.",
         demo: "en-dt-count",
         definition: {
           term: "Matching determiners",

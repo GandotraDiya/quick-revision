@@ -41,6 +41,7 @@ export function QuestionCard({
         {question.level ? <span className="tag">{question.level}</span> : null}
         {question.important ? <span className="tag tag-star">★ Important</span> : null}
         <span className="q-sub">{question.subtopic}</span>
+        {question.source ? <span className="q-source">({question.source})</span> : null}
         {question.marks != null ? (
           <span className="q-marks">
             {question.marks} {question.marks === 1 ? "mark" : "marks"}
@@ -53,6 +54,38 @@ export function QuestionCard({
       {question.statementCode ? (
         <div className="q-statement-code">
           <CodeBlock code={question.statementCode.code} label={question.statementCode.label} />
+        </div>
+      ) : null}
+      {question.statementTable ? (
+        <div className="comparison answer-table q-statement-table">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={`${question.code} table`}>
+            <table>
+              <thead>
+                <tr>
+                  {question.statementTable.headers.map((header, index) => (
+                    <th key={index} scope="col">
+                      {header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {question.statementTable.rows.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    {row.map((cell, cellIndex) =>
+                      cellIndex === 0 ? (
+                        <th key={cellIndex} scope="row">
+                          {cell}
+                        </th>
+                      ) : (
+                        <td key={cellIndex}>{cell}</td>
+                      ),
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : null}
       {question.indexOnly ? (
@@ -104,6 +137,42 @@ export function QuestionCard({
               return (
                 <p key={index} className="answer-result">
                   <RichText text={part.text} keywords={question.keywords} />
+                </p>
+              );
+            }
+            if (part.kind === "scheme") {
+              return (
+                <div key={index} className="answer-scheme">
+                  <p className="answer-scheme-label">Marking scheme</p>
+                  <p>{part.text}</p>
+                </div>
+              );
+            }
+            if (part.kind === "why") {
+              return (
+                <div key={index} className="answer-scheme answer-why">
+                  <p className="answer-scheme-label">Why</p>
+                  <p>{part.text}</p>
+                </div>
+              );
+            }
+            if (part.kind === "chips") {
+              return (
+                <div key={index} className="answer-chips">
+                  <p className="answer-scheme-label">{part.label}</p>
+                  <ul>
+                    {part.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            }
+            if (part.kind === "sample") {
+              const [label, ...rest] = part.text.split(":");
+              return (
+                <p key={index} className="answer-sample">
+                  <span>{rest.length ? label : "Sample input"}</span> {rest.length ? rest.join(":").trim() : part.text}
                 </p>
               );
             }

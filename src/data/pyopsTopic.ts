@@ -14,17 +14,17 @@ export const pyopsTopics: Topic[] = [
       {
         id: "py-op-div",
         title: "The /, // and % operators",
-        summary: "/ gives the exact float, // keeps the whole-number part, % gives the remainder.",
+        summary: "7 sweets for 2 kids: / says 3.5, // says 3 each, % says 1 left.",
         demo: "py-op-div",
         definition: {
           term: "/, // and %",
           text: "/ (division) divides and always gives a float. // (floor division) divides and keeps only the whole-number part. % (modulus) gives the remainder after division.",
-          syntax: "7 / 2 → 3.5    7 // 2 → 3    7 % 2 → 1",
         },
         memory: [
           "/ (division) always gives a float: 7 / 2 gives 3.5.",
           "// (floor division) keeps only the whole-number part: 7 // 2 gives 3.",
           "% (modulus) gives the remainder: 7 % 2 gives 1.",
+          "7 / 2 → 3.5    7 // 2 → 3    7 % 2 → 1",
         ],
         syntax: "print(7 / 2)\nprint(7 // 2)\nprint(7 % 2)\n\n# Output\n# 3.5\n# 3\n# 1",
         syntaxLabel: EXAMPLE,
@@ -46,14 +46,15 @@ export const pyopsTopics: Topic[] = [
       {
         id: "py-op-eq",
         title: "= versus ==",
-        summary: "= stores a value. == compares two values and gives True or False.",
+        summary: "One = puts a value in; two == asks “are they equal?”",
         demo: "py-op-eq",
         definition: {
           term: "= and ==",
           text: "= is the assignment operator; it stores a value in a variable, as in x = 5. == is a relational operator; it checks whether two values are equal and returns True or False.",
-          syntax: "x = 5 (stores)    x == 5 → True (compares)",
         },
-        memory: ["= is the assignment operator: it stores a value, as in x = 5.", "== is a relational operator: it checks whether two values are equal.", "== returns True or False.", "After x = 5: print(x == 5) displays True and print(x == 8) displays False."],
+        memory: ["= is the assignment operator: it stores a value, as in x = 5.", "== is a relational operator: it checks whether two values are equal.", "== returns True or False.", "After x = 5: print(x == 5) displays True and print(x == 8) displays False.",
+          "x = 5 (stores)    x == 5 → True (compares)",
+        ],
         syntax: "x = 5\nprint(x == 5)\nprint(x == 8)\n\n# Output\n# True\n# False",
         syntaxLabel: EXAMPLE,
         comparisons: [
@@ -75,12 +76,11 @@ export const pyopsTopics: Topic[] = [
       {
         id: "py-op-bodmas",
         title: "BODMAS and brackets",
-        summary: "Brackets first, then / and * left to right, then + and - left to right.",
+        summary: "Brackets first, then × and ÷, then + and −, left to right.",
         demo: "py-op-bodmas",
         definition: {
           term: "BODMAS",
           text: "BODMAS stands for Brackets, Orders (powers), Division and Multiplication, Addition and Subtraction. Python follows this order when it evaluates an expression. Division and multiplication have equal priority and are done from left to right; addition and subtraction are also done from left to right. The / operator always gives a float.",
-          syntax: "18 / 3 * 2 + 1 → 13.0     18 / (3 * 2) + 1 → 4.0",
         },
         memory: [
           "Brackets, Orders (powers), Division and Multiplication, Addition and Subtraction.",
@@ -88,6 +88,7 @@ export const pyopsTopics: Topic[] = [
           "Addition and subtraction: also left to right.",
           "18 / 3 * 2 + 1: 18 / 3 = 6.0, 6.0 * 2 = 12.0, 12.0 + 1 = 13.0.",
           "18 / (3 * 2) + 1: 3 * 2 = 6, 18 / 6 = 3.0, 3.0 + 1 = 4.0.",
+          "18 / 3 * 2 + 1 → 13.0     18 / (3 * 2) + 1 → 4.0",
         ],
         syntax: "print(18 / 3 * 2 + 1)\nprint(18 / (3 * 2) + 1)\n\n# Output\n# 13.0\n# 4.0",
         syntaxLabel: EXAMPLE,
@@ -109,12 +110,11 @@ export const pyopsTopics: Topic[] = [
       {
         id: "py-op-prec",
         title: "Operator precedence with **, //, %",
-        summary: "Brackets, then **, then * / // % left to right, then + - left to right.",
+        summary: "Brackets, then powers, then × ÷ // %, then + and −.",
         demo: "py-op-prec",
         definition: {
           term: "Order of operations",
           text: "Python follows a fixed order of operations (like BODMAS): brackets first, then powers **, then *, /, // and % (equal priority, left to right), and finally + and - (left to right).",
-          syntax: "( )  →  **  →  * / // %  →  + -",
         },
         memory: [
           "Brackets first, then powers **.",
@@ -122,6 +122,7 @@ export const pyopsTopics: Topic[] = [
           "Finally + and -: left to right.",
           "2 + 3 ** 2 * 4 // 5 - 1 gives 8.",
           "20 % 6 + 10 / 4 gives 4.5.",
+          "( )  →  **  →  * / // %  →  + -",
         ],
         syntax: "print(2 + 3 ** 2 * 4 // 5 - 1)\nprint(20 % 6 + 10 / 4)\n\n# Output\n# 8\n# 4.5",
         syntaxLabel: EXAMPLE,
@@ -143,7 +144,7 @@ export const pyopsTopics: Topic[] = [
       {
         id: "py-op-rel",
         title: "Relational operators",
-        summary: "Six operators compare two values. Each one gives True or False.",
+        summary: "A comparison is a yes/no question: the answer is True or False.",
         demo: "py-op-rel",
         definition: {
           term: "Relational operators",
@@ -179,7 +180,7 @@ export const pyopsTopics: Topic[] = [
       {
         id: "py-op-bill",
         title: "Bill split with /, // and %",
-        summary: "Exact share with /, whole-rupee share with //, left over with %.",
+        summary: "/ gives the exact share, // the whole rupees, % what is left over.",
         demo: "py-op-bill",
         definition: {
           term: "Splitting with /, // and %",

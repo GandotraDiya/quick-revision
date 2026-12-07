@@ -13,7 +13,7 @@ export const pynestedTopics: Topic[] = [
       {
         id: "py-ns-block",
         title: "Nested conditional block",
-        summary: "An if/else written inside another if/else, indented one level more.",
+        summary: "An if inside an if: a second question asked only after the first.",
         demo: "py-ns-block",
         definition: {
           term: "Nested conditional block",
@@ -46,7 +46,7 @@ export const pynestedTopics: Topic[] = [
       {
         id: "py-ns-sign",
         title: "Nested if for sign and parity",
-        summary: "The outer if asks 'positive?'; the inner if asks 'even?' only for positive numbers.",
+        summary: "First ask “positive?”, then ask “even?” only for positive numbers.",
         demo: "py-ns-sign",
         definition: {
           term: "Outer and inner decisions",
@@ -78,7 +78,7 @@ export const pynestedTopics: Topic[] = [
       {
         id: "py-ns-trace",
         title: "Tracing nested conditionals",
-        summary: "Check the outer condition first. If it is False, the whole inner if–else is skipped.",
+        summary: "If the outer question says no, the inner one is never asked.",
         demo: "py-ns-trace",
         definition: {
           term: "Tracing",
@@ -110,7 +110,7 @@ export const pynestedTopics: Topic[] = [
       {
         id: "py-ns-and",
         title: "Nested if vs the and operator",
-        summary: "Nested ifs can say exactly what went wrong. and is shorter but only says Login failed.",
+        summary: "Nested ifs can say what went wrong; and just says “failed”.",
         demo: "py-ns-and",
         definition: {
           term: "Nested if or and",
@@ -144,12 +144,11 @@ export const pynestedTopics: Topic[] = [
       {
         id: "py-ns-leap",
         title: "Leap year with nested conditionals",
-        summary: "Check % 4, then % 100 only if needed, then % 400 only if needed.",
+        summary: "Divisible by 4? Then check 100. Then check 400.",
         demo: "py-ns-leap",
         definition: {
           term: "Leap year rules",
           text: "A leap year has 366 days. If the year is not divisible by 4, it is not a leap year. If it is divisible by 4 but not by 100, it is a leap year. If it is divisible by 100, it is a leap year only if it is also divisible by 400.",
-          syntax: "% 4 → % 100 → % 400",
         },
         memory: [
           "Not divisible by 4 → not a leap year.",
@@ -157,6 +156,7 @@ export const pynestedTopics: Topic[] = [
           "Divisible by 100 → leap year only if also divisible by 400.",
           "The checks depend on each other, so they are nested.",
           "1900 → Not a leap year; 2000 → Leap year; 2024 → Leap year; 2023 → Not a leap year.",
+          "% 4 → % 100 → % 400",
         ],
         syntax:
           'year = int(input())     # user types 1900\nif year % 4 == 0:\n    if year % 100 == 0:\n        if year % 400 == 0:\n            print("Leap year")\n        else:\n            print("Not a leap year")\n    else:\n        print("Leap year")\nelse:\n    print("Not a leap year")',

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { TopicId } from "../types";
 import { Avatar, CAST, PLACE_LABEL, PlaceArt, Prop, type CastId, type Mood, type Place } from "./enCast";
 import { canSpeak, readSoundPref, speak, stopSpeech, writeSoundPref } from "./enVoice";
@@ -425,6 +425,7 @@ export function ScenePlayer({
   challenges,
   startProp,
   voice = true,
+  extra,
 }: {
   topicId: TopicId;
   conceptId: string;
@@ -440,6 +441,8 @@ export function ScenePlayer({
   startProp?: string;
   /** Offer the 🔊 Sound toggle (on for every English scene; pass false to hide it): lines are read aloud with the browser's built-in speech. */
   voice?: boolean;
+  /** Optional hands-on panel shown between the scene and the practice (not used by the JOY English scenes). */
+  extra?: ReactNode;
 }) {
   const asks = script.filter((b): b is Extract<Beat, { ask: CastId }> => "ask" in b);
   const [answers, setAnswers] = useState<(number | null)[]>(() => asks.map(() => null));
@@ -822,6 +825,7 @@ export function ScenePlayer({
           </div>
         </div>
       </section>
+      {extra}
       <PracticeDock topicId={topicId} conceptId={conceptId} revealed={answered > 0} items={challenges} />
     </>
   );

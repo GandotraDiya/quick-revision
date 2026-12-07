@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import { DragCheck, type DragOption, type DragSlot } from "../components/DragCheck";
+import { subjectOfTopic } from "../data/catalog";
+import { challengeKey, recordAttempt, useAttempts, type SavedAttempt } from "../lib/attempts";
 import { revisedKey, saveChallenges, useChallenges } from "../progress";
 import type { TopicId } from "../types";
 import { Celebrate } from "./shared/Picture";
@@ -573,7 +575,7 @@ function LockedResult({ ok, explain }: { ok: boolean; explain: string }) {
   );
 }
 
-function SpotItem({ item, onResult }: { item: Extract<Challenge, { kind: "spot" }>; onResult: (ok: boolean) => void }) {
+function SpotItem({ item, onResult }: { item: Extract<Challenge, { kind: "spot" }>; onResult: (ok: boolean, chosen: string) => void }) {
   const [chosen, setChosen] = useState<Set<number>>(new Set());
   const [checked, setChecked] = useState(false);
   const ok = chosen.size === item.targets.length && item.targets.every((index) => chosen.has(index));
@@ -614,7 +616,13 @@ function SpotItem({ item, onResult }: { item: Extract<Challenge, { kind: "spot" 
           disabled={chosen.size === 0}
           onClick={() => {
             setChecked(true);
-            onResult(ok);
+            onResult(
+              ok,
+              [...chosen]
+                .sort((a, b) => a - b)
+                .map((index) => item.parts[index])
+                .join(" | "),
+            );
           }}
         >
           Check
@@ -624,7 +632,7 @@ function SpotItem({ item, onResult }: { item: Extract<Challenge, { kind: "spot" 
   );
 }
 
-function MatchItem({ item, onResult }: { item: Extract<Challenge, { kind: "match" }>; onResult: (ok: boolean | null) => void }) {
+function MatchItem({ item, onResult }: { item: Extract<Challenge, { kind: "match" }>; onResult: (ok: boolean | null, chosen: string) => void }) {
   const [score, setScore] = useState<number | null>(null);
   return (
     <>
@@ -633,12 +641,19 @@ function MatchItem({ item, onResult }: { item: Extract<Challenge, { kind: "match
         slots={item.slots}
         onSubmit={(correct, total) => {
           setScore(correct);
-          onResult(correct === total);
+          onResult(correct === total, `${correct} of ${total} matched`);
         }}
       />
       {score != null ? <Feedback ok={score === item.slots.length} text={item.explain} /> : null}
     </>
   );
+}
+
+/** The option index of a saved choice answer (null for spot and match items, or if the text is not found). */
+function pickOf(item: Challenge, attempt: SavedAttempt): number | null {
+  if (item.kind !== "choice") return null;
+  const index = item.options.indexOf(attempt.chosen);
+  return index >= 0 ? index : null;
 }
 
 /**
@@ -665,11 +680,26 @@ export function PracticeDock({
   const saved = useChallenges()[revisedKey(topicId, conceptId)];
   // One attempt only: a finished attempt from an earlier visit is shown again, locked.
   const restored = saved?.results && saved.results.length === items.length ? saved : null;
+  // The database is the source of truth: answers saved on any device lock the question here too.
+  const subjectId = subjectOfTopic(topicId).id;
+  const keys = items.map((_, index) => challengeKey(subjectId, topicId, conceptId, index));
+  const dbAttempts = useAttempts();
+  const [initial] = useState(() => {
+    const fromDb = keys.map((key) => dbAttempts.get(key) ?? null);
+    return {
+      results: items.map((_, index) => (fromDb[index] ? fromDb[index]!.is_correct : (restored?.results?.[index] ?? null))),
+      picks: items.map((item, index) => (fromDb[index] ? pickOf(item, fromDb[index]!) : (restored?.picks?.[index] ?? null))),
+    };
+  });
   const [open, setOpen] = useState(false);
   const [tried, setTried] = useState(false);
   const [step, setStep] = useState(0);
-  const [results, setResults] = useState<(boolean | null)[]>(() => restored?.results ?? items.map(() => null));
-  const [picks, setPicks] = useState<(number | null)[]>(() => restored?.picks ?? items.map(() => null));
+  const [results, setResults] = useState<(boolean | null)[]>(initial.results);
+  const [picks, setPicks] = useState<(number | null)[]>(initial.picks);
+  // Answered before this visit (or on another device): shown locked with the saved answer.
+  const [locked, setLocked] = useState<boolean[]>(() => initial.results.map((value) => value != null));
+  // Bumped to redraw an item with its saved answer when the database already had one.
+  const [revs, setRevs] = useState<number[]>(() => items.map(() => 0));
   const ref = useRef<HTMLElement>(null);
   const score = results.filter(Boolean).length;
   const answered = results.filter((value) => value != null).length;
@@ -699,10 +729,18 @@ export function PracticeDock({
     if (finished && !restored) saveChallenges(topicId, conceptId, score, items.length, results, picks);
   }, [finished, restored, score, topicId, conceptId, items.length, results, picks]);
 
-  function setResult(index: number, ok: boolean | null, pick: number | null = null) {
+  function setResult(index: number, ok: boolean | null, pick: number | null, chosen: string) {
     if (results[index] != null) return;
     setResults((current) => current.map((value, itemIndex) => (itemIndex === index ? ok : value)));
     setPicks((current) => current.map((value, itemIndex) => (itemIndex === index ? pick : value)));
+    void recordAttempt({ subjectId, topicId, conceptId, questionKey: keys[index], chosen, isCorrect: Boolean(ok) }).then(({ existing }) => {
+      if (!existing) return;
+      // Already answered on another device: show that saved answer instead.
+      setResults((current) => current.map((value, itemIndex) => (itemIndex === index ? existing.is_correct : value)));
+      setPicks((current) => current.map((value, itemIndex) => (itemIndex === index ? pickOf(items[index], existing) : value)));
+      setLocked((current) => current.map((value, itemIndex) => (itemIndex === index ? true : value)));
+      setRevs((current) => current.map((value, itemIndex) => (itemIndex === index ? value + 1 : value)));
+    });
   }
 
   return (
@@ -735,17 +773,17 @@ export function PracticeDock({
       </header>
       <div className="ai-try-body" hidden={!open}>
         {items.map((item, index) => (
-          <div key={index} hidden={step !== index} className="ai-try-item">
+          <div key={`${index}-${revs[index]}`} hidden={step !== index} className="ai-try-item">
             <p className="check-prompt">{item.prompt}</p>
-            {item.kind === "choice" ? (
-              <ChoiceItem item={item} initial={picks[index]} onResult={(ok, pick) => setResult(index, ok, pick)} />
-            ) : restored && results[index] != null ? (
+            {item.kind === "choice" && !(locked[index] && picks[index] == null) ? (
+              <ChoiceItem item={item} initial={picks[index]} onResult={(ok, pick) => setResult(index, ok, pick, item.options[pick])} />
+            ) : locked[index] && results[index] != null ? (
               <LockedResult ok={Boolean(results[index])} explain={item.explain} />
             ) : item.kind === "spot" ? (
-              <SpotItem item={item} onResult={(ok) => setResult(index, ok)} />
-            ) : (
-              <MatchItem item={item} onResult={(ok) => setResult(index, ok)} />
-            )}
+              <SpotItem item={item} onResult={(ok, chosen) => setResult(index, ok, null, chosen)} />
+            ) : item.kind === "match" ? (
+              <MatchItem item={item} onResult={(ok, chosen) => setResult(index, ok, null, chosen)} />
+            ) : null}
           </div>
         ))}
         <div className="ai-try-foot">

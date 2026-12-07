@@ -14,18 +14,18 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-variables",
         title: "Variables and the assignment operator",
-        summary: "A variable is a named container in memory. = puts the value on the right into the name on the left.",
+        summary: "A variable is a labelled box that holds a value.",
         demo: "py-variables",
         definition: {
           term: "Variable",
           text: "A variable is a named container that stores a value in the computer's memory so that it can be used later in the program. A value is stored in a variable using the assignment operator =: the variable name goes on the left and the value on the right.",
-          syntax: "name = value",
         },
         memory: [
           "A variable is a named container that stores a value in the computer's memory.",
           "The assignment operator = stores the value on its right in the variable named on its left.",
           "age = 18 creates a variable named age that holds 18; print(age) displays 18.",
           "Python decides the data type automatically from the value.",
+          "name = value",
         ],
         syntax: "age = 18\nprint(age)\n\n# Output\n# 18",
         syntaxLabel: EXAMPLE,
@@ -48,7 +48,7 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-naming",
         title: "Variable naming rules",
-        summary: "Start with a letter or _, use only letters, digits and _, no keywords. Case matters.",
+        summary: "Start with a letter or _, never a digit, and watch capital letters.",
         demo: "py-naming",
         definition: {
           term: "Naming rules",
@@ -84,12 +84,11 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-why",
         title: "Data types and why they matter",
-        summary: "Every value has a data type, and the data type decides how the value can be used.",
+        summary: "The type decides what you can do: numbers add, text joins.",
         demo: "py-why",
         definition: {
           term: "Data type",
           text: "A data type tells Python what kind of value is stored: text (str), whole number (int), decimal number (float) or True/False (bool). Every value in Python has an associated data type, and the data type decides how the value can be used in a program.",
-          syntax: '5 + 3 → 8     "5" + 3 → TypeError',
         },
         memory: [
           "A data type tells Python what kind of value is stored.",
@@ -97,6 +96,7 @@ export const pyvarsTopics: Topic[] = [
           "Every value has an associated data type.",
           "Mathematical operations work on Integer and Float values, but not directly on Strings.",
           '5 + 3 gives 8, but "5" + 3 gives a TypeError.',
+          '5 + 3 → 8     "5" + 3 → TypeError',
         ],
         syntax: 'print(5 + 3)     # 8\nprint("5" + 3)   # TypeError',
         syntaxLabel: EXAMPLE,
@@ -118,7 +118,7 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-four",
         title: "The four common data types",
-        summary: "String, Integer, Float and Boolean: what each stores and how it is written.",
+        summary: "Text, whole numbers, decimals and True/False: the four everyday types.",
         demo: "py-four",
         definition: {
           term: "str, int, float, bool",
@@ -154,12 +154,11 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-typeof",
         title: "Identifying data types with type()",
-        summary: "Python decides the type from how a value is written. type() shows it.",
+        summary: "Quotes make anything text, even \"45\". type() tells you which.",
         demo: "py-typeof",
         definition: {
           term: "type()",
           text: "Python decides the data type of a value from the way it is written. Quotes make a value a string, even if it looks like a number or a Boolean. The type() function shows the data type of any value.",
-          syntax: "print(type(45))  →  <class 'int'>",
         },
         memory: [
           '"45" is str: it is enclosed in quotes.',
@@ -167,6 +166,7 @@ export const pyvarsTopics: Topic[] = [
           "45.0 is float: it has a decimal point, even though the decimal part is 0.",
           "True is bool; \"True\" is str because the quotes make it text.",
           "-7 is int: negative whole numbers are also integers.",
+          "print(type(45))  →  <class 'int'>",
         ],
         syntax: 'print(type("45"))\nprint(type(45))\nprint(type(45.0))\nprint(type(True))\nprint(type("True"))\nprint(type(-7))',
         syntaxLabel: EXAMPLE,
@@ -191,7 +191,7 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-reassign",
         title: "Reassigning variables",
-        summary: "A new value replaces the old one. The right side is worked out first.",
+        summary: "A new value throws the old one out of the box.",
         demo: "py-reassign",
         definition: {
           term: "Reassignment",
@@ -225,12 +225,11 @@ export const pyvarsTopics: Topic[] = [
       {
         id: "py-usage",
         title: "How the data type decides usage",
-        summary: "The same + adds numbers but joins strings. Mixing a string and a number gives a TypeError.",
+        summary: "Same + sign: numbers add, text joins, mixing them breaks.",
         demo: "py-usage",
         definition: {
           term: "+ and data types",
           text: "int and float values can be added, subtracted, multiplied and divided. A str value cannot be added to a number; with two strings, the + operator joins them instead of adding. So the same + symbol behaves differently depending on the data type, and using a value with the wrong type causes an error such as TypeError.",
-          syntax: '"10" + "5" → 105    10 + 5 → 15    "10" + 5 → TypeError',
         },
         memory: [
           "int and float values can be added, subtracted, multiplied and divided.",
@@ -238,6 +237,7 @@ export const pyvarsTopics: Topic[] = [
           "10 + 5 gives 15: two numbers are added.",
           '"10" + 5 stops the program with a TypeError.',
           "age + 2 gives 20 and height * 2 gives 10.8: numbers support arithmetic.",
+          '"10" + "5" → 105    10 + 5 → 15    "10" + 5 → TypeError',
         ],
         syntax: 'print("10" + "5", 10 + 5)\n\n# Output\n# 105 15',
         syntaxLabel: EXAMPLE,

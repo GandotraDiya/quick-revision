@@ -13,12 +13,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-node",
         title: "Singly linked list and nodes",
-        summary: "A chain of nodes that keeps its order with pointers, not memory positions. Each node holds data and a next pointer; head is the only way in, and the last node points to NULL to mark the end.",
+        summary: "Like a treasure hunt: each clue points to the next one.",
         demo: "daa-l-node",
         definition: {
           term: "Singly linked list",
           text: "A singly linked list is a chain of nodes where each node has data and a next pointer to the following node; the first node is the head and the last points to NULL. Because the order is stored in the pointers, nodes can live anywhere in memory, and changing the order means changing arrows, not moving data. The price is that there is no index: to reach a node you must follow next from the head.",
-          syntax: "head → [10 | •] → [20 | •] → [30 | NULL]",
         },
         memory: [
           "Complexity: reaching the k-th node means walking k steps from the head, O(n) in the worst case.",
@@ -35,7 +34,7 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-array",
         title: "Array vs linked list",
-        summary: "An array is one continuous block with O(1) access by index. A linked list is nodes joined by pointers: O(n) to reach a node, but O(1) to insert at the beginning.",
+        summary: "Array: jump straight to any seat. List: walk from the start.",
         demo: "daa-l-array",
         definition: {
           term: "Array vs linked list",
@@ -66,12 +65,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-insert",
         title: "Insertion: at the beginning, after position p",
-        summary: "Inserting is re-pointing two arrows: first the new node's next, then the arrow into it. At the beginning: newNode.next = head, head = newNode, O(1). After position p: walk to the p-th node first, so O(p).",
+        summary: "Point the new node first, then link it in.",
         demo: "daa-l-insert",
         definition: {
           term: "Insertion",
           text: "To insert at the beginning, the new node points to the old first node and then becomes the head; no traversal is needed. To insert after position p, walk to the p-th node (cur), set newNode.next = cur.next, then cur.next = newNode. The new node's own arrow is always set first, because the arrow being redirected is the only link to the rest of the list. The walk is the only costly part; the linking is O(1).",
-          syntax: "newNode.next = cur.next; cur.next = newNode",
         },
         deeper:
           "Why the order of the two assignments matters: if cur.next = newNode ran first, cur's old next node would have no pointer to it any more, so newNode.next = cur.next would just make the new node point to itself and the rest of the list would be lost. Setting newNode.next first means that for a moment two arrows point to the same node, which is harmless. Why “Invalid position”: if cur becomes NULL while walking, the list has fewer than p nodes; reading cur.next then would follow a NULL pointer and crash, so the algorithm checks and stops. Compared with an array, a list never shifts elements, but it cannot jump to position p either; insertion at the end is O(n) unless a tail pointer is kept.",
@@ -81,6 +79,7 @@ export const dlistsTopics: Topic[] = [
           "10 → 20 → 30, insert 25 after position 2: 25.next = 30; 20.next = 25 → 10 → 20 → 25 → 30.",
           "Order matters: set newNode.next first, then cur.next, or the rest of the list is lost.",
           "Inserting at the end without a tail pointer is O(n).",
+          "newNode.next = cur.next; cur.next = newNode",
         ],
         syntax: "newNode = create node\nnewNode.data = x\nnewNode.next = head\nhead = newNode\n\ncur = head\nfor i = 1 to p-1:\n    if cur == NULL: break\n    cur = cur.next\nif cur == NULL: print \"Invalid position\"; return\nnewNode.data = x\nnewNode.next = cur.next\ncur.next = newNode",
         syntaxLabel: PSEUDO,
@@ -102,12 +101,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-delete",
         title: "Deletion: at position p, last node",
-        summary: "To delete a node, change the one arrow that points to it so it skips the node. That arrow belongs to the node before it, so walk there (a singly linked list cannot step back). Position 1 is special because its arrow is head itself.",
+        summary: "To remove a node, make the one before it skip over it.",
         demo: "daa-l-delete",
         definition: {
           term: "Deletion",
           text: "A node is removed by making the arrow into it skip over it. That arrow is the next pointer of the node before it, so walk to the node just before position p and set prev.next = prev.next.next. Position 1 has no node before it; the arrow into it is head, so head = head.next. To delete the last node, walk to the second-last node (cur.next.next is NULL) and set cur.next = NULL.",
-          syntax: "prev.next = prev.next.next",
         },
         deeper:
           "Why stop one node early: in a singly linked list you can only move forwards. If you walked onto the node to delete, you would have no way back to the node whose arrow must change. So the walk stops at prev (or at the second-last node for delete-last, by looking two nodes ahead). Why the rest of the list survives: prev.next.next is the deleted node's old next, so everything after it is still reachable. Why the checks: an empty list, p beyond the length, or a one-node list would otherwise make the code follow a NULL pointer. Cost: the unlink is O(1), but the walk is O(p), and for the last node O(n). In C, the unlinked node should also be freed.",
@@ -140,12 +138,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-traverse",
         title: "Traversal: search, count, print in reverse",
-        summary: "A list can only be read in order, so every traversal walks from the head with cur until NULL. Search can stop at the first match; count must see every node; recursion prints the list backwards by printing on the way back from NULL, without touching the links.",
+        summary: "You can only walk forward from the head, one node at a time.",
         demo: "daa-l-traverse",
         definition: {
           term: "Traversal",
           text: "Visit nodes from the head by following next pointers until NULL; there is no other way to reach them. Search stops at the first node equal to x and returns its position, or −1 after reaching NULL. Count cannot stop early, since a later node might also match. The recursive print first prints the rest of the list backwards and then prints the current node, so the call stack remembers the nodes on the way down and prints them on the way back up.",
-          syntax: "cur = head; while cur != NULL: …; cur = cur.next",
         },
         deeper:
           "Why printReverse is correct (induction on the length): for an empty list (NULL) it prints nothing, which is right. For a list starting at node, assume printReverse(node.next) prints all later nodes in reverse; printing node.data after that puts node last, which is exactly the reverse order. Why search cannot use binary search even on a sorted list: binary search needs to jump to the middle in O(1), but a list needs about n/2 steps to get there. Cost: search is 1 step in the best case and n in the worst, O(n); count is always exactly n steps; printReverse is O(n) time and O(n) stack space, one waiting call per node, so very long lists can overflow the stack.",
@@ -154,6 +151,7 @@ export const dlistsTopics: Topic[] = [
           "Search 8 → 3 → 6 → 2: x = 6 → returns 3; x = 9 → returns −1.",
           "Count 4 → 7 → 4 → 1 → 4 with x = 4 → returns 3.",
           "printReverse on 1 → 2 → 3 prints 3 2 1, and the list stays 1 → 2 → 3.",
+          "cur = head; while cur != NULL: …; cur = cur.next",
         ],
         syntax: "pos = 1; cur = head\nwhile cur != NULL:\n    if cur.data == x: return pos\n    pos = pos + 1\n    cur = cur.next\nreturn -1\n\nprintReverse(node):\n    if node == NULL: return\n    printReverse(node.next)\n    print node.data",
         syntaxLabel: PSEUDO,
@@ -175,12 +173,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-reverse",
         title: "Reversing a list",
-        summary: "Reverse without moving any data: walk once and turn every next pointer backwards. prev heads the part already reversed, cur heads the part still to do, and nxt saves that part before cur's arrow is flipped. At the end, head = prev. O(n) time, O(1) space.",
+        summary: "Walk once and turn every arrow to point backwards.",
         demo: "daa-l-reverse",
         definition: {
           term: "Iterative reversal",
           text: "Walk through the list once and turn every next pointer backwards, keeping three pointers. prev is the first node of the already-reversed part, cur is the first node still to be reversed, and nxt saves cur.next before it is overwritten, because after the flip it is the only link to the rest of the list. Each step moves one node from the “to do” part to the reversed part.",
-          syntax: "nxt = cur.next; cur.next = prev; prev = cur; cur = nxt",
         },
         deeper:
           "Correctness by invariant: before each loop, the nodes already visited form a reversed list headed by prev (ending in NULL), and the unvisited nodes form the original list headed by cur. One iteration flips cur's arrow onto prev, so cur joins the reversed part; then prev and cur both move one step, and the invariant holds again. At the start the reversed part is empty (prev = NULL). When cur becomes NULL the unvisited part is empty, so the whole list is reversed and prev is its first node, which is why head = prev and not cur. Cost: each node is handled once with four assignments, O(n) time, and only three pointers are used, O(1) extra space. A recursive reversal is also O(n) time but uses O(n) stack space.",
@@ -189,6 +186,7 @@ export const dlistsTopics: Topic[] = [
           "1 → 2 → 3: after the loop 3 → 2 → 1 and head = 3.",
           "Save nxt first; otherwise the rest of the list is lost when cur.next changes.",
           "The loop ends when cur is NULL; prev is then the new head.",
+          "nxt = cur.next; cur.next = prev; prev = cur; cur = nxt",
         ],
         syntax: "prev = NULL; cur = head\nwhile cur != NULL:\n    nxt = cur.next\n    cur.next = prev\n    prev = cur\n    cur = nxt\nhead = prev",
         syntaxLabel: PSEUDO,
@@ -198,12 +196,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-slowfast",
         title: "Slow and fast pointers: middle node, Floyd's cycle detection",
-        summary: "slow moves 1 node and fast moves 2, so fast is always twice as far along. When fast reaches the end, slow has gone half way: the middle. If there is a cycle, fast never reaches an end and gains one node per step, so it must catch slow.",
+        summary: "One walks, one runs: when the runner finishes, the walker is halfway.",
         demo: "daa-l-slowfast",
         definition: {
           term: "Floyd's method",
           text: "Move slow one step and fast two steps. Middle node: after k steps slow is at index k and fast at 2k, so when fast reaches the end, slow is at the middle, found in one pass without knowing the length. Cycle detection: if there is no cycle, fast reaches NULL first. If there is a cycle, both pointers end up inside it, and fast gains exactly one node on slow every step, so the gap shrinks to 0 and they must meet.",
-          syntax: "slow = slow.next; fast = fast.next.next",
         },
         deeper:
           "Why fast cannot jump over slow: inside the cycle, measure the gap as the number of steps fast needs to reach slow going forwards. Each step slow moves 1 and fast moves 2, so the gap drops by exactly 1. It goes g, g − 1, …, 1, 0, so it must hit 0, and because the gap is less than the cycle length when slow enters, they meet before slow completes one lap. Without a cycle, fast is always ahead of slow and reaches NULL, so the method returns false. Cost: O(n) time and O(1) extra space. The naive method stores every visited node in a set and checks for a repeat, which is also O(n) time but needs O(n) extra space. For the middle of an even-length list, this loop returns the second of the two middle nodes.",
@@ -213,6 +210,7 @@ export const dlistsTopics: Topic[] = [
           "Even list 1 → 2 → 3 → 4 returns 3 (the second middle).",
           "1 → 2 → 3 → 4 → back to 2: slow 2, 3, 4 and fast 3, 2, 4 → they meet at 4.",
           "Only O(1) extra memory, unlike storing visited nodes.",
+          "slow = slow.next; fast = fast.next.next",
         ],
         syntax: "slow = head; fast = head\nwhile fast != NULL and fast.next != NULL:\n    slow = slow.next\n    fast = fast.next.next\n    if slow == fast: return true\nreturn false",
         syntaxLabel: PSEUDO,
@@ -234,12 +232,11 @@ export const dlistsTopics: Topic[] = [
       {
         id: "daa-l-merge",
         title: "Common elements of two sorted lists (dummy node)",
-        summary: "Find the values common to two sorted lists by walking them together. Equal values go to the result; otherwise the smaller value moves on, because it is smaller than everything left in the other list. A dummy node starts the result so the first node needs no special case. O(m + n).",
+        summary: "Walk both sorted lists together; move on from the smaller value.",
         demo: "daa-l-merge",
         definition: {
           term: "Dummy node",
           text: "A dummy node is a spare first node of the result list that holds no real data. tail starts at it, every result node is attached with tail.next = new node, and dummy.next is returned. Without it, adding the first node would need separate code (the result's head is still NULL); with it, the first node is attached exactly like every other one.",
-          syntax: "dummy = new node; tail = dummy … return dummy.next",
         },
         deeper:
           "Why moving the smaller value is safe: if l1.data < l2.data, every value still in l2 is at least l2.data (l2 is sorted), so l1.data cannot appear in l2 and can be skipped; the same holds the other way round. Equal values are common, so they are copied once and both pointers move on. When either list runs out, nothing left in the other list can be common. So every common value is found, in sorted order. Cost: every step moves at least one pointer, so there are at most m + n steps: O(m + n) time, compared with O(m·n) for checking every pair. The same dummy-and-tail pattern is used to merge two sorted lists into one.",
@@ -249,6 +246,7 @@ export const dlistsTopics: Topic[] = [
           "l1 = 1 → 3 → 5 → 7, l2 = 3 → 4 → 7 → 9 → result 3 → 7.",
           "Equal: copy the value, move both lists. Not equal: move the list with the smaller value.",
           "Return dummy.next, not dummy.",
+          "dummy = new node; tail = dummy … return dummy.next",
         ],
         syntax: "dummy = new node; tail = dummy\nwhile l1 != NULL and l2 != NULL:\n    if l1.data == l2.data:\n        tail.next = new node(l1.data); tail = tail.next\n        l1 = l1.next; l2 = l2.next\n    else if l1.data < l2.data: l1 = l1.next\n    else: l2 = l2.next\nreturn dummy.next",
         syntaxLabel: PSEUDO,

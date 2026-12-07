@@ -15,7 +15,7 @@ export const ensvaTopics: Topic[] = [
       {
         id: "en-sva-basic",
         title: "The basic rule",
-        summary: "A singular subject takes a singular verb; a plural subject takes a plural verb.",
+        summary: "One person: verb with -s. Many people: no -s.",
         demo: "en-sva-basic",
         definition: {
           term: "Subject-verb agreement",
@@ -45,18 +45,18 @@ export const ensvaTopics: Topic[] = [
       {
         id: "en-sva-nearer",
         title: "neither/nor, either/or: the nearer subject",
-        summary: "With neither … nor and either … or, the verb agrees with the subject nearer to it.",
+        summary: "With neither … nor, look at the closest subject.",
         demo: "en-sva-nearer",
         definition: {
           term: "The nearer subject",
           text: "With neither … nor, the verb agrees with the subject nearer to it. Either … or / neither … nor: the verb agrees with the subject nearer to it.",
-          syntax: "Neither the teacher nor the students were late. · Neither the students nor the teacher was late.",
         },
         memory: [
           "Find the subject just before the verb (the nearer one).",
           "Neither the teacher nor the students were late: students is plural → were.",
           "Neither the students nor the teacher was late: teacher is singular → was.",
           "Either Ravi or his friends have the keys: friends is plural → have.",
+          "Neither the teacher nor the students were late. · Neither the students nor the teacher was late.",
         ],
         syntax: "Neither A nor B + verb   → the verb agrees with B\nEither A or B + verb     → the verb agrees with B",
         syntaxLabel: PATTERN,
@@ -80,7 +80,7 @@ export const ensvaTopics: Topic[] = [
       {
         id: "en-sva-each",
         title: "Each / every and subjects joined by and",
-        summary: "Each and every make the subject singular. Two subjects joined by and make a plural subject.",
+        summary: "Each and every mean one at a time, so use a singular verb.",
         demo: "en-sva-each",
         definition: {
           term: "Each / every and “and”",
@@ -114,7 +114,7 @@ export const ensvaTopics: Topic[] = [
       {
         id: "en-sva-special",
         title: "Special subjects: collective nouns and -s words",
-        summary: "Collective nouns acting as one unit, subject names like Mathematics, and news all take a singular verb.",
+        summary: "Team, news and Mathematics count as one, so use is / has.",
         demo: "en-sva-special",
         definition: {
           term: "Special subjects",
@@ -148,7 +148,7 @@ export const ensvaTopics: Topic[] = [
       {
         id: "en-sva-real",
         title: "Finding the real subject",
-        summary: "Ignore phrases starting with of, with or along with. The verb agrees with the real subject, not a nearby noun.",
+        summary: "Skip the “of …” words to find the real subject.",
         demo: "en-sva-real",
         definition: {
           term: "The real subject",
@@ -182,7 +182,7 @@ export const ensvaTopics: Topic[] = [
       {
         id: "en-sva-plural",
         title: "Changing singular to plural",
-        summary: "When the subject becomes plural, every linked verb loses its -s/-es, has becomes have, and he/his become they/their.",
+        summary: "Make the subject plural, and every linked word changes with it.",
         demo: "en-sva-plural",
         definition: {
           term: "Singular to plural",

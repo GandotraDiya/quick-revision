@@ -15,7 +15,7 @@ export const qdivTopics: Topic[] = [
       {
         id: "q-dv-rules",
         title: "Rules for 2, 3, 4, 8 and 9",
-        summary: "Split the number into a part that is surely a multiple of d and a small leftover. For 2, 4, 8 the leftover is the last 1, 2, 3 digits; for 3 and 9 it is the digit sum. Test only the leftover.",
+        summary: "Check only the small part that matters: last digits or the digit sum.",
         demo: "q-dv-rules",
         definition: {
           term: "Divisibility rules",
@@ -63,7 +63,7 @@ export const qdivTopics: Topic[] = [
       {
         id: "q-dv-eleven",
         title: "Rule for 11",
-        summary: "10 = 11 − 1, 100 = 99 + 1, 1000 = 1001 − 1: place values sit just above or below multiples of 11. So the leftover is (odd-position sum) − (even-position sum), counted from the right. It must be 0 or a multiple of 11.",
+        summary: "Add and subtract digits in turn; 0 or a multiple of 11 means yes.",
         demo: "q-dv-eleven",
         definition: {
           term: "Rule for 11",
@@ -79,7 +79,7 @@ export const qdivTopics: Topic[] = [
       {
         id: "q-dv-combined",
         title: "Combined rules: 6, 12 and the LCM",
-        summary: "Split the divisor too: 6 = 2 × 3 and 12 = 3 × 4 (co-prime parts), so both leftovers must be 0. A multiple of two numbers must be a multiple of their LCM.",
+        summary: "For 6, pass both the 2 test and the 3 test.",
         demo: "q-dv-combined",
         definition: {
           term: "Combined rules",
@@ -106,7 +106,7 @@ export const qdivTopics: Topic[] = [
       {
         id: "q-dv-missing",
         title: "Finding missing digits",
-        summary: "Each rule names a leftover that must be 0: for 4 the last two digits, for 9 the digit sum. Write each as a condition on the unknown digits and keep the pairs that pass both.",
+        summary: "Make both tests pass together to find the missing digits.",
         demo: "q-dv-missing",
         definition: {
           term: "Missing digits",
@@ -121,7 +121,7 @@ export const qdivTopics: Topic[] = [
       {
         id: "q-dv-1001",
         title: "The 1001 trick: abcabc",
-        summary: "Here there is no leftover at all: abcabc = abc × 1001, and 1001 = 7 × 11 × 13, so every such number is divisible by 7, 11 and 13.",
+        summary: "abcabc is abc × 1001, so 7, 11 and 13 always divide it.",
         demo: "q-dv-1001",
         definition: {
           term: "abcabc",
@@ -136,7 +136,7 @@ export const qdivTopics: Topic[] = [
       {
         id: "q-dv-least",
         title: "Least number to add or subtract",
-        summary: "Here the leftover is not 0. 7,894 = 7,866 + 28: the first part is a multiple of 9, so the digit sum 28 gives the remainder 1. Subtract the remainder, or add 9 − remainder.",
+        summary: "Find the remainder, then take it away or add what is missing.",
         demo: "q-dv-least",
         definition: {
           term: "Least number to add or subtract",

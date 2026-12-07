@@ -15,7 +15,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-prime",
         title: "Prime factorisation",
-        summary: "Keep dividing by the smallest prime until only primes are left, then group equal primes as powers. This list of prime powers is the menu every other question reads from.",
+        summary: "Break the number into primes first: every factor question starts here.",
         demo: "q-fc-prime",
         definition: {
           term: "Prime factorisation",
@@ -50,7 +50,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-two",
         title: "Why 2 is the only even prime",
-        summary: "An even number has 2 among its primes, so 2⁰ = 1 and 2¹ = 2 are factors. For 2 = 2¹ that is all: prime. Any even number greater than 2 also has itself, at least three factors, so it is composite.",
+        summary: "Every other even number has 2 as an extra factor, so only 2 is prime.",
         demo: "q-fc-two",
         definition: {
           term: "The only even prime",
@@ -65,7 +65,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-count",
         title: "Number of factors",
-        summary: "Count the picks. If N = pᵃ × qᵇ × rᶜ, the power of p has a + 1 choices (0 to a), and so on, so the number of factors is (a + 1)(b + 1)(c + 1).",
+        summary: "Add 1 to each power, then multiply.",
         demo: "q-fc-count",
         definition: {
           term: "Number of factors",
@@ -81,7 +81,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-oddeven",
         title: "Odd and even factors",
-        summary: "Same picks, one rule on the power of 2: odd factors pick 2⁰ only; even factors pick 2¹ upwards. The other primes keep all their choices.",
+        summary: "Odd factors take no 2; even factors take at least one 2.",
         demo: "q-fc-oddeven",
         definition: {
           term: "Odd and even factors",
@@ -108,7 +108,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-product",
         title: "Product of all factors",
-        summary: "Each pick f has a partner N/f that picks the rest of every power, so each pair multiplies to N. d factors make d/2 pairs, so the product of all factors is N^(d/2).",
+        summary: "Factors come in pairs, and each pair multiplies to N.",
         demo: "q-fc-product",
         definition: {
           term: "Product of factors",
@@ -123,7 +123,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-sum",
         title: "Sum of all factors",
-        summary: "Add the picks. One bracket per prime holds its choices: (1 + p + … + pᵃ)(1 + q + … + qᵇ)(1 + r + … + rᶜ). Multiplying out takes one term from each bracket, which makes every factor exactly once.",
+        summary: "One bracket for each prime, then multiply the brackets.",
         demo: "q-fc-sum",
         definition: {
           term: "Sum of factors",
@@ -138,7 +138,7 @@ export const qfactorsTopics: Topic[] = [
       {
         id: "q-fc-square",
         title: "Perfect-square factors",
-        summary: "Same picks, one rule: a perfect square has every prime to an even power, so each prime may pick only its even powers (0, 2, 4, …). Count those choices and multiply.",
+        summary: "Square factors use only the even powers of each prime.",
         demo: "q-fc-square",
         definition: {
           term: "Perfect-square factors",

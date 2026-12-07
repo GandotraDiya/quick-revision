@@ -27,7 +27,7 @@ export const enemailTopics: Topic[] = [
       {
         id: "en-em-parts",
         title: "Parts of a formal email",
-        summary: "Date, To, From, Subject, greeting, body, closing and sign-off, each on its own line.",
+        summary: "Every part on its own line, always in the same order.",
         demo: "en-em-parts",
         definition: {
           term: "Formal email",
@@ -60,18 +60,18 @@ export const enemailTopics: Topic[] = [
       {
         id: "en-em-subject",
         title: "Writing a subject line",
-        summary: "The short title of the email: short and specific (about 4–8 words) and stating the purpose.",
+        summary: "The subject line tells the reader why you are writing, in a few words.",
         demo: "en-em-subject",
         definition: {
           term: "Subject line",
           text: "A subject line is the short title of an email. It tells the reader the purpose of the email before they open it.",
-          syntax: "Request for Information about the Hostel Fee Refund Policy",
         },
         memory: [
           "Short and specific (about 4–8 words).",
           "Not vague like “Hello” or “Request”.",
           "States the main purpose clearly.",
           "Add Urgent only when the matter is truly urgent.",
+          "Request for Information about the Hostel Fee Refund Policy",
         ],
         syntax: "Purpose + what it is about (4–8 words)\nRequest for Leave on 20 and 21 October 2026\nUrgent: Project Server Down Before Client Demo",
         syntaxLabel: { heading: "Pattern", panel: "Subject line" },
@@ -94,7 +94,7 @@ export const enemailTopics: Topic[] = [
       {
         id: "en-em-request",
         title: "Request and enquiry emails",
-        summary: "Ask for information politely: introduce yourself, list the exact details you need, give a reason, and close asking for a reply.",
+        summary: "Say who you are, exactly what you need, and why.",
         demo: "en-em-request",
         definition: {
           term: "Request / enquiry email",
@@ -117,7 +117,7 @@ export const enemailTopics: Topic[] = [
       {
         id: "en-em-urgent",
         title: "Urgent support email",
-        summary: "Explain the problem exactly, the steps already tried and the impact, then request immediate resolution, politely.",
+        summary: "Say what broke, what you tried, and why it can’t wait.",
         demo: "en-em-urgent",
         definition: {
           term: "Urgent support email",
@@ -152,7 +152,7 @@ export const enemailTopics: Topic[] = [
       {
         id: "en-em-leave",
         title: "Leave request email",
-        summary: "Give the exact dates and the reason, and show responsibility by explaining how your work will be handled.",
+        summary: "Give the dates, the reason, and how your work will be covered.",
         demo: "en-em-leave",
         definition: {
           term: "Leave request email",
@@ -188,7 +188,7 @@ export const enemailTopics: Topic[] = [
       {
         id: "en-em-complaint",
         title: "Complaint email",
-        summary: "Report the problem firmly but politely, with what, where and since when, the impact, and a request with a date.",
+        summary: "Be firm but polite: what is wrong, since when, and what you want.",
         demo: "en-em-complaint",
         definition: {
           term: "Complaint email",

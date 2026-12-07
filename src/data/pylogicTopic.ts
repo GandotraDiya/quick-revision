@@ -26,14 +26,15 @@ export const pylogicTopics: Topic[] = [
       {
         id: "py-lg-and",
         title: "The and operator",
-        summary: "and gives True only when both sides are True.",
+        summary: "and needs both sides True, like needing both a ticket and an ID.",
         demo: "py-lg-and",
         definition: {
           term: "and",
           text: "The and operator returns True only when both conditions are True.",
-          syntax: "True and True → True     True and False → False",
         },
-        memory: ["and returns True only when both conditions are True.", "and gives True only when both values are True.", "True and False is False.", "and is used to join two conditions, such as a range check."],
+        memory: ["and returns True only when both conditions are True.", "and gives True only when both values are True.", "True and False is False.", "and is used to join two conditions, such as a range check.",
+          "True and True → True     True and False → False",
+        ],
         syntax: "print(True and True)\nprint(True and False)\n\n# Output\n# True\n# False",
         syntaxLabel: EXAMPLE,
         comparisons: [TRUTH_AND_OR],
@@ -44,14 +45,15 @@ export const pylogicTopics: Topic[] = [
       {
         id: "py-lg-or",
         title: "The or operator",
-        summary: "or gives True if at least one side is True. It is False only when both are False.",
+        summary: "One True side is enough for or to give True.",
         demo: "py-lg-or",
         definition: {
           term: "or",
           text: "The logical OR operator (or) combines two Boolean values or conditions. It returns True if at least one of the two values is True. It returns False only when both values are False.",
-          syntax: "True or False → True     False or False → False",
         },
-        memory: ["or combines two Boolean values or conditions.", "It returns True if at least one value is True.", "It returns False only when both values are False.", "True or False gives True; False or False gives False."],
+        memory: ["or combines two Boolean values or conditions.", "It returns True if at least one value is True.", "It returns False only when both values are False.", "True or False gives True; False or False gives False.",
+          "True or False → True     False or False → False",
+        ],
         syntax: "print(True or False)\nprint(False or False)\n\n# Output\n# True\n# False",
         syntaxLabel: EXAMPLE,
         comparisons: [TRUTH_AND_OR],
@@ -61,14 +63,15 @@ export const pylogicTopics: Topic[] = [
       {
         id: "py-lg-not",
         title: "The not operator",
-        summary: "not reverses one value: True becomes False and False becomes True.",
+        summary: "not flips the answer: yes becomes no, no becomes yes.",
         demo: "py-lg-not",
         definition: {
           term: "not",
           text: "The not operator reverses a Boolean value: True becomes False and False becomes True. It works on a single value or condition.",
-          syntax: "not True → False     not False → True",
         },
-        memory: ["not reverses a Boolean value.", "True becomes False and False becomes True.", "It works on a single value or condition.", "print(not (5 > 3)) displays False, because 5 > 3 is True."],
+        memory: ["not reverses a Boolean value.", "True becomes False and False becomes True.", "It works on a single value or condition.", "print(not (5 > 3)) displays False, because 5 > 3 is True.",
+          "not True → False     not False → True",
+        ],
         syntax: "print(not (5 > 3))\n\n# Output\n# False",
         syntaxLabel: EXAMPLE,
         comparisons: [
@@ -88,12 +91,11 @@ export const pylogicTopics: Topic[] = [
       {
         id: "py-lg-order",
         title: "Order of evaluation: not, and, or",
-        summary: "Brackets first, then comparisons, then not, then and, then or.",
+        summary: "Brackets, comparisons, then not, then and, then or.",
         demo: "py-lg-order",
         definition: {
           term: "Order of evaluation",
           text: "In a combined expression, Python first works out the relational comparisons, then applies the logical operators in this order: not first, then and, then or. Brackets are always evaluated first.",
-          syntax: "( )  →  comparisons  →  not  →  and  →  or",
         },
         memory: [
           "Brackets are always evaluated first.",
@@ -101,6 +103,7 @@ export const pylogicTopics: Topic[] = [
           "Then not, then and, then or.",
           "not False and True: not False is True; True and True is True.",
           "(a) (5 > 3) and (2 > 4) or not (10 == 10) gives False; (b) not (4 < 2) or 3 == 4 and 1 < 2 gives True.",
+          "( )  →  comparisons  →  not  →  and  →  or",
         ],
         syntax: "print(True and False)\nprint(False or True)\nprint(not False and True)\n\n# Output\n# False\n# True\n# True",
         syntaxLabel: EXAMPLE,
@@ -123,12 +126,11 @@ export const pylogicTopics: Topic[] = [
       {
         id: "py-lg-range",
         title: "Range check with and",
-        summary: "age >= 18 and age <= 60 is True only when both limits are met.",
+        summary: "Between two limits? Check both ends and join them with and.",
         demo: "py-lg-range",
         definition: {
           term: "Range check",
           text: "To check whether a value lies in a range, we join two relational conditions with and: the value must be at least the lower limit and at most the upper limit.",
-          syntax: "age >= 18 and age <= 60",
         },
         memory: [
           "First condition: age >= 18 (18 is included).",
@@ -156,12 +158,11 @@ export const pylogicTopics: Topic[] = [
       {
         id: "py-lg-library",
         title: "Combining and/or with brackets: the library rule",
-        summary: "has_id and (fee_paid or scholarship). The brackets make the or part go first.",
+        summary: "Put brackets round the or part so it is checked first.",
         demo: "py-lg-library",
         definition: {
           term: "Brackets with and/or",
           text: 'When a rule has both and and or, brackets are used to group the or part, because Python evaluates and before or. A relational check such as input() == "yes" turns a typed answer into a Boolean value.',
-          syntax: "has_id and (fee_paid or scholarship)",
         },
         memory: [
           "The rule: has_id and (fee_paid or scholarship).",

@@ -13,7 +13,7 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-pe",
         title: "Prompt engineering",
-        summary: "Clear, well-structured prompts get accurate, useful answers with less back-and-forth.",
+        summary: "A clear question gets a clear answer.",
         demo: "rc-pe",
         definition: {
           term: "Prompt engineering",
@@ -46,12 +46,11 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-framework",
         title: "RCATF framework",
-        summary: "Five parts give a prompt structure: Role, Context, Action/Task, Tone, Format.",
+        summary: "A five-part checklist so your prompt leaves nothing out.",
         demo: "rc-framework",
         definition: {
           term: "RCATF",
           text: "RCATF is a framework for writing structured prompts: Role, Context, Action/Task, Tone and Format. It tells the AI who to be, the situation, the task, the style and the layout.",
-          syntax: "Role · Context · Action/Task · Tone · Format",
         },
         memory: [
           'R – Role: the persona, e.g. "Act as a career counsellor."',
@@ -84,7 +83,7 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-acg",
         title: "Audience, constraints and goals",
-        summary: "Say who it is for, the limits and the purpose. The answer becomes shorter and more focused.",
+        summary: "Say who will read it, the limits and why: answers get sharper.",
         demo: "rc-acg",
         definition: {
           term: "Audience, constraints and goals",
@@ -117,7 +116,7 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-context",
         title: "Role of Context",
-        summary: "Context tells the AI who the output is for and under what conditions.",
+        summary: "Context is the background story; without it, answers stay general.",
         demo: "rc-context",
         definition: {
           term: "Context",
@@ -152,7 +151,7 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-roletone",
         title: "Role vs Tone",
-        summary: "Role changes what is said. Tone changes how it is said.",
+        summary: "Role changes what is said; tone changes how it sounds.",
         demo: "rc-roletone",
         definition: {
           term: "Role and Tone",
@@ -184,7 +183,7 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-weak",
         title: "Improving a weak prompt",
-        summary: "A weak prompt makes the AI guess. Add RCATF plus audience, constraints and goals.",
+        summary: "If you leave things out, the AI has to guess.",
         demo: "rc-weak",
         definition: {
           term: "Weak prompt",
@@ -222,7 +221,7 @@ export const rcatfTopics: Topic[] = [
       {
         id: "rc-template",
         title: "Prompt templates with placeholders",
-        summary: "Keep the fixed instructions; swap only the placeholders each time.",
+        summary: "Like a form: the printed parts stay, you fill in the blanks.",
         demo: "rc-template",
         definition: {
           term: "Prompt template",

@@ -15,7 +15,7 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-rational",
         title: "Rational and irrational numbers",
-        summary: "A rational number is p ÷ q for whole numbers p and q, so its long division must stop or repeat. An irrational number is not p ÷ q, so its decimal never ends and never repeats.",
+        summary: "If it can be a fraction, it is rational; π can’t, so it isn’t.",
         demo: "q-cl-rational",
         definition: {
           term: "Rational and irrational",
@@ -60,7 +60,7 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-decimals",
         title: "Terminating and repeating decimals",
-        summary: "Divide p by q and watch the remainders. Remainder 0 → the decimal stops. An old remainder comes back → a block repeats for ever. Both are rational.",
+        summary: "A decimal that stops or repeats always comes from a fraction.",
         demo: "q-cl-decimals",
         definition: {
           term: "Terminating and repeating",
@@ -94,7 +94,7 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-convert",
         title: "Repeating decimal to p/q",
-        summary: "Go backwards from the decimal to p ÷ q. Let x be the decimal, multiply by 10, 100 or 1000 (one zero per repeating digit), subtract so the repeating parts cancel, then solve.",
+        summary: "Multiply and subtract so the repeating tail disappears.",
         demo: "q-cl-convert",
         definition: {
           term: "Repeating decimal to fraction",
@@ -125,7 +125,7 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-prime",
         title: "Prime, composite and the number 1",
-        summary: "Test which whole numbers divide n with nothing left over. Exactly two (1 and n) → prime. More than two → composite. 1 has only one factor, so it is neither.",
+        summary: "Exactly two factors: prime. More: composite. 1 is neither.",
         demo: "q-cl-prime",
         definition: {
           term: "Prime and composite",
@@ -158,7 +158,7 @@ export const qclassTopics: Topic[] = [
       {
         id: "q-cl-coprime",
         title: "Co-prime numbers",
-        summary: "Test which numbers divide both. If only 1 does, their HCF is 1 and they are co-prime. They can both be composite.",
+        summary: "Co-prime numbers share no factor except 1, like 8 and 15.",
         demo: "q-cl-coprime",
         definition: {
           term: "Co-prime",

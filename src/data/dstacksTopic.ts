@@ -13,7 +13,7 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-lifo",
         title: "Stack vs queue: LIFO and FIFO",
-        summary: "A stack adds and removes at the same end, the top, so the newest item always leaves first: last in, first out. A queue adds at the rear and removes from the front, so the oldest item leaves first: first in, first out. Use a stack when the most recent thing must be handled first, and a queue when things must be served in arrival order.",
+        summary: "A stack is a pile of plates; a queue is a line at the counter.",
         demo: "daa-s-lifo",
         definition: {
           term: "Stack and queue",
@@ -46,18 +46,18 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-array",
         title: "Array stack, overflow and underflow",
-        summary: "A stack only ever touches its newest item, so an array plus one index is enough: top is the index of the last element, −1 when empty. Push on a full stack (top == MAX − 1) is overflow; pop on an empty stack (top == −1) is underflow. Both checks stop top from pointing outside the array.",
+        summary: "Push on a full stack overflows; pop on an empty one underflows.",
         demo: "daa-s-array",
         definition: {
           term: "Overflow and underflow",
           text: "Overflow: trying to push onto a full stack (array stack with top == MAX − 1); the next place, s[MAX], does not exist. Underflow: trying to pop from an empty stack (top == −1); there is no item to return.",
-          syntax: "full: top == MAX-1    empty: top == -1",
         },
         memory: [
           "Complexity: push, pop and peek are each O(1): one check and one change to top, and no element is ever moved.",
           "top starts at −1 because the number of items is top + 1. push does top = top + 1 then s[top] = x; pop reads s[top] then does top = top − 1.",
           "MAX = 2, push 1, push 2, push 3 → overflow on the third push.",
           "MAX = 3: push 5, push 8, pop, push 3, push 9 → [5, 3, 9], top = 2, peek returns 9.",
+          "full: top == MAX-1    empty: top == -1",
         ],
         syntax: 'push(x): if top == MAX-1: print "Overflow"; return\n         top = top + 1; s[top] = x\npop():   if top == -1: print "Underflow"; return\n         x = s[top]; top = top - 1; return x\npeek():  if top == -1: print "Stack empty"; return\n         return s[top]',
         syntaxLabel: PSEUDO,
@@ -81,7 +81,7 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-linked",
         title: "Linked-list stack and queue",
-        summary: "In a singly linked list the head is the only place you can add and remove in O(1), so a linked-list stack makes the head its top. A linked-list queue needs two ends: it enqueues at rear (reached directly through the rear pointer) and dequeues at front (the head). All operations are O(1) and there is no fixed size limit.",
+        summary: "Stack works at the head; queue adds at the back, removes at the front.",
         demo: "daa-s-linked",
         definition: {
           term: "Linked-list stack and queue",
@@ -117,12 +117,11 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-circular",
         title: "Circular queue",
-        summary: "In a plain array queue, dequeue leaves empty slots at the start that rear can never reach again. A circular queue treats the array as a ring: indexes wrap with % N, so freed slots are reused. front, rear and count track it: full when count == N, empty when count == 0, so all N slots can be used.",
+        summary: "At the end of the array, wrap round to the start, like a clock.",
         demo: "daa-s-circular",
         definition: {
           term: "Circular queue",
           text: "An array queue in which the slot after N − 1 is slot 0, so both front and rear move with (i + 1) % N. Keep front, rear and count. The queue is full when count == N and empty when count == 0. count is needed because front and rear alone are in the same position when the queue is empty and when it is full; without count, one slot must be left unused to tell the two apart.",
-          syntax: "rear = (rear + 1) % N",
         },
         memory: [
           "Complexity: each operation O(1): one check, one % and one array access; no element is shifted.",
@@ -140,7 +139,7 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-apps",
         title: "Applications: balanced brackets, postfix evaluation, infix to postfix",
-        summary: "A stack fits any problem where the most recent unfinished item must be finished first. Brackets: the last bracket opened must close first. Postfix: an operator uses the two most recent values (pop b then a, push a op b). Infix to postfix: an operator waits on the stack until no waiting operator should be applied before it.",
+        summary: "Whatever opened last must close first: that is a job for a stack.",
         demo: "daa-s-apps",
         definition: {
           term: "Stack applications",
@@ -175,7 +174,7 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-nse",
         title: "Next smaller element",
-        summary: "For each element, find the first smaller element to its right. Checking every pair is O(n²). Instead, scan left to right with a stack of indexes still waiting for an answer: a new value pops every larger index on top and becomes their answer. Indexes left at the end get −1. This is O(n).",
+        summary: "Waiting items sit on a stack until a smaller value answers them.",
         demo: "daa-s-nse",
         definition: {
           term: "Next smaller element",
@@ -197,12 +196,11 @@ export const dstacksTopics: Topic[] = [
       {
         id: "daa-s-two",
         title: "Stack using two queues, and max stack",
-        summary: "A stack from two queues does the reversing work during push: the new element goes into an empty queue and all older ones are moved behind it, so the newest is always at the front of q1. Push costs O(n) and pop O(1). A max stack keeps a second stack whose top is always the current maximum, because the history of maximums is itself LIFO, so getMax is O(1).",
+        summary: "A second stack remembers the current maximum at every moment.",
         demo: "daa-s-two",
         definition: {
           term: "Max stack",
           text: "A second stack keeps the current maximum on its top. It is pushed only when a value is ≥ the current max and popped when that value leaves the main stack. A smaller value can be skipped because the larger value below it cannot leave first, so it is never the maximum while it is in the stack.",
-          syntax: "getMax(): return maxStack.top",
         },
         memory: [
           "Complexity: max stack, all operations O(1), with up to O(n) extra space for maxStack. Two queues: push O(n) (every older element is moved once), pop O(1).",

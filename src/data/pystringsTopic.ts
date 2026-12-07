@@ -14,18 +14,18 @@ export const pystringsTopics: Topic[] = [
       {
         id: "py-st-type",
         title: "The String data type",
-        summary: "A string is a stream of characters inside single or double quotes.",
+        summary: "Anything inside quotes is text, even numbers and spaces.",
         demo: "py-st-type",
         definition: {
           term: "String",
           text: "A String is a stream of characters enclosed within single quotes ' ' or double quotes \" \". It can contain capital letters, small letters, digits, special characters and spaces.",
-          syntax: "'Hello World!'    \"some@example.com\"    \"1234\"",
         },
         memory: [
           "A string is a stream of characters inside single quotes ' ' or double quotes \" \".",
           "It can contain capital letters, small letters, digits, special characters and spaces.",
           "Example 1: 'Hello World!'. Example 2: \"some@example.com\".",
           "Even \"1234\" is a string, because it is inside quotes.",
+          "'Hello World!'    \"some@example.com\"    \"1234\"",
         ],
         syntax: "text = 'Hello World!'\nemail = \"some@example.com\"\ncode = \"1234\"\nprint(type(code))\n\n# Output\n# <class 'str'>",
         syntaxLabel: EXAMPLE,
@@ -47,12 +47,11 @@ export const pystringsTopics: Topic[] = [
       {
         id: "py-st-concat",
         title: "String concatenation with +",
-        summary: "+ joins strings into one string. No space is added automatically.",
+        summary: "+ glues text together, but you must add the spaces yourself.",
         demo: "py-st-concat",
         definition: {
           term: "Concatenation",
           text: "Concatenation means joining two or more strings into one string using the + operator. No space is added automatically; a space must be included inside the quotes if needed.",
-          syntax: '"Good" + " " + "Morning" → Good Morning',
         },
         memory: [
           "Concatenation: joining two or more strings into one using +.",
@@ -60,6 +59,7 @@ export const pystringsTopics: Topic[] = [
           "A space must be included inside the quotes if needed.",
           'print("Good" + " " + "Morning") displays Good Morning.',
           "Every space, dot and @ must be written inside quotes.",
+          '"Good" + " " + "Morning" → Good Morning',
         ],
         syntax: 'print("Good" + " " + "Morning")\n\n# Output\n# Good Morning',
         syntaxLabel: EXAMPLE,
@@ -81,17 +81,17 @@ export const pystringsTopics: Topic[] = [
       {
         id: "py-st-strint",
         title: "Joining a string and a number: TypeError and str()",
-        summary: "+ cannot join a string and an integer. Convert the number with str() first.",
+        summary: "Text and a number can’t be glued with +; use str() first.",
         demo: "py-st-strint",
         definition: {
           term: "str + int",
           text: '+ can join a string with another string, but not a string with an integer. Python stops with TypeError: can only concatenate str (not "int") to str. The fix is to convert the number with str().',
-          syntax: '"Age:" + 18 → TypeError     "Age:" + str(18) → joined',
         },
         memory: [
           'print("Age:" + 18) stops with TypeError: can only concatenate str (not "int") to str.',
           "+ can join a string with another string, but not a string with an integer.",
           'Fix: convert the number with str(): print("Age:" + str(18)).',
+          '"Age:" + 18 → TypeError     "Age:" + str(18) → joined',
         ],
         syntax: 'print("Age:" + 18)        # TypeError\nprint("Age:" + str(18))   # fixed',
         syntaxLabel: { heading: "Wrong and fixed", panel: "Python" },
@@ -112,12 +112,11 @@ export const pystringsTopics: Topic[] = [
       {
         id: "py-st-repeat",
         title: "String repetition with *",
-        summary: "A string * an integer repeats the string that many times.",
+        summary: "\"ha\" * 3 gives hahaha: text times a number repeats it.",
         demo: "py-st-repeat",
         definition: {
           term: "String repetition",
           text: "When * is used between a string and an integer, it repeats the string that many times. This is called string repetition. Combined with + (concatenation), it lets us build patterns around text without typing every symbol.",
-          syntax: '"# " * 2 → "# # "',
         },
         memory: [
           "string * integer repeats the string that many times.",
@@ -125,6 +124,7 @@ export const pystringsTopics: Topic[] = [
           '"# " * 2 gives "# # "; " #" * 2 gives " # #".',
           "Join left side + word + right side with +.",
           "Input Code gives # # Code # #; input Python gives # # Python # #.",
+          '"# " * 2 → "# # "',
         ],
         syntax: 'word = input()              # user types Code\nleft = "# " * 2\nright = " #" * 2\nresult = left + word + right\nprint(result)',
         syntaxLabel: PROGRAM,
@@ -147,7 +147,7 @@ export const pystringsTopics: Topic[] = [
       {
         id: "py-st-ops",
         title: "+ and * with numbers vs strings",
-        summary: "With numbers + adds and * multiplies. With strings + joins and * repeats.",
+        summary: "Same sign, different job: numbers do maths, text joins or repeats.",
         demo: "py-st-ops",
         definition: {
           term: "+ and * by data type",
@@ -181,7 +181,7 @@ export const pystringsTopics: Topic[] = [
       {
         id: "py-st-build",
         title: "Building strings: name and email",
-        summary: "Join input pieces with +. Every space, dot and @ goes inside quotes.",
+        summary: "Every space, dot and @ must be typed inside quotes.",
         demo: "py-st-build",
         definition: {
           term: "Building strings",

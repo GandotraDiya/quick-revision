@@ -14,12 +14,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-input",
         title: "The input() function",
-        summary: "input() waits for the user to type and press Enter. What it returns is always a string.",
+        summary: "Whatever the user types comes in as text, even numbers.",
         demo: "py-input",
         definition: {
           term: "input()",
           text: "input() pauses the program and waits for the user to type a value and press Enter. The typed value is returned, so it can be stored in a variable. It always returns a string (str), even if the user types a number.",
-          syntax: "x = input()  →  user types 25  →  x stores \"25\"",
         },
         memory: [
           "input() pauses the program and waits for the user to type a value and press Enter.",
@@ -27,6 +26,7 @@ export const pyinputTopics: Topic[] = [
           "It always returns a string (str), even if the user types a number.",
           "x = input(), user types 25: x stores \"25\".",
           "print(type(x)) shows <class 'str'>.",
+          "x = input()  →  user types 25  →  x stores \"25\"",
         ],
         syntax: "x = input()        # user types 25\nprint(type(x))\n\n# Output\n# <class 'str'>",
         syntaxLabel: EXAMPLE,
@@ -48,12 +48,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-convert",
         title: "Type conversion: int(), float(), str()",
-        summary: "Type conversion changes a value from one data type to another.",
+        summary: "Change text into a number before doing maths with it.",
         demo: "py-convert",
         definition: {
           term: "Type conversion",
           text: "Type conversion means changing a value from one data type to another, for example from a string to an integer. It is needed because input() gives a string, but calculations need numbers.",
-          syntax: 'int("12") → 12    float("2.5") → 2.5    str(99) → "99"',
         },
         memory: [
           "Type conversion: changing a value from one data type to another.",
@@ -61,6 +60,7 @@ export const pyinputTopics: Topic[] = [
           'int() converts to an integer: int("12") gives 12.',
           'float() converts to a float: float("2.5") gives 2.5.',
           'str() converts to a string: str(99) gives "99".',
+          'int("12") → 12    float("2.5") → 2.5    str(99) → "99"',
         ],
         syntax: 'int("12")      # 12\nfloat("2.5")   # 2.5\nstr(99)        # "99"',
         syntaxLabel: PY,
@@ -82,12 +82,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-predict",
         title: "Predicting conversion results and ValueError",
-        summary: "int() cuts off the decimal part. It cannot convert a string that contains a decimal point.",
+        summary: "int() chops off the decimal part; it never rounds up.",
         demo: "py-predict",
         definition: {
           term: "ValueError",
           text: "int() removes the decimal part; it does not round up. int() cannot convert a string that contains a decimal point, so int(\"2.5\") gives a ValueError.",
-          syntax: 'int(7.9) → 7     int("2.5") → ValueError',
         },
         memory: [
           '(a) int("25") + 5 → 30: "25" becomes the integer 25.',
@@ -95,6 +94,7 @@ export const pyinputTopics: Topic[] = [
           "(c) int(7.9) → 7: int() removes the decimal part; it does not round up.",
           '(d) str(12) + "3" → 123: "12" is joined with "3".',
           '(e) int("2.5") → ValueError: a string with a decimal point.',
+          'int(7.9) → 7     int("2.5") → ValueError',
         ],
         syntax: 'print(int("25") + 5)     # 30\nprint(float("3"))        # 3.0\nprint(int(7.9))          # 7\nprint(str(12) + "3")     # 123\nprint(int("2.5"))        # ValueError',
         syntaxLabel: EXAMPLE,
@@ -118,12 +118,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-add",
         title: "Adding two input numbers: 30 vs 1020",
-        summary: "Two strings joined with + give 1020. Convert with int() first to get 30.",
+        summary: "\"10\" + \"20\" sticks the text together; numbers add up to 30.",
         demo: "py-add",
         definition: {
           term: "Concatenation versus addition",
           text: "input() always returns a string. When the + operator is used with two strings, it joins them (concatenation) instead of adding them. To do arithmetic, the inputs must first be converted into numbers using int() (or float() for decimal values).",
-          syntax: '"10" + "20" → "1020"     10 + 20 → 30',
         },
         memory: [
           "input() always returns a string.",
@@ -131,6 +130,7 @@ export const pyinputTopics: Topic[] = [
           "Convert with int() (or float() for decimals) before doing arithmetic.",
           'Without int(): a holds "10", b holds "20", and a + b gives "1020".',
           "With int(): 10 + 20 gives the correct sum, 30.",
+          '"10" + "20" → "1020"     10 + 20 → 30',
         ],
         syntax: "a = int(input())    # user types 10\nb = int(input())    # user types 20\ntotal = a + b\nprint(total)",
         syntaxLabel: { heading: "Program", panel: "Python" },
@@ -153,12 +153,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-message",
         title: "Building a message with str()",
-        summary: "+ cannot join a string and an integer. Convert the number with str() first.",
+        summary: "Turn the number into text with str() before joining it.",
         demo: "py-message",
         definition: {
           term: "str() in a message",
           text: "The + operator cannot join a string and an integer, so the age is converted back to a string with str() before joining.",
-          syntax: 'name + " will be " + str(age) + " years old in 2030"',
         },
         memory: [
           "The name is text, so it can stay a string.",
@@ -189,12 +188,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-float",
         title: "Using float() for decimal input",
-        summary: "A temperature like 36.5 has a decimal point, so convert it with float(), not int().",
+        summary: "Decimal numbers need float(); int() would lose the .5.",
         demo: "py-float",
         definition: {
           term: "float() for decimals",
           text: "A temperature like 36.5 has a decimal point, so it must be stored as a float. float() is used because int(\"36.5\") gives a ValueError, and even int(36.5) would cut the value down to 36, giving a wrong answer.",
-          syntax: "F = C × 9 / 5 + 32",
         },
         memory: [
           "The value from input() is always a string: type(c) shows <class 'str'>.",
@@ -203,6 +201,7 @@ export const pyinputTopics: Topic[] = [
           "36.5 × 9 = 328.5; 328.5 / 5 = 65.7; 65.7 + 32 = 97.7.",
           "int(\"36.5\") gives ValueError: invalid literal for int() with base 10: '36.5'.",
           "36.5 °C = 97.7 °F.",
+          "F = C × 9 / 5 + 32",
         ],
         syntax: 'c = input()                 # user types 36.5\nprint(type(c))\nc = float(c)\nprint(type(c))\nf = c * 9 / 5 + 32\nprint("Fahrenheit:", f)',
         syntaxLabel: { heading: "Program", panel: "Python" },
@@ -224,12 +223,11 @@ export const pyinputTopics: Topic[] = [
       {
         id: "py-typecheck",
         title: "Checking conversions with type()",
-        summary: "Use type() before and after each conversion to check that it really happened.",
+        summary: "Not sure the conversion worked? Print type() and see.",
         demo: "py-typecheck",
         definition: {
           term: "type()",
           text: "The type() function returns the data type (class) of any value or variable, such as <class 'str'> or <class 'int'>. Using type() before and after each conversion lets the programmer verify that the conversion really happened. This prevents errors and makes the program easier to debug.",
-          syntax: "print(type(qty))  →  <class 'str'>",
         },
         memory: [
           "Both inputs start as strings: <class 'str'> <class 'str'>.",
@@ -237,6 +235,7 @@ export const pyinputTopics: Topic[] = [
           "An int multiplied by a float gives a float: 12 × 49.5 = 594.0.",
           "Join the amount to text with str(); without it, \"Total: \" + 594.0 gives a TypeError.",
           "int(\"49.5\") gives ValueError. int(float(\"49.5\")) gives 49.",
+          "print(type(qty))  →  <class 'str'>",
         ],
         syntax:
           'qty = input()          # user types 12\nprice = input()        # user types 49.5\nprint(type(qty), type(price))\nqty = int(qty)\nprice = float(price)\nprint(type(qty), type(price))\ntotal = qty * price\nmessage = "Total: " + str(total)\nprint(type(total), type(str(total)))\nprint(message)',

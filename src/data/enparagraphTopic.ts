@@ -14,7 +14,7 @@ export const enparagraphTopics: Topic[] = [
       {
         id: "en-pa-parts",
         title: "Parts of a paragraph",
-        summary: "A topic sentence states the main idea, supporting sentences explain it, and a concluding sentence sums it up.",
+        summary: "Like a sandwich: main idea on top, details inside, conclusion at the bottom.",
         demo: "en-pa-parts",
         definition: {
           term: "Paragraph",
@@ -45,18 +45,18 @@ export const enparagraphTopics: Topic[] = [
       {
         id: "en-pa-linking",
         title: "Linking words",
-        summary: "Linking words connect ideas so the paragraph flows: Firstly lists, For example gives an example, However contrasts, Therefore concludes.",
+        summary: "Linking words are bridges that carry the reader from idea to idea.",
         demo: "en-pa-linking",
         definition: {
           term: "Linking words (transition words)",
           text: "Linking words connect ideas and sentences so that a paragraph flows smoothly and the reader can follow the writer’s thinking.",
-          syntax: "Phones are useful. However, they can distract students.",
         },
         memory: [
           "Firstly / Secondly — to list points in order.",
           "For example — to give an example.",
           "However — to show a contrast.",
           "Therefore — to show a result or conclusion.",
+          "Phones are useful. However, they can distract students.",
         ],
         syntax: "Firstly, …  Secondly, …  For example, …  However, …  Therefore, …",
         syntaxLabel: PATTERN,
@@ -79,7 +79,7 @@ export const enparagraphTopics: Topic[] = [
       {
         id: "en-pa-topic",
         title: "Topic paragraph",
-        summary: "Explain one subject with a topic sentence, supporting points with examples, and a conclusion, in 150–170 words.",
+        summary: "One subject, explained clearly with an example, in 150–170 words.",
         demo: "en-pa-topic",
         definition: {
           term: "Topic paragraph",
@@ -112,7 +112,7 @@ export const enparagraphTopics: Topic[] = [
       {
         id: "en-pa-opinion",
         title: "Opinion paragraph",
-        summary: "State a clear stand, give reasons and an example, briefly answer the other side, and conclude.",
+        summary: "Pick a side, prove it, answer the other side, then close.",
         demo: "en-pa-opinion",
         definition: {
           term: "Opinion paragraph",
@@ -146,7 +146,7 @@ export const enparagraphTopics: Topic[] = [
       {
         id: "en-pa-compare",
         title: "Comparison paragraph",
-        summary: "Cover the strengths and challenges of both options in a balanced way, then give a clear preference with reasons.",
+        summary: "Be fair to both sides first, then say which you prefer.",
         demo: "en-pa-compare",
         definition: {
           term: "Comparison paragraph",
@@ -179,7 +179,7 @@ export const enparagraphTopics: Topic[] = [
       {
         id: "en-pa-marks",
         title: "Word limit and how marks are given",
-        summary: "Every paragraph must stay within 150–170 words. Content and examples carry most of the 5 marks.",
+        summary: "Stay within 150–170 words; ideas and examples earn most marks.",
         demo: "en-pa-marks",
         definition: {
           term: "Marks for a paragraph (5)",

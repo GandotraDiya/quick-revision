@@ -15,7 +15,7 @@ export const qmultTopics: Topic[] = [
       {
         id: "q-mu-diff",
         title: "Difference between two multiples",
-        summary: "The nth multiple of k is n groups of k. Two multiples share their first m groups, so the gap is the n − m groups left over: (n − m) × k.",
+        summary: "The 25th minus the 12th multiple of 9 is just 13 nines.",
         demo: "q-mu-diff",
         definition: {
           term: "Gap between multiples",
@@ -43,7 +43,7 @@ export const qmultTopics: Topic[] = [
       {
         id: "q-mu-sum",
         title: "Sum of multiples",
-        summary: "Take k out: k + 2k + … + mk = k × (1 + 2 + … + m) = k × m(m + 1)/2.",
+        summary: "Take k out, then add 1 to m the quick way.",
         demo: "q-mu-sum",
         definition: {
           term: "Sum of multiples",
@@ -59,7 +59,7 @@ export const qmultTopics: Topic[] = [
       {
         id: "q-mu-smallest",
         title: "Smallest n-digit multiple",
-        summary: "Divide the smallest n-digit number by k. If there is a remainder, move up to the next multiple.",
+        summary: "Divide the smallest number of that size; step up if something is left.",
         demo: "q-mu-smallest",
         definition: {
           term: "Smallest n-digit multiple",
@@ -74,7 +74,7 @@ export const qmultTopics: Topic[] = [
       {
         id: "q-mu-count",
         title: "Counting multiples in a range",
-        summary: "Multiples of k up to n: ⌊n / k⌋. Between a and b: ⌊b / k⌋ − ⌊(a − 1) / k⌋.",
+        summary: "Count up to the end, minus the count before the start.",
         demo: "q-mu-count",
         definition: {
           term: "Counting multiples",

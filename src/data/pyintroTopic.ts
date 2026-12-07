@@ -13,12 +13,11 @@ export const pyintroTopics: Topic[] = [
       {
         id: "py-software",
         title: "Software and code",
-        summary: "Software is a set of instructions for the computer. Code is how a programmer writes those instructions.",
+        summary: "Software is the app you use; code is how it is written.",
         demo: "py-software",
         definition: {
           term: "Software and code",
           text: "Software is a set of instructions given to hardware (the computer) to perform tasks, for example a calculator app or a web browser. Code is the set of instructions a programmer writes in a programming language to create that software.",
-          syntax: "task → code → computer runs it → result on screen",
         },
         memory: [
           "Software = a set of instructions given to hardware (the computer) to perform tasks.",
@@ -26,6 +25,7 @@ export const pyintroTopics: Topic[] = [
           "Code = the set of instructions a programmer writes in a programming language.",
           "Step 1: the programmer decides the task. Step 2: the task is written as code.",
           "Python lets us build software with very little code, so beginners can focus on the logic instead of long syntax.",
+          "task → code → computer runs it → result on screen",
         ],
         syntax: '# Task: display Hello World! on the screen\nprint("Hello World!")',
         syntaxLabel: { heading: "Example", panel: "Python" },
@@ -47,7 +47,7 @@ export const pyintroTopics: Topic[] = [
       {
         id: "py-vs-java",
         title: "Python vs Java: less code",
-        summary: "Printing Hello World! takes about 5 lines in Java and only 1 line in Python.",
+        summary: "Python says in one line what Java needs about five lines for.",
         demo: "py-vs-java",
         definition: {
           term: "Python needs less code",
@@ -82,12 +82,11 @@ export const pyintroTopics: Topic[] = [
       {
         id: "py-print",
         title: "The print() function",
-        summary: "print() displays a message or a value on the screen. Each print() starts a new line.",
+        summary: "print() shows things on the screen, one line each time.",
         demo: "py-print",
         definition: {
           term: "print()",
           text: "print() is a built-in Python function that displays a message or a value on the screen (output).",
-          syntax: 'print("text")   print(number)   print(calculation)',
         },
         memory: [
           "print() is a built-in Python function.",
@@ -96,6 +95,7 @@ export const pyintroTopics: Topic[] = [
           "Numbers and calculations can be written without quotes.",
           "Each print() statement shows its output on a new line.",
           'Example: print("Welcome to Python") displays Welcome to Python.',
+          'print("text")   print(number)   print(calculation)',
         ],
         syntax: 'print("Welcome to Python")\n\n# Output\n# Welcome to Python',
         syntaxLabel: PY,
@@ -117,18 +117,18 @@ export const pyintroTopics: Topic[] = [
       {
         id: "py-quotes",
         title: "Quotes vs no quotes in print()",
-        summary: "Inside quotes is printed as it is. Without quotes, the expression is calculated first.",
+        summary: "Quotes: printed as written. No quotes: worked out first.",
         demo: "py-quotes",
         definition: {
           term: "Quotes in print()",
           text: "Anything inside quotes is printed as it is; an expression without quotes is calculated first.",
-          syntax: "print(4 * 3) → 12     print('4 * 3') → 4 * 3",
         },
         memory: [
           "print(4 * 3): no quotes, so 4 * 3 is a calculation. Displays 12.",
           "print('4 * 3'): quotes, so 4 * 3 is a string (plain text). Displays 4 * 3.",
           "Rule: anything inside quotes is printed as it is.",
           "Rule: an expression without quotes is calculated first.",
+          "print(4 * 3) → 12     print('4 * 3') → 4 * 3",
         ],
         syntax: "print(4 * 3)\nprint('4 * 3')\n\n# Output\n# 12\n# 4 * 3",
         syntaxLabel: { heading: "Example", panel: "Python" },
@@ -151,7 +151,7 @@ export const pyintroTopics: Topic[] = [
       {
         id: "py-nameerror",
         title: "Missing quotes and NameError",
-        summary: "Without quotes, Python reads a word as a variable name. If no such variable exists, the program stops with a NameError.",
+        summary: "Forget the quotes and Python looks for a variable that isn’t there.",
         demo: "py-nameerror",
         definition: {
           term: "NameError",
@@ -184,12 +184,11 @@ export const pyintroTopics: Topic[] = [
       {
         id: "py-format",
         title: "Formatted output with print()",
-        summary: "One print() for each line. A string and a calculation separated by a comma print with one space between them.",
+        summary: "A comma between parts prints them with one space in between.",
         demo: "py-format",
         definition: {
           term: "Formatted output",
           text: "When print() is given a string and a value separated by a comma, it prints both with one space between them. Each print() starts a new line, so we need one statement for each line of the ticket.",
-          syntax: 'print("Total Fare:", 3 * 150) → Total Fare: 450',
         },
         memory: [
           "Text inside quotes is printed exactly as typed.",
@@ -197,6 +196,7 @@ export const pyintroTopics: Topic[] = [
           "A string and a value separated by a comma print with one space between them.",
           "Each print() starts a new line: one statement for each line of the ticket.",
           "The fare 450 is computed by Python, so if the number of tickets changes, only the calculation needs to be changed.",
+          'print("Total Fare:", 3 * 150) → Total Fare: 450',
         ],
         syntax: 'print("CITY BUS TICKET")\nprint("From: Hyderabad")\nprint("To: Warangal")\nprint("Tickets: 3")\nprint("Total Fare:", 3 * 150)',
         syntaxLabel: { heading: "Program", panel: "Python" },

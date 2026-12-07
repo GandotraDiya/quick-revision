@@ -1,4 +1,29 @@
+import { MrHaveNegDemo, MrHaveUseDemo } from "./mrhaveDemos";
+import { MrConjCommaDemo, MrConjJoinDemo, MrConjMoreDemo, MrConjSimpleDemo } from "./mrconjDemos";
+import { MrIntChatDemo, MrIntFeelDemo } from "./mrinterjDemos";
+import { MrAdvFreqDemo, MrAdvKindsDemo, MrAdvLyDemo } from "./mradverbsDemos";
+import { MrQwBusDemo, MrQwOrderDemo, MrQwWordsDemo } from "./mrqwordsDemos";
+import { MrPrepAtoDemo, MrPrepMoveDemo, MrPrepPosDemo } from "./mrprepDemos";
+import { MrArtSoundDemo, MrArtTheDemo, MrArtTripDemo } from "./mrarticlesDemos";
+import { MrAdjFormsDemo, MrAdjIngDemo, MrAdjPlaceDemo, MrAdjWhatDemo } from "./mradjDemos";
+import { MrImportDemo, MrStdLibDemo } from "./mrstdlibDemos";
+import { MrCountLettersDemo, MrWordFreqDemo } from "./mrdictworkDemos";
+import { MrDictGetDemo, MrDictMethodsDemo } from "./mrdict2Demos";
+import { MrDictBasicsDemo, MrMarksDemo } from "./mrdictDemos";
+import { MrSetAbDemo, MrSetListsDemo, MrSetOpsDemo } from "./mrsetopsDemos";
+import { MrSetBasicsDemo, MrSetMethodsDemo } from "./mrsetsDemos";
+import { MrListVsTupleDemo, MrTupleCreateDemo, MrTupleProgramDemo } from "./mrtuplesDemos";
+import { MrAppendExtendDemo, MrFiveMethodsDemo, MrFruitsDemo } from "./mrlistmethDemos";
+import { MrBuiltinsDemo, MrSortedDemo, MrStatsDemo } from "./mrbuiltinDemos";
+import { MrArgKindsDemo, MrInterestDemo } from "./mrargsDemos";
+import { MrFunctionDemo, MrMinMaxDemo, MrMutableArgDemo } from "./mrfuncDemos";
+import { MrMutableDemo, MrSortWordsDemo, MrSplitJoinDemo } from "./mrliststrDemos";
+import { EvenOddDemo, ListOpsDemo, ListTraverseDemo } from "./mrlistworkDemos";
+import { ListBasicsDemo, ListIndexDemo, ListSliceDemo } from "./mrlistsDemos";
+import { StrOrdDemo, StrRulesDemo, StrWalkDemo } from "./mrstrcmpDemos";
+import { LoopCtlDemo, LoopTraceDemo } from "./mrloopctlDemos";
 import type { ComponentType } from "react";
+import { NestPatternDemo, NestRunsDemo } from "./mrnestedDemos";
 import { UPGRADED, UnitContext, subjectOfKey, type SubjectKey } from "./shared/unit";
 import {
   BoxModelDemo,
@@ -497,6 +522,73 @@ export const demos: Record<string, ComponentType> = {
   "daa-h-k": KHeapDemo,
   "daa-h-merge": MergeKDemo,
   "daa-h-second": SecondSmallestDemo,
+  "mr-nest-runs": NestRunsDemo,
+  "mr-nest-pattern": NestPatternDemo,
+  "mr-ctl-three": LoopCtlDemo,
+  "mr-ctl-trace": LoopTraceDemo,
+  "mr-str-ord": StrOrdDemo,
+  "mr-str-rules": StrRulesDemo,
+  "mr-str-walk": StrWalkDemo,
+  "mr-list-basics": ListBasicsDemo,
+  "mr-list-index": ListIndexDemo,
+  "mr-list-slice": ListSliceDemo,
+  "mr-lw-traverse": ListTraverseDemo,
+  "mr-lw-ops": ListOpsDemo,
+  "mr-lw-evenodd": EvenOddDemo,
+  "mr-ls-split": MrSplitJoinDemo,
+  "mr-ls-mutable": MrMutableDemo,
+  "mr-ls-sort": MrSortWordsDemo,
+  "mr-fn-def": MrFunctionDemo,
+  "mr-fn-multi": MrMinMaxDemo,
+  "mr-fn-mutable": MrMutableArgDemo,
+  "mr-arg-kinds": MrArgKindsDemo,
+  "mr-arg-interest": MrInterestDemo,
+  "mr-bi-common": MrBuiltinsDemo,
+  "mr-bi-sorted": MrSortedDemo,
+  "mr-bi-stats": MrStatsDemo,
+  "mr-lm-append": MrAppendExtendDemo,
+  "mr-lm-five": MrFiveMethodsDemo,
+  "mr-lm-fruits": MrFruitsDemo,
+  "mr-tp-vs": MrListVsTupleDemo,
+  "mr-tp-create": MrTupleCreateDemo,
+  "mr-tp-program": MrTupleProgramDemo,
+  "mr-set-basics": MrSetBasicsDemo,
+  "mr-set-methods": MrSetMethodsDemo,
+  "mr-so-ops": MrSetOpsDemo,
+  "mr-so-ab": MrSetAbDemo,
+  "mr-so-lists": MrSetListsDemo,
+  "mr-dict-basics": MrDictBasicsDemo,
+  "mr-dict-marks": MrMarksDemo,
+  "mr-d2-methods": MrDictMethodsDemo,
+  "mr-d2-get": MrDictGetDemo,
+  "mr-dw-count": MrCountLettersDemo,
+  "mr-dw-words": MrWordFreqDemo,
+  "mr-std-lib": MrStdLibDemo,
+  "mr-std-import": MrImportDemo,
+  "en-mr-adj-what": MrAdjWhatDemo,
+  "en-mr-adj-forms": MrAdjFormsDemo,
+  "en-mr-adj-ing": MrAdjIngDemo,
+  "en-mr-adj-place": MrAdjPlaceDemo,
+  "en-mr-art-sound": MrArtSoundDemo,
+  "en-mr-art-the": MrArtTheDemo,
+  "en-mr-art-trip": MrArtTripDemo,
+  "en-mr-prep-pos": MrPrepPosDemo,
+  "en-mr-prep-move": MrPrepMoveDemo,
+  "en-mr-prep-ato": MrPrepAtoDemo,
+  "en-mr-qw-words": MrQwWordsDemo,
+  "en-mr-qw-order": MrQwOrderDemo,
+  "en-mr-qw-bus": MrQwBusDemo,
+  "en-mr-adv-kinds": MrAdvKindsDemo,
+  "en-mr-adv-ly": MrAdvLyDemo,
+  "en-mr-adv-freq": MrAdvFreqDemo,
+  "en-mr-int-feel": MrIntFeelDemo,
+  "en-mr-int-chat": MrIntChatDemo,
+  "en-mr-conj-simple": MrConjSimpleDemo,
+  "en-mr-conj-more": MrConjMoreDemo,
+  "en-mr-conj-comma": MrConjCommaDemo,
+  "en-mr-conj-join": MrConjJoinDemo,
+  "en-mr-have-use": MrHaveUseDemo,
+  "en-mr-have-neg": MrHaveNegDemo,
 };
 
 /**

@@ -35,6 +35,7 @@ export function TopicNav({
             Topic {number(index + 1)} of {number(topics.length)}
           </p>
           <p className="nav-topic-title">{topic.title}</p>
+          {topic.subtitle ? <p className="nav-topic-sub">{topic.subtitle}</p> : null}
           <div
             className="progress"
             role="progressbar"

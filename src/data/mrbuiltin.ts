@@ -1,0 +1,60 @@
+import type { Question } from "../types";
+import { lines, out, py, scheme, text } from "./mrShared";
+
+export const mrbuiltinQuestions: Question[] = [
+  {
+    id: "mrbuiltin-f1",
+    topicId: "mrbuiltin",
+    conceptId: "mr-bi-common",
+    code: "F1",
+    classification: "F",
+    important: false,
+    subtopic: "Built-in Functions",
+    marks: 2,
+    statement: "Name eight commonly used built-in functions with an example of each.",
+    answer: [
+      text("Built-in functions are ready to use without any import."),
+      py("a = [12, 7, 25, 3]\nprint(len(a), min(a), max(a), sum(a))\nprint(sorted(a))\nprint(round(3.14159, 2), abs(-5))\nprint(type(a))"),
+      out("4 3 25 47\n[3, 7, 12, 25]\n3.14 5\n<class 'list'>"),
+      text("len gives the number of items, min and max the smallest and largest, sum the total, sorted a new sorted list, round rounds to the given decimals, abs gives the value without the sign, and type gives the data type. (Also: print, input, int, float, str, range.)"),
+    ],
+    keywords: ["ready to use without any import"],
+  },
+  {
+    id: "mrbuiltin-f2",
+    topicId: "mrbuiltin",
+    conceptId: "mr-bi-sorted",
+    code: "F2",
+    classification: "F",
+    important: false,
+    subtopic: "sorted() vs sort()",
+    marks: 2,
+    statement: "What is the difference between sorted(a) and a.sort()?",
+    answer: [
+      ...lines("sorted(a) is a built-in function: it returns a new sorted list and leaves a unchanged. It works on any sequence.\na.sort() is a list method: it sorts a itself (in place) and returns None."),
+      py("a = [3, 1, 2]\nb = sorted(a)\nprint(a, b)\na.sort()\nprint(a)"),
+      out("[3, 1, 2] [1, 2, 3]\n[1, 2, 3]"),
+    ],
+    keywords: ["returns a new sorted list", "in place", "returns None"],
+  },
+  {
+    id: "mrbuiltin-a1",
+    topicId: "mrbuiltin",
+    conceptId: "mr-bi-stats",
+    code: "A1",
+    classification: "A",
+    important: true,
+    subtopic: "stats() with min, max and average",
+    marks: 5,
+    statement: "Write a function stats(numbers) that returns the minimum, maximum and average of a list of numbers. Call it with [12, 7, 25, 3, 18] and display the results. Name the built-in functions used.",
+    source: "Mid-2 Set 2, Q8",
+    answer: [
+      text("Concept: Python’s built-in functions min(), max(), sum() and len() do the work. The average is sum ÷ count. The function returns all three values together as a tuple."),
+      py('def stats(numbers):\n    low = min(numbers)\n    high = max(numbers)\n    avg = sum(numbers) / len(numbers)\n    return low, high, avg\n\nlow, high, avg = stats([12, 7, 25, 3, 18])\nprint("Minimum:", low)\nprint("Maximum:", high)\nprint("Average:", avg)'),
+      out("Minimum: 3\nMaximum: 25\nAverage: 13.0"),
+      text("Built-in functions used: min(), max(), sum(), len() and print(). (Sum = 65, count = 5, so average = 65 / 5 = 13.0.)"),
+      scheme("Scheme: function definition – 1M; min/max – 1M; average with sum/len – 1M; return and call – 1M; output and naming the built-ins – 1M."),
+    ],
+    keywords: ["sum ÷ count", "as a tuple"],
+  },
+];

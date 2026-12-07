@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { firstName, signOut, useAuth } from "../lib/auth";
+import { isAdminRole } from "../lib/db";
 import { lastTopicPath } from "../progress";
 import { Link, paths } from "../router";
 import { applyTheme, readTheme, type ThemeName } from "../theme";
@@ -11,6 +13,8 @@ export function Header({
   menuOpen,
   onMenu,
   onSearch,
+  minimal,
+  hideSearch,
 }: {
   subject: Subject | null;
   topic: Topic | null;
@@ -18,6 +22,10 @@ export function Header({
   menuOpen: boolean;
   onMenu?: () => void;
   onSearch: () => void;
+  /** Sign-in pages: just the brand and the theme toggle. */
+  minimal?: boolean;
+  /** The home page has its own search box, so the header one is hidden there. */
+  hideSearch?: boolean;
 }) {
   const [theme, setTheme] = useState<ThemeName>(() => readTheme());
   function toggleTheme() {
@@ -35,6 +43,7 @@ export function Header({
       <Link to={paths.home()} className="brand">
         Quick Revision
       </Link>
+      {minimal ? null : (
       <nav className="crumbs" aria-label="Breadcrumb">
         {subject ? (
           topic || inQuestionBank ? (
@@ -62,15 +71,83 @@ export function Header({
           </>
         ) : null}
       </nav>
+      )}
       <div className="header-actions">
         <button type="button" className="button" onClick={toggleTheme}>
           {theme === "dark" ? "Light" : "Dark"}
         </button>
         {subject?.examChip ? <span className="exam-chip">{subject.examChip}</span> : null}
-        <button type="button" className="search-button" onClick={onSearch}>
-          Search <kbd>/</kbd>
-        </button>
+        {minimal || hideSearch ? null : (
+          <button type="button" className="search-button" onClick={onSearch}>
+            Search <kbd>/</kbd>
+          </button>
+        )}
+        {minimal ? null : <UserMenu />}
       </div>
     </header>
+  );
+}
+
+/** The student's first name; opens a small menu with Sign out (and Admin, for admins only). */
+function UserMenu() {
+  const auth = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const name = firstName(auth.profile, auth.user);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDown(event: PointerEvent) {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!auth.user) return null;
+  return (
+    <div className="user-menu" ref={ref}>
+      <button
+        type="button"
+        className="user-button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label={`Account: ${name}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="user-initial" aria-hidden="true">
+          {name.charAt(0).toUpperCase() || "?"}
+        </span>
+        <span className="user-name">{name}</span>
+      </button>
+      {open ? (
+        <div className="user-popover">
+          <p className="user-popover-name">{auth.profile?.full_name ?? name}</p>
+          {auth.user.email ? <p className="user-popover-email">{auth.user.email}</p> : null}
+          {isAdminRole(auth.profile?.role) ? (
+            <Link to={paths.admin()} className="button button-small user-popover-item" onClick={() => setOpen(false)}>
+              Admin dashboard
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            className="button button-small user-popover-item"
+            onClick={() => {
+              setOpen(false);
+              void signOut();
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }

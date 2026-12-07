@@ -58,6 +58,40 @@ export const topicSlugs: Record<TopicId, string> = {
   dstacks: "stacks-and-queues",
   dtrees: "binary-trees-and-binary-search-trees",
   dheaps: "heaps-and-priority-queues",
+  mrnested: "nested-loops",
+  mrloopctl: "loop-control-statements",
+  mrstrcmp: "comparing-strings-and-naming-variables",
+  mrlists: "lists",
+  mrlistwork: "working-with-lists",
+  mrliststr: "lists-and-strings",
+  mrfunc: "functions",
+  mrargs: "function-arguments",
+  mrbuiltin: "built-in-functions",
+  mrlistmeth: "list-methods",
+  mrtuples: "tuples-and-sequences",
+  mrsets: "sets",
+  mrsetops: "set-operations",
+  mrdict: "dictionaries",
+  mrdict2: "dictionaries-2",
+  mrdictwork: "working-with-dictionaries",
+  mrstdlib: "python-standard-library",
+  mradj: "adjectives",
+  mrarticles: "articles-a-and-an",
+  mrprep: "prepositions-positions-and-movement",
+  mrqwords: "question-words",
+  mradverbs: "adverbs",
+  mrinterj: "interjections",
+  mrconj: "conjunctions",
+  mrhave: "tenses-possession",
+  mrps1: "present-simple-1",
+  mrps2: "present-simple-2",
+  mrps3: "present-simple-3",
+  mrps4: "present-simple-4",
+  mrpsscene: "present-simple-scenario-application",
+  mrpast1: "past-simple-1",
+  mrpast2: "past-simple-2",
+  mrpast3: "past-simple-3",
+  mremail: "email-writing-formal",
 };
 
 export type Section =
@@ -71,7 +105,23 @@ export type Route =
   | { page: "subject"; subjectId: SubjectId }
   | { page: "topic"; subjectId: SubjectId; topicId: TopicId; section: Section }
   | { page: "questions"; subjectId: SubjectId; topicId: TopicId; focus: string | null }
+  | { page: "signin"; next: string }
+  | { page: "signup"; next: string }
+  | { page: "reset" }
+  | { page: "admin" }
   | { page: "notfound" };
+
+/** Pages anyone can open without signing in. */
+export function isPublicRoute(route: Route) {
+  return route.page === "signin" || route.page === "signup" || route.page === "reset";
+}
+
+/** A safe place to return to after sign-in: a path on this site only, never another site or an auth page. */
+export function safeNext(value: string | null | undefined): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return "/";
+  if (/^\/(signin|signup|reset-password)\b/.test(value)) return "/";
+  return value;
+}
 
 function topicBase(id: TopicId) {
   return `/subject/${subjectOfTopic(id).slug}/topic/${topicSlugs[id]}`;
@@ -86,11 +136,23 @@ export const paths = {
   practice: (id: TopicId) => `${topicBase(id)}/practice`,
   questions: (id: TopicId, focus?: string) =>
     `${topicBase(id)}/questions${focus ? `?q=${encodeURIComponent(focus)}` : ""}`,
+  signin: (next?: string) => `/signin${next && next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`,
+  signup: (next?: string) => `/signup${next && next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`,
+  reset: () => "/reset-password",
+  admin: () => "/admin",
 };
 
 export function parseRoute(pathname: string, search: string): Route {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length === 0) return { page: "catalog" };
+  // The admin dashboard has its own pages under /admin; it reads the rest of the path itself.
+  if (parts[0] === "admin") return { page: "admin" };
+  if (parts.length === 1) {
+    const next = safeNext(new URLSearchParams(search).get("next"));
+    if (parts[0] === "signin") return { page: "signin", next };
+    if (parts[0] === "signup") return { page: "signup", next };
+    if (parts[0] === "reset-password") return { page: "reset" };
+  }
   if (parts[0] !== "subject") return { page: "notfound" };
   const subject = subjectBySlug[parts[1]];
   if (!subject) return { page: "notfound" };

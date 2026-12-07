@@ -14,12 +14,11 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-search",
         title: "Search-enabled tools and citations",
-        summary: "The tool looks up live information on the web and shows which websites the answer came from.",
+        summary: "It searches the web right now and shows where each fact came from.",
         demo: "pr-search",
         definition: {
           term: "Citations",
           text: "Search-enabled Gen AI tools look up live information on the web, and citations show which websites the answer came from.",
-          syntax: "question → live web search → answer + [1] [2] links",
         },
         memory: [
           "Citations let you verify the information.",
@@ -27,6 +26,7 @@ export const productivityTopics: Topic[] = [
           "Most useful for real-time topics: trending news, local recommendations, stock updates.",
           "They reduce the risk of trusting a hallucinated answer.",
           'Example: "Today\'s top cricket news" lists links to news websites you can open and confirm.',
+          "question → live web search → answer + [1] [2] links",
         ],
         syntax: "Prompt:   Today's top cricket news\nAnswer:   short summary with [1] [2]\nCheck:    open each link and confirm",
         syntaxLabel: EXAMPLE,
@@ -49,7 +49,7 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-deep",
         title: "Deep research",
-        summary: "The tool spends several minutes reading many sources and writes a detailed, structured report with citations.",
+        summary: "Like a student spending hours in a library, then writing a full report.",
         demo: "pr-deep",
         definition: {
           term: "Deep research",
@@ -83,7 +83,7 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-vs",
         title: "Search answer vs deep research",
-        summary: "Both use the web, at different depths. Pick the right one and save time.",
+        summary: "Quick question: search answer. Big topic: deep research.",
         demo: "pr-vs",
         definition: {
           term: "Search answer versus deep research",
@@ -117,7 +117,7 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-perplexity",
         title: "Perplexity for study research",
-        summary: "Real-time answers with cited sources and easy follow-ups make it a good starting point for study.",
+        summary: "A good first stop for study: answers with sources, plus follow-up questions.",
         demo: "pr-perplexity",
         definition: {
           term: "Perplexity",
@@ -150,7 +150,7 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-screen",
         title: "Screen sharing: use cases",
-        summary: "Show the problem instead of describing it. The AI sees your screen in real time and guides you.",
+        summary: "Show your screen instead of explaining the problem in words.",
         demo: "pr-screen",
         definition: {
           term: "Screen sharing",
@@ -184,7 +184,7 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-screen-safe",
         title: "Screen sharing: precautions",
-        summary: "The AI sees everything visible, so privacy matters before you share.",
+        summary: "Close private tabs first: the AI sees everything on your screen.",
         demo: "pr-screen-safe",
         definition: {
           term: "Screen-sharing precautions",
@@ -216,12 +216,11 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-voice",
         title: "Voice input/output",
-        summary: "Speak to the tool and hear it reply aloud. It feels like a real conversation instead of typing.",
+        summary: "Talk to the AI and it talks back, like a phone call.",
         demo: "pr-voice",
         definition: {
           term: "Voice input/output",
           text: "Voice input/output lets a user speak to a Gen AI tool and hear it reply aloud. The tool turns speech into text, the model prepares a reply, and the reply is turned back into natural-sounding speech.",
-          syntax: "speech → text → model → speech",
         },
         memory: [
           "Interview practice: the AI asks questions aloud, one at a time.",
@@ -229,6 +228,7 @@ export const productivityTopics: Topic[] = [
           'Spoken feedback on clarity, structure and filler words like "umm".',
           "Repeat weak answers until they sound confident.",
           "Other uses: spoken English practice, hands-free help while cooking or travelling.",
+          "speech → text → model → speech",
         ],
         syntax: "Act as an HR interviewer. Ask me five common fresher interview questions one by one, and give feedback after each answer.",
         syntaxLabel: PROMPT,
@@ -251,7 +251,7 @@ export const productivityTopics: Topic[] = [
       {
         id: "pr-together",
         title: "Using capabilities together",
-        summary: "Each capability fits a different stage: facts, research, design, rehearsal, or a part of the revision day.",
+        summary: "Use each tool for the job it does best.",
         demo: "pr-together",
         definition: {
           term: "Productivity capabilities",

@@ -14,7 +14,7 @@ export const templatesTopics: Topic[] = [
       {
         id: "tp-template",
         title: "Prompt template",
-        summary: "Fixed instructions stay the same; only the placeholders change each time.",
+        summary: "Write it once, reuse it many times, changing only a few words.",
         demo: "tp-template",
         definition: {
           term: "Prompt template",
@@ -47,18 +47,18 @@ export const templatesTopics: Topic[] = [
       {
         id: "tp-placeholder",
         title: "Placeholders",
-        summary: "A marked blank like {{TOPIC}} that is replaced with a real value before the prompt is sent.",
+        summary: "Like a blank on a form, filled in before you send.",
         demo: "tp-placeholder",
         definition: {
           term: "Placeholder",
           text: "A placeholder is a marked blank in a prompt template, written like {{TOPIC}}, that is replaced with a real value before the prompt is sent.",
-          syntax: "{{PLACEHOLDER}}",
         },
         memory: [
           "Written with double curly braces and capital letters, like {{TOPIC}}.",
           "That makes it easy to spot what must be filled in.",
           "It is replaced with a real value before the prompt is sent.",
           '{{JOBROLE}} → "data analyst" or "web developer".',
+          "{{PLACEHOLDER}}",
         ],
         syntax: 'Give 5 interview questions for a {{JOBROLE}}\n→ "data analyst"\n→ "web developer"',
         syntaxLabel: PROMPT,
@@ -80,18 +80,18 @@ export const templatesTopics: Topic[] = [
       {
         id: "tp-iteration",
         title: "Prompt iteration",
-        summary: "Send, check, change, try again, until the result is good.",
+        summary: "The first try is rarely the best: check the answer and fix the prompt.",
         demo: "tp-iteration",
         definition: {
           term: "Prompt iteration",
           text: "Prompt iteration is the process of improving a prompt step by step: send it, check the answer, change the prompt, and try again until the result is good.",
-          syntax: "send → check → change → try again",
         },
         memory: [
           "The loop: send, check, change, try again.",
           "Common changes: the persona (Role), the parameters (length, level, count) and the examples.",
           "Find the problem first, then change one thing.",
           'Example: "Explain gravity" → "Explain gravity to a 10-year-old in 3 sentences".',
+          "send → check → change → try again",
         ],
         syntax: "Act as a student editor of a college newsletter. Summarise this news article in 60 words for first-year students, in a simple and friendly style.",
         syntaxLabel: { heading: "Way 1 prompt", panel: "Prompt" },
@@ -114,7 +114,7 @@ export const templatesTopics: Topic[] = [
       {
         id: "tp-oneoff",
         title: "One-off prompts vs templates",
-        summary: "One-off for unique tasks; a template for repeated tasks.",
+        summary: "One-time job: one-off prompt. Same job again and again: template.",
         demo: "tp-oneoff",
         definition: {
           term: "One-off prompt and template",
@@ -147,7 +147,7 @@ export const templatesTopics: Topic[] = [
       {
         id: "tp-params",
         title: "Changing template parameters",
-        summary: "Length, level and number of points change the output's size, depth and style, not the task.",
+        summary: "Change the settings and the answer changes size or style, not topic.",
         demo: "tp-params",
         definition: {
           term: "Parameters",
@@ -180,7 +180,7 @@ export const templatesTopics: Topic[] = [
       {
         id: "tp-iterate",
         title: "Iterating a template: persona, parameters and examples",
-        summary: "Find each problem, change one part of the template, test again and repeat.",
+        summary: "Fix one thing at a time, test, and repeat.",
         demo: "tp-iterate",
         definition: {
           term: "Iterating a template",

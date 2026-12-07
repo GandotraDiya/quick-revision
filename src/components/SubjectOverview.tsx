@@ -1,6 +1,7 @@
 import { lastTopicPath, POINTS_PER_STAGE, revisedCount, useRevised } from "../progress";
 import { Link, paths } from "../router";
 import type { Subject } from "../types";
+import { MARK } from "./Catalog";
 
 export function SubjectOverview({ subject }: { subject: Subject }) {
   const revised = useRevised();
@@ -9,22 +10,16 @@ export function SubjectOverview({ subject }: { subject: Subject }) {
   const cleared = subject.topics.reduce((sum, topic) => sum + revisedCount(topic, revised), 0);
 
   return (
-    <main id="main" tabIndex={-1} className="page page-subject">
-      {subject.eyebrow ? <p className="eyebrow">{subject.eyebrow}</p> : null}
-      <h1>{subject.title}</h1>
-      <p className="lede">{subject.lede}</p>
-
-      {subject.facts?.length ? (
-        <dl className="facts">
-          {subject.facts.map((fact) => (
-            <div key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-              {fact.note ? <dd className="muted">{fact.note}</dd> : null}
-            </div>
-          ))}
-        </dl>
-      ) : null}
+    <main id="main" tabIndex={-1} className="page page-subject subj-page" data-subject={subject.id}>
+      <header className="subj-hero">
+        <span className="cat-mark subj-mark" aria-hidden="true">
+          {MARK[subject.id] ?? subject.title.charAt(0)}
+        </span>
+        <div>
+          <h1>{subject.title}</h1>
+          <p className="lede">{subject.lede}</p>
+        </div>
+      </header>
 
       <div className="section-head">
         <h2>Topics</h2>
@@ -39,12 +34,15 @@ export function SubjectOverview({ subject }: { subject: Subject }) {
           const resume = lastTopicPath(topic.id);
           return (
             <li key={topic.id} className="topic-card">
-              <p className="topic-number">Topic {String(index + 1).padStart(2, "0")}</p>
+              <p className="topic-number">
+                <span className="subj-num">{String(index + 1).padStart(2, "0")}</span> Topic
+              </p>
               <h3>
                 <Link to={resume ?? paths.topic(topic.id)} className="stretched">
                   {topic.title}
                 </Link>
               </h3>
+              {topic.subtitle ? <p className="topic-subtitle">{topic.subtitle}</p> : null}
               <p className="topic-summary">{topic.summary}</p>
               <dl className="topic-stats">
                 <div>
@@ -90,7 +88,6 @@ export function SubjectOverview({ subject }: { subject: Subject }) {
         })}
       </ol>
 
-      {subject.footnote ? <p className="footnote">{subject.footnote}</p> : null}
     </main>
   );
 }

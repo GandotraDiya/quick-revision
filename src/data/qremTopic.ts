@@ -15,7 +15,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-shortcut",
         title: "The 1 and −1 shortcut",
-        summary: "Throw away the whole groups of m: if a ≡ r (mod m) then aⁿ ≡ rⁿ (mod m). Write the base as groups of the divisor + 1 or − 1 and the power is easy.",
+        summary: "Turn the base into 1 or −1, and big powers become easy.",
         demo: "q-rm-shortcut",
         definition: {
           term: "Remainder shortcut",
@@ -60,7 +60,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-known",
         title: "Using a known power ≡ 1",
-        summary: "When some power of the base is whole groups of the divisor plus 1 (≡ 1), it drops out. Split the big power into that power times a small leftover.",
+        summary: "If a power leaves remainder 1, it acts like 1 and drops out.",
         demo: "q-rm-known",
         definition: {
           term: "Known power ≡ 1",
@@ -75,7 +75,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-cycles",
         title: "Remainder cycles",
-        summary: "Each power’s remainder is the last remainder × the base, with the groups of the divisor thrown away. Only so many remainders exist, so they repeat in a cycle. Divide the exponent by the cycle length and use the remainder.",
+        summary: "Remainders of powers also go round in a circle.",
         demo: "q-rm-cycles",
         definition: {
           term: "Remainder cycle",
@@ -98,7 +98,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-vs",
         title: "Power cycle vs remainder cycle",
-        summary: "Same idea, different group size. Throwing away groups of 10 leaves the units digit (the power cycle). Throwing away groups of another divisor gives a remainder cycle, whose length can differ.",
+        summary: "The last digit is just the remainder when you divide by 10.",
         demo: "q-rm-vs",
         definition: {
           term: "Power vs remainder cycle",
@@ -126,7 +126,7 @@ export const qremTopics: Topic[] = [
       {
         id: "q-rm-lcm",
         title: "Same remainder with several divisors: LCM + r",
-        summary: "If a number leaves remainder r with each divisor, number − r is whole groups of every divisor: a common multiple. The smallest such number is LCM + r.",
+        summary: "Same remainder every time? The answer is the LCM plus that remainder.",
         demo: "q-rm-lcm",
         definition: {
           term: "LCM + r",

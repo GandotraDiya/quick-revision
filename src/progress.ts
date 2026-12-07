@@ -82,6 +82,24 @@ export function saveChallenges(topicId: TopicId, conceptId: string, score: numbe
   listeners.forEach((listener) => listener());
 }
 
+/**
+ * Clears this browser's progress when a different student signs in on it, so the previous student's
+ * answers don't lock this student's questions. Their own saved attempts load from the database instead.
+ */
+export function resetLocalProgress() {
+  revised = new Set();
+  challenges = {};
+  for (const key of Object.keys(lastPaths) as TopicId[]) delete lastPaths[key];
+  try {
+    window.localStorage.removeItem(REVISED_KEY);
+    window.localStorage.removeItem(CHALLENGE_KEY);
+    window.localStorage.removeItem(LAST_KEY);
+  } catch {
+    // Storage unavailable: nothing was kept.
+  }
+  listeners.forEach((listener) => listener());
+}
+
 const lastPaths: Partial<Record<TopicId, string>> = read(LAST_KEY, {});
 
 export function rememberTopicPath(topicId: TopicId, path: string) {

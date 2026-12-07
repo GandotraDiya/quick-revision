@@ -14,7 +14,7 @@ export const customgptTopics: Topic[] = [
       {
         id: "cg-custom",
         title: "Custom GPT",
-        summary: "A personalised ChatGPT for one purpose. The instructions are given once, so it behaves the same way every time.",
+        summary: "Set the instructions once; it follows them every time, like a trained helper.",
         demo: "cg-custom",
         definition: {
           term: "Custom GPT",
@@ -48,7 +48,7 @@ export const customgptTopics: Topic[] = [
       {
         id: "cg-agent",
         title: "Agent Mode",
-        summary: "The AI takes actions for you to finish a multi-step task, and asks permission before important steps.",
+        summary: "It doesn’t just answer; it does the task for you, step by step.",
         demo: "cg-agent",
         definition: {
           term: "Agent Mode",
@@ -83,7 +83,7 @@ export const customgptTopics: Topic[] = [
       {
         id: "cg-vs",
         title: "Custom GPTs vs Agent Mode",
-        summary: "A Custom GPT is a specialised helper that answers. Agent Mode is a doer that completes tasks.",
+        summary: "A Custom GPT talks; Agent Mode does.",
         demo: "cg-vs",
         definition: {
           term: "Custom GPT versus Agent Mode",
@@ -117,12 +117,11 @@ export const customgptTopics: Topic[] = [
       {
         id: "cg-build",
         title: "Building a Custom GPT",
-        summary: "Write clear instructions once, add starters and files, then test and improve.",
+        summary: "Write the instructions once, then test and improve until it works well.",
         demo: "cg-build",
         definition: {
           term: "Building a Custom GPT",
           text: "Building a Custom GPT means writing clear instructions once, so every student gets the same helpful behaviour without writing long prompts.",
-          syntax: "name → instructions → starters → files → test → share",
         },
         memory: [
           "Open the GPT builder and create a new GPT.",
@@ -131,6 +130,7 @@ export const customgptTopics: Topic[] = [
           'Conversation starters, such as "Quiz me on tenses".',
           "Knowledge files (optional), such as class notes, so answers match the syllabus.",
           'Test and improve: if replies are too long, add "maximum 100 words"; then save and share.',
+          "name → instructions → starters → files → test → share",
         ],
         syntax:
           "You are a friendly English teacher for first-year B.Tech students. When a student shares a sentence, point out each grammar mistake, explain the rule in one simple line, and give the corrected sentence. When asked for a quiz, give 5 MCQs one at a time. Keep replies short and encouraging.",
@@ -155,7 +155,7 @@ export const customgptTopics: Topic[] = [
       {
         id: "cg-which",
         title: "When to use which",
-        summary: 'Ask one question: "Do I need answers or actions?"',
+        summary: "Need answers? Custom GPT. Need things done? Agent Mode.",
         demo: "cg-which",
         definition: {
           term: "Choosing between them",
@@ -188,7 +188,7 @@ export const customgptTopics: Topic[] = [
       {
         id: "cg-safe",
         title: "Safe use of Agent Mode",
-        summary: "The agent acts in the real world, so stay in control and supervise it.",
+        summary: "Watch the agent like a new helper: check before it pays or shares.",
         demo: "cg-safe",
         definition: {
           term: "Safe use of Agent Mode",

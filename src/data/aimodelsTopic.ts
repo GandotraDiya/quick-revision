@@ -14,12 +14,11 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-open",
         title: "Open-source models",
-        summary: "The model files are publicly released, so anyone can download, run and customise them.",
+        summary: "Like a free recipe: anyone can download it, run it and change it.",
         demo: "am-open",
         definition: {
           term: "Open-source model",
           text: "An open-source model is one whose model files are publicly released, so anyone can download, run and customise it.",
-          syntax: "download → run on your own server → customise",
         },
         memory: [
           "Examples: Llama and Mistral.",
@@ -27,6 +26,7 @@ export const aimodelsTopics: Topic[] = [
           "Run locally: on your own computer or server, which gives better privacy.",
           "Customisable: modify or fine-tune it, supported by an online community.",
           "Reason to choose it: private data does not have to be sent to an outside company.",
+          "download → run on your own server → customise",
         ],
         syntax: "Model:     Llama (open-source)\nRuns on:   the hospital's own server\nRecords:   stay inside the hospital",
         syntaxLabel: EXAMPLE,
@@ -49,7 +49,7 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-closed",
         title: "Closed-source models",
-        summary: "Owned by a company and used through its app or service. Easy to start, but your prompts go to the company.",
+        summary: "Easy to start, but what you type goes to the company.",
         demo: "am-closed",
         definition: {
           term: "Closed-source model",
@@ -83,7 +83,7 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-choose",
         title: "Choosing open vs closed source",
-        summary: "When data privacy is the top need, where the model runs matters most.",
+        summary: "Private data? Pick a model that runs on your own computers.",
         demo: "am-choose",
         definition: {
           term: "Choosing a model",
@@ -116,18 +116,18 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-finetuned",
         title: "Fine-tuned models",
-        summary: "A pre-trained model trained further on one domain, so it becomes an expert in that narrow area.",
+        summary: "Like a doctor who studied one subject further: a specialist.",
         demo: "am-finetuned",
         definition: {
           term: "Fine-tuned model",
           text: "A fine-tuned model is a pre-trained model that has been trained further on domain-specific data so that it becomes an expert in a narrow task or industry.",
-          syntax: "pre-trained model + domain-specific data → fine-tuned model",
         },
         memory: [
           "It starts from a pre-trained model.",
           "It keeps its general language skills.",
           "It learns the special words, style and facts of that domain.",
           "Example: trained further on a company's customer-support chats, it answers in the company's style.",
+          "pre-trained model + domain-specific data → fine-tuned model",
         ],
         syntax: "Start:  a general language model\nAdd:    the company's customer-support chats\nGet:    answers in the company's style",
         syntaxLabel: EXAMPLE,
@@ -150,7 +150,7 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-pretrained-vs",
         title: "Pre-trained vs fine-tuned",
-        summary: "General model or specialised expert? Specialised fields like medicine often need fine-tuning.",
+        summary: "All-rounder or specialist? Hard fields like medicine need the specialist.",
         demo: "am-pretrained-vs",
         definition: {
           term: "Pre-trained and fine-tuned",
@@ -185,7 +185,7 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-reasoning",
         title: "Reasoning models",
-        summary: "They think step by step before answering, so they suit complex, multi-step problems.",
+        summary: "It works on rough paper first, step by step, before answering.",
         demo: "am-reasoning",
         definition: {
           term: "Reasoning model",
@@ -207,7 +207,7 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-reasoning-vs",
         title: "Reasoning vs standard models",
-        summary: "Standard models are fast for simple tasks. Reasoning models are slower but better for hard, multi-step problems.",
+        summary: "Simple task: fast model. Hard, many-step problem: the slower thinking model.",
         demo: "am-reasoning-vs",
         definition: {
           term: "Reasoning versus standard",
@@ -241,7 +241,7 @@ export const aimodelsTopics: Topic[] = [
       {
         id: "am-match",
         title: "Matching model types to needs",
-        summary: "Find the main need, match it to a model type, and name one trade-off. There is no single best model.",
+        summary: "No single best model: match the model to what you need most.",
         demo: "am-match",
         definition: {
           term: "Three ways to group models",

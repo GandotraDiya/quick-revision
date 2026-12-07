@@ -41,9 +41,17 @@ export type TopicId =
   | "mconvert"
   | "msigned"
   | "mbitwise"
-  | "mgcd";
+  | "mgcd"
+  | "wahtml"
+  | "wacss"
+  | "wabox"
+  | "waflex"
+  | "wamedia"
+  | "wagrid"
+  | "wapos"
+  | "watail";
 
-export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths";
+export type SubjectId = "web" | "dsa" | "finance" | "stats" | "comms" | "reasoning" | "aitools" | "programming" | "english" | "maths" | "webapp";
 
 export type Level = "L1" | "L2" | "L3";
 

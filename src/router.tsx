@@ -46,6 +46,14 @@ export const topicSlugs: Record<TopicId, string> = {
   msigned: "signed-number-representation-and-overflow",
   mbitwise: "bitwise-operations",
   mgcd: "gcd-and-lcm",
+  wahtml: "html5-semantics-and-genai",
+  wacss: "css-concepts-selectors-and-specificity",
+  wabox: "sizing-overflow-and-box-sizing",
+  waflex: "css-flexbox",
+  wamedia: "media-queries-and-responsive-pages",
+  wagrid: "css-grid-and-flexbox",
+  wapos: "css-positioning",
+  watail: "tailwind-css",
 };
 
 export type Section =

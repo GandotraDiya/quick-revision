@@ -53,6 +53,22 @@ import { mconvertQuestions } from "./mconvert";
 import { mconvertTopics } from "./mconvertTopic";
 import { mnumsysQuestions } from "./mnumsys";
 import { mnumsysTopics } from "./mnumsysTopic";
+import { wahtmlQuestions } from "./wahtml";
+import { wahtmlTopics } from "./wahtmlTopic";
+import { wacssQuestions } from "./wacss";
+import { wacssTopics } from "./wacssTopic";
+import { waboxQuestions } from "./wabox";
+import { waboxTopics } from "./waboxTopic";
+import { waflexQuestions } from "./waflex";
+import { waflexTopics } from "./waflexTopic";
+import { wamediaQuestions } from "./wamedia";
+import { wamediaTopics } from "./wamediaTopic";
+import { wagridQuestions } from "./wagrid";
+import { wagridTopics } from "./wagridTopic";
+import { waposQuestions } from "./wapos";
+import { waposTopics } from "./waposTopic";
+import { watailQuestions } from "./watail";
+import { watailTopics } from "./watailTopic";
 
 export const subjects: Subject[] = [
   {
@@ -132,6 +148,13 @@ export const subjects: Subject[] = [
     footnote: "JOY University · Batch 2026–2030. Progress is saved in this browser only.",
     topics: [...mnumsysTopics, ...mconvertTopics, ...msignedTopics, ...mbitwiseTopics, ...mgcdTopics],
   },
+  {
+    id: "webapp",
+    slug: "web-application-development",
+    title: "Web Application Development",
+    lede: "Revise one concept at a time: try the idea, read the answer-key wording, then open the questions that test it.",
+    topics: [...wahtmlTopics, ...wacssTopics, ...waboxTopics, ...waflexTopics, ...wamediaTopics, ...wagridTopics, ...waposTopics, ...watailTopics],
+  },
 ];
 
 export const subjectById = Object.fromEntries(subjects.map((subject) => [subject.id, subject])) as Record<
@@ -144,7 +167,7 @@ export const subjectBySlug = Object.fromEntries(subjects.map((subject) => [subje
   Subject
 >;
 
-export const questions: Question[] = [...webQuestions, ...genaiQuestions, ...aimodelsQuestions, ...productivityQuestions, ...customgptQuestions, ...rcatfQuestions, ...templatesQuestions, ...pyintroQuestions, ...pyvarsQuestions, ...pyinputQuestions, ...pystringsQuestions, ...pyopsQuestions, ...pylogicQuestions, ...pyifQuestions, ...pynestedQuestions, ...ennounsQuestions, ...endeterminersQuestions, ...ensvaQuestions, ...ensentenceQuestions, ...enparagraphQuestions, ...enemailQuestions, ...enreadingQuestions, ...mnumsysQuestions, ...mconvertQuestions, ...msignedQuestions, ...mbitwiseQuestions, ...mgcdQuestions];
+export const questions: Question[] = [...webQuestions, ...genaiQuestions, ...aimodelsQuestions, ...productivityQuestions, ...customgptQuestions, ...rcatfQuestions, ...templatesQuestions, ...pyintroQuestions, ...pyvarsQuestions, ...pyinputQuestions, ...pystringsQuestions, ...pyopsQuestions, ...pylogicQuestions, ...pyifQuestions, ...pynestedQuestions, ...ennounsQuestions, ...endeterminersQuestions, ...ensvaQuestions, ...ensentenceQuestions, ...enparagraphQuestions, ...enemailQuestions, ...enreadingQuestions, ...mnumsysQuestions, ...mconvertQuestions, ...msignedQuestions, ...mbitwiseQuestions, ...mgcdQuestions, ...wahtmlQuestions, ...wacssQuestions, ...waboxQuestions, ...waflexQuestions, ...wamediaQuestions, ...wagridQuestions, ...waposQuestions, ...watailQuestions];
 
 export const questionById: Record<string, Question> = Object.fromEntries(
   questions.map((question) => [question.id, question]),

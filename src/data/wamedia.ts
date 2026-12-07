@@ -1,0 +1,163 @@
+import type { Question } from "../types";
+
+export const wamediaQuestions: Question[] = [
+  {
+    id: "wamedia-f1",
+    topicId: "wamedia",
+    conceptId: "wa-mtypes",
+    code: "F1",
+    classification: "F",
+    important: false,
+    subtopic: "Media types",
+    marks: 2,
+    statement: "Name the media types in the answer key and what each applies to.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "all: every device.",
+          "screen: mobiles, tablets and computers.",
+          "print: a printed document or print preview.",
+          "speech: speech synthesizers.",
+        ],
+      },
+    ],
+    keywords: ["all", "screen", "print", "speech"],
+  },
+  {
+    id: "wamedia-f2",
+    topicId: "wamedia",
+    conceptId: "wa-mfeatures",
+    code: "F2",
+    classification: "F",
+    important: false,
+    subtopic: "Media features",
+    marks: 2,
+    statement: "What is a media feature? Name the features in the key.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "A media feature checks a characteristic of the device or viewport.",
+          "min-width and max-width check viewport width. min-height checks viewport height. orientation checks portrait or landscape.",
+        ],
+      },
+      { kind: "code", label: "CSS", code: "@media (max-width: 600px) {\n  body { background-color: lightblue; }\n}" },
+    ],
+    keywords: ["min-width", "max-width", "orientation", "min-height"],
+  },
+  {
+    id: "wamedia-f3",
+    topicId: "wamedia",
+    conceptId: "wa-mlogic",
+    code: "F3",
+    classification: "F",
+    important: false,
+    subtopic: "Logical operators",
+    marks: 2,
+    statement: "Explain and, the comma, not and only in a media query.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "and: every condition must be true.",
+          "A comma is or: any one of the listed queries may match.",
+          "not negates a media query.",
+          "only restricts the query to compatible media types and is mainly for older browsers.",
+        ],
+      },
+    ],
+    keywords: ["and", "comma", "not", "only"],
+  },
+  {
+    id: "wamedia-f4",
+    topicId: "wamedia",
+    conceptId: "wa-responsive",
+    code: "F4",
+    classification: "F",
+    important: false,
+    subtopic: "Viewport meta tag",
+    marks: 2,
+    statement: "Write the viewport meta tag and say what it does.",
+    answer: [
+      {
+        kind: "bullets",
+        items: ["It tells the browser to lay the page out using the device's screen width."],
+      },
+      { kind: "code", label: "HTML", code: "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" },
+    ],
+    keywords: ["width=device-width", "initial-scale=1.0"],
+  },
+  {
+    id: "wamedia-f5",
+    topicId: "wamedia",
+    conceptId: "wa-responsive",
+    code: "F5",
+    classification: "F",
+    important: false,
+    subtopic: "Mobile-first and breakpoints",
+    marks: 2,
+    statement: "What is the mobile-first approach, and which breakpoints does the key give?",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Start the layout for small screens, then enhance it for tablets and desktops.",
+          "Mobile: up to 767px. Tablet: 768px to 1023px. Desktop: 1024px and above.",
+          "Use flexible units such as %, rem and vw, and flexible layout with Flexbox and Grid.",
+        ],
+      },
+    ],
+    keywords: ["smaller screens", "767px", "768px", "1024px"],
+  },
+  {
+    id: "wamedia-a1",
+    topicId: "wamedia",
+    conceptId: "wa-mtypes",
+    code: "A1",
+    classification: "A",
+    important: true,
+    subtopic: "Media queries",
+    marks: 5,
+    statement: "Explain media queries: media types, media features and logical operators, with examples.",
+    answer: [
+      { kind: "text", text: "A media query applies styles based on characteristics such as screen width, height and orientation." },
+      {
+        kind: "bullets",
+        items: [
+          "Types: all, screen, print, speech.",
+          "Features: min-width, max-width, orientation, min-height.",
+          "and requires every condition. A comma means or. not negates the query. only is mainly for older browsers.",
+        ],
+      },
+      { kind: "code", label: "CSS", code: "@media print {\n  body { color: black; }\n}\n@media screen and (min-width: 600px) and (max-width: 900px) {\n  body { background-color: lightgreen; }\n}\n@media (max-width: 500px), (orientation: landscape) {\n  body { font-size: 14px; }\n}" },
+    ],
+    keywords: ["media types", "media features", "and", "comma", "not", "only"],
+  },
+  {
+    id: "wamedia-a2",
+    topicId: "wamedia",
+    conceptId: "wa-responsive",
+    code: "A2",
+    classification: "A",
+    important: true,
+    subtopic: "Building a responsive page",
+    marks: 5,
+    statement: "Explain the steps to build a responsive web page using the mobile-first approach, breakpoints, the viewport meta tag and media queries.",
+    answer: [
+      {
+        kind: "bullets",
+        items: [
+          "Start with the small screen, then enhance the layout for tablet and desktop.",
+          "Add the viewport meta tag: width=device-width, initial-scale=1.0.",
+          "Use %, rem, vw, Flexbox and Grid.",
+          "Breakpoints: up to 767px, 768px to 1023px, 1024px and above.",
+          "Use min-width queries so a column of items becomes a row at 768px, with a larger gap at 1024px.",
+          "Test on mobile, tablet and desktop sizes.",
+        ],
+      },
+      { kind: "code", label: "CSS", code: ".container { display: flex; flex-direction: column; }\n@media (min-width: 768px) {\n  .container { flex-direction: row; }\n}\n@media (min-width: 1024px) {\n  .container { gap: 30px; }\n}" },
+    ],
+    keywords: ["mobile-first", "viewport", "767px", "768px", "1024px"],
+  },
+];

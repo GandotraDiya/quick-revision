@@ -240,17 +240,19 @@ export const ensentenceTopics: Topic[] = [
       },
       {
         id: "ensentence-q3",
-        prompt: "every Friday / the coordinator / the report / reviews",
+        context: "Put these word groups in the right order to make a sentence: every Friday / the coordinator / the report / reviews",
+        prompt: "Which order is correct?",
         options: ["The coordinator reviews the report every Friday.", "Every Friday the report reviews the coordinator.", "The report reviews the coordinator every Friday."],
         answer: 0,
         explanation: "Subject + verb + object + time phrase at the end.",
       },
       {
         id: "ensentence-q4",
-        prompt: "Which sentence opens the A1 paragraph?",
+        context: "Jumbled sentences: (A) Finally, she submitted the report a day before the deadline. (B) Meera was asked to prepare a report on campus recycling. (C) Next, she visited the hostels and recorded how much waste they produced. (D) First, she met the facilities manager to collect data. (E) After that, she organised the data into tables and wrote her findings.",
+        prompt: "Which sentence should open the paragraph?",
         options: ["(D) First, she met the facilities manager…", "(B) Meera was asked to prepare a report…", "(A) Finally, she submitted the report…"],
         answer: 1,
-        explanation: "The opening sentence introduces the person and has no sequence word.",
+        explanation: "The opening sentence introduces the person (Meera) and has no sequence word like First or Finally.",
       },
       {
         id: "ensentence-q5",
@@ -261,6 +263,7 @@ export const ensentenceTopics: Topic[] = [
       },
       {
         id: "ensentence-q6",
+        context: "Turn the sentence into a question of the type given in brackets.",
         prompt: "Rahul lives in Pune. (Where)",
         options: ["Where Rahul lives?", "Where does Rahul live?", "Where does Rahul lives?"],
         answer: 1,
@@ -268,6 +271,7 @@ export const ensentenceTopics: Topic[] = [
       },
       {
         id: "ensentence-q7",
+        context: "Turn the sentence into a question of the type given in brackets.",
         prompt: "They went to the library. (Yes/No)",
         options: ["Did they go to the library?", "Did they went to the library?", "Do they went to the library?"],
         answer: 0,

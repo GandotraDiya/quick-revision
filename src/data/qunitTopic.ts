@@ -199,7 +199,7 @@ export const qunitTopics: Topic[] = [
       { id: "qunit-q2", prompt: "Cyclicity of 6?", options: ["1", "2", "4"], answer: 0, explanation: "Every power of 6 ends in 6." },
       { id: "qunit-q3", prompt: "Which digits have cyclicity 2?", options: ["4 and 9", "2 and 8", "5 and 6"], answer: 0, explanation: "4: 4, 6 and 9: 9, 1." },
       { id: "qunit-q4", prompt: "Units digit of 4¹⁰⁰?", options: ["6", "4"], answer: 0, explanation: "Even powers of 4 end in 6." },
-      { id: "qunit-q5", prompt: "17⁴: 4 ÷ 4 leaves remainder 0, so take…", options: ["the 4th term, 1", "the 1st term, 7"], answer: 0, explanation: "Remainder 0 means the 4th term." },
+      { id: "qunit-q5", prompt: "17⁴: 4 ÷ 4 leaves remainder 0, so take…", options: ["the 4th term, 1", "the 1st term, 7"], answer: 0, explanation: "The cycle of 7 is 7, 9, 3, 1. Remainder 0 means the 4th term, 1.", context: "The units digits of powers of 7 repeat in a cycle of 4 terms: 7, 9, 3, 1. To find the units digit of 17⁴, divide the power 4 by 4 and use the remainder to pick a term." },
       { id: "qunit-q6", prompt: "Units digit of 23³⁷ + 64²⁸ + 85¹⁹?", options: ["4", "14", "3"], answer: 0, explanation: "3 + 6 + 5 = 14, units digit 4." },
       { id: "qunit-q7", prompt: "Units digit of 2⁶¹ × 3⁴² × 7²³?", options: ["4", "54", "2"], answer: 0, explanation: "2 × 9 × 3 = 54 → 4." },
     ],

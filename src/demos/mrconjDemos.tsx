@@ -283,6 +283,8 @@ const L = "abcde";
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const stop = (s: string) => s.replace(/\.$/, "");
 
+const JOIN_CONTEXT = "Exam task (Set 1 Q4): join each pair of sentences into one sentence, using the conjunction given in brackets.";
+
 const JOIN_SCRIPT: Beat[] = [
   { say: "rao", text: "Set 1 Q4: combine each pair into one sentence, using the conjunction in brackets. One mark each." },
   {
@@ -374,9 +376,9 @@ export function MrConjJoinDemo() {
       end={{ who: "kiran", great: "Full stop out, conjunction in, comma where it belongs!", keep: "Use exactly the conjunction in brackets. Try the practice." }}
       extra={<CardSnap />}
       challenges={[
-        { kind: "choice", prompt: "(a) I wanted to attend the seminar. I had an exam that day. (but)", options: ["I wanted to attend the seminar, but I had an exam that day.", "I wanted to attend the seminar but, I had an exam that day.", "But I wanted to attend the seminar, I had an exam that day."], answer: 0, explain: "(a) I wanted to attend the seminar, but I had an exam that day." },
-        { kind: "choice", prompt: "(e) He stayed at home. He had a high fever. (because)", options: ["He stayed at home because he had a high fever.", "He stayed at home, because. He had a high fever.", "Because he stayed at home he had a high fever."], answer: 0, explain: "(e) He stayed at home because he had a high fever." },
-        { kind: "choice", prompt: "How many marks for each combined sentence in Q4?", options: ["1", "½", "2"], answer: 0, explain: "1 per grammatical sentence using the specified conjunction and preserving the intended meaning." },
+        { kind: "choice", prompt: "(a) I wanted to attend the seminar. I had an exam that day. (but)", context: JOIN_CONTEXT, options: ["I wanted to attend the seminar, but I had an exam that day.", "I wanted to attend the seminar but, I had an exam that day.", "But I wanted to attend the seminar, I had an exam that day."], answer: 0, explain: "(a) I wanted to attend the seminar, but I had an exam that day." },
+        { kind: "choice", prompt: "(e) He stayed at home. He had a high fever. (because)", context: JOIN_CONTEXT, options: ["He stayed at home because he had a high fever.", "He stayed at home, because. He had a high fever.", "Because he stayed at home he had a high fever."], answer: 0, explain: "(e) He stayed at home because he had a high fever." },
+        { kind: "choice", prompt: "How many marks for each combined sentence in Q4?", context: JOIN_CONTEXT, options: ["1", "½", "2"], answer: 0, explain: "1 per grammatical sentence using the specified conjunction and preserving the intended meaning." },
       ]}
     />
   );

@@ -325,7 +325,7 @@ export const mnumsysTopics: Topic[] = [
       { id: "mnumsys-q4", prompt: "A nibble is…", options: ["4 bits", "8 bits", "1 bit"], answer: 0, explanation: "Nibble: a group of 4 bits." },
       { id: "mnumsys-q5", prompt: "Largest value with 4 binary digits?", options: ["16", "15", "4"], answer: 1, explanation: "2^4 − 1 = 15, written 1111." },
       { id: "mnumsys-q6", prompt: "What is (101)₁₆ in decimal?", options: ["257", "65", "5"], answer: 0, explanation: "1 × 256 + 0 × 16 + 1 × 1 = 257." },
-      { id: "mnumsys-q7", prompt: "111001 in decimal?", options: ["57", "56", "41"], answer: 0, explanation: "32 + 16 + 8 + 0 + 0 + 1 = 57." },
+      { id: "mnumsys-q7", prompt: "Binary 111001 in decimal?", options: ["57", "56", "41"], answer: 0, explanation: "32 + 16 + 8 + 0 + 0 + 1 = 57." },
       { id: "mnumsys-q8", prompt: "Adding a 0 at the right end of a binary number…", options: ["doubles the value", "adds 1", "halves the value"], answer: 0, explanation: "Every bit moves one place left, so the value doubles: 101 = 5, 1010 = 10." },
     ],
   },

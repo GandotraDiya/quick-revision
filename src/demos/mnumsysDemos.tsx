@@ -523,7 +523,7 @@ export function BinaryFullDemo() {
               <button type="button" className="button button-small ai-run" onClick={() => { setBits(bits.length > 1 ? bits.slice(0, -1) : bits); setUsed(true); }}>Remove the last bit</button>
             </div>
             <Readout>{`(${bits})₂ = ${value}`}</Readout>
-            <PredictHint spec={{ question: "101 = 5. What is 1010?", options: ["10", "6", "15"], answer: 0, explain: "Adding a 0 on the right doubles the value: 1010 = 10." }} guess={guess} onGuess={setGuess} revealed={bits === "1010"} />
+            <PredictHint spec={{ question: "In binary, 101 = 5. What is 1010?", options: ["10", "6", "15"], answer: 0, explain: "Adding a 0 on the right doubles the value: 1010 = 10." }} guess={guess} onGuess={setGuess} revealed={bits === "1010"} />
           </>
         }
         footer={<PromptPanel label="Working" code={sup(`${bits} = ${bits.split("").map((b, i) => `${b} × 2^${n - 1 - i}`).join(" + ")}\n= ${bits.split("").map((b, i) => Number(b) * weights[i]).join(" + ")} = ${value}`)} highlights={[`= ${value}`]} />}
@@ -545,8 +545,8 @@ export function BinaryFullDemo() {
         conceptId="m-ns-binary"
         revealed={used}
         items={[
-          { kind: "choice", prompt: "10011 in decimal?", options: ["19", "35", "11"], answer: 0, explain: "16 + 0 + 0 + 2 + 1 = 19." },
-          { kind: "choice", prompt: "1101 in decimal?", options: ["13", "11", "26"], answer: 0, explain: "8 + 4 + 0 + 1 = 13." },
+          { kind: "choice", prompt: "Binary 10011 in decimal?", options: ["19", "35", "11"], answer: 0, explain: "16 + 0 + 0 + 2 + 1 = 19." },
+          { kind: "choice", prompt: "Binary 1101 in decimal?", options: ["13", "11", "26"], answer: 0, explain: "8 + 4 + 0 + 1 = 13." },
           { kind: "choice", prompt: "Why is binary used in computers?", options: ["Hardware has exactly two stable states", "It uses fewer digits"], answer: 0, explain: "Two stable states map directly to the two symbols 0 and 1." },
         ]}
       />
@@ -625,7 +625,7 @@ export function CompareDemo() {
       challenges={[
         { kind: "choice", prompt: "Decimal 100 in octal?", options: ["144", "64", "1100100"], answer: 0, explain: "1 × 64 + 4 × 8 + 4 = 100." },
         { kind: "choice", prompt: "Decimal 100 in hexadecimal?", options: ["64", "100", "144"], answer: 0, explain: "6 × 16 + 4 = 100." },
-        { kind: "choice", prompt: "Weight of the 3rd position in hexadecimal?", options: ["256", "64", "100"], answer: 0, explain: "base^2 = 16^2 = 256." },
+        { kind: "choice", prompt: "Weight of the 3rd position from the right in hexadecimal?", options: ["256", "64", "100"], answer: 0, explain: "base^2 = 16^2 = 256." },
       ]}
     />
   );

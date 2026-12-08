@@ -363,6 +363,9 @@ const BUS_SCRIPT: Beat[] = [
   { say: "rao", mood: "happy", text: "And (5): “Where does the Route 1 bus depart from? Secunderabad.” Build all five below and watch the timetable." },
 ];
 
+const BUS_CONTEXT =
+  "Exam task (Set 1 Q2): frame five questions about this college bus timetable, each with its answer. Route 1 – Secunderabad: departs 7:15 a.m., arrives at college 8:30 a.m., driver Mr Ravi. Route 2 – Kompally: 7:30 a.m., 8:20 a.m., Mr Suresh. Route 3 – Uppal: 7:00 a.m., 8:35 a.m., Mr Imran.";
+
 const BUS_ITEMS: BuildItem[] = [
   { tokens: ["What time", "does", "the Secunderabad bus", "depart?"], extra: ["departs?"], answer: "7:15 a.m.", cells: [[0, 0], [0, 1]], note: "Read the Departure column for Route 1." },
   { tokens: ["Which bus", "arrives", "at college", "first?"], extra: ["does"], answer: "Route 2, the Kompally bus.", cells: [[1, 0], [1, 2]], note: "8:20 a.m. is the earliest arrival." },
@@ -389,9 +392,9 @@ export function MrQwBusDemo() {
         </Lab>
       }
       challenges={[
-        { kind: "choice", prompt: "What time does the Secunderabad bus depart?", options: ["7:15 a.m.", "8:30 a.m."], answer: 0, explain: "Route 1 – Secunderabad: Departure 7:15 a.m." },
-        { kind: "choice", prompt: "Who drives the Uppal bus?", options: ["Mr Imran", "Mr Suresh", "Mr Ravi"], answer: 0, explain: "Route 3 – Uppal: Driver Mr Imran." },
-        { kind: "choice", prompt: "How are the marks given for each pair?", options: ["½ for the question, ½ for the answer", "1 for the answer only"], answer: 0, explain: "For each pair, award ½ for a correctly framed question and ½ for an accurate answer." },
+        { kind: "choice", prompt: "What time does the Secunderabad bus depart?", context: BUS_CONTEXT, options: ["7:15 a.m.", "8:30 a.m."], answer: 0, explain: "Route 1 – Secunderabad: Departure 7:15 a.m. (8:30 a.m. is when it arrives at college)." },
+        { kind: "choice", prompt: "Who drives the Uppal bus?", context: BUS_CONTEXT, options: ["Mr Imran", "Mr Suresh", "Mr Ravi"], answer: 0, explain: "Route 3 – Uppal: Driver Mr Imran." },
+        { kind: "choice", prompt: "How are the marks given for each question–answer pair?", context: BUS_CONTEXT, options: ["½ for the question, ½ for the answer", "1 for the answer only"], answer: 0, explain: "For each pair, award ½ for a correctly framed question and ½ for an accurate answer." },
       ]}
     />
   );

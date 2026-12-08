@@ -52,7 +52,7 @@ for i in range(len(a)):
       isDefault={text === "5, 8, 2"}
       headline="by value, then by index"
       controls={<TryOwn label="List a" value={text} onValue={setText} check={intsCheck({ min: -99, max: 99, maxLen: 6, sample: "5, 8, 2" })} examples={[{ value: "5, 8, 2" }, { value: "4, 1, 7, 3" }]} />}
-      predict={{ question: "What does the by-index loop print on its second line?", options: ["1 8", "8 1", "1 5", "2 8"], answer: 0, explain: "i = 1 and a[1] = 8, so print(i, a[i]) shows 1 8." }}
+      predict={{ context: "a = [5, 8, 2]. The by-index loop is: for i in range(len(a)): print(i, a[i])", question: "What does the by-index loop print on its second line?", options: ["1 8", "8 1", "1 5", "2 8"], answer: 0, explain: "i = 1 and a[1] = 8, so print(i, a[i]) shows 1 8." }}
       challenges={[
         { kind: "choice", prompt: "In for x in a, what is x?", options: ["Each item of the list", "Each position", "The length of the list", "The whole list"], answer: 0, explain: "Looping by value hands over the items directly." },
         { kind: "choice", prompt: "a = [5, 8, 2]. What does range(len(a)) give?", options: ["0, 1, 2", "5, 8, 2", "1, 2, 3", "0, 1, 2, 3"], answer: 0, explain: "len(a) is 3, and range(3) gives 0, 1, 2." },
@@ -117,7 +117,7 @@ export function ListOpsDemo() {
           </label>
         </>
       }
-      predict={{ question: "After print(a + b) and print(a * 3), what does print(a) show?", options: ["[1, 2]", "[1, 2, 3, 4]", "[1, 2, 1, 2, 1, 2]", "[]"], answer: 0, explain: "+ and * make new lists; a is unchanged." }}
+      predict={{ context: "a = [1, 2] and b = [3, 4]. The program runs print(a + b), then print(a * 3), then print(a).", question: "After print(a + b) and print(a * 3), what does print(a) show?", options: ["[1, 2]", "[1, 2, 3, 4]", "[1, 2, 1, 2, 1, 2]", "[]"], answer: 0, explain: "+ and * make new lists; a is unchanged." }}
       challenges={[
         { kind: "choice", prompt: "What does print([3, 4] + [1, 2]) show?", options: ["[3, 4, 1, 2]", "[1, 2, 3, 4]", "[4, 6]", "Error"], answer: 0, explain: "+ keeps the order: the left list first." },
         { kind: "choice", prompt: "What does print([0] * 4) show?", options: ["[0, 0, 0, 0]", "[0]", "[4]", "0"], answer: 0, explain: "* repeats the list 4 times." },
@@ -184,10 +184,10 @@ export function EvenOddDemo() {
       isDefault={text === "7 2 9 4 6 1"}
       headline={`input: ${nums.join(" ")}`}
       controls={<TryOwn label="Integers (separated by spaces)" value={text} onValue={setText} check={intsCheck({ min: -99, max: 99, maxLen: 8, sample: "7 2 9 4 6 1" })} examples={[{ value: "7 2 9 4 6 1", label: "7 2 9 4 6 1 (exam)" }, { value: "10 15 20 25" }, { value: "3 5 7" }]} />}
-      predict={{ question: "For 7 2 9 4 6 1, what is the combined list?", options: ["[2, 4, 6, 7, 9, 1]", "[7, 2, 9, 4, 6, 1]", "[1, 2, 4, 6, 7, 9]", "[7, 9, 1, 2, 4, 6]"], answer: 0, explain: "Even numbers in the order they came (2, 4, 6), then odd numbers (7, 9, 1)." }}
+      predict={{ context: "A program reads numbers and puts each even one in a list even and each odd one in a list odd, in the order they come. Then result = even + odd. The input is 7 2 9 4 6 1.", question: "For 7 2 9 4 6 1, what is the combined list?", options: ["[2, 4, 6, 7, 9, 1]", "[7, 2, 9, 4, 6, 1]", "[1, 2, 4, 6, 7, 9]", "[7, 9, 1, 2, 4, 6]"], answer: 0, explain: "Even numbers in the order they came (2, 4, 6), then odd numbers (7, 9, 1)." }}
       challenges={[
         { kind: "choice", prompt: "Which test puts n in the even list?", options: ["n % 2 == 0", "n / 2 == 0", "n % 2 == 1", "n // 2 == 0"], answer: 0, explain: "An even number leaves remainder 0 when divided by 2." },
-        { kind: "choice", prompt: "For input 3 5 7, what is the even list?", options: ["[]", "[3, 5, 7]", "[0]", "None"], answer: 0, explain: "No number is even, so the list stays empty." },
+        { kind: "choice", context: "A program reads numbers and puts each even one in a list even, which starts as [], and each odd one in a list odd.", prompt: "For input 3 5 7, what is the even list?", options: ["[]", "[3, 5, 7]", "[0]", "None"], answer: 0, explain: "No number is even, so the list stays empty." },
         { kind: "choice", prompt: "What does list(map(int, input().split())) do with \"7 2 9\"?", options: ["Makes [7, 2, 9]", "Makes ['7', '2', '9']", "Makes 729", "Gives an error"], answer: 0, explain: "split() makes the words, map(int, …) turns each into an int, list() collects them." },
       ]}
     />

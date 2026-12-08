@@ -279,7 +279,7 @@ export function MuchManyDemo() {
       end={{ who: "arjun", great: "Note complete — count the noun, then check the sentence!", keep: "Count test first, then positive or negative. Try the practice questions." }}
       challenges={[
         { kind: "choice", prompt: "many is used only with…", options: ["Countable plural nouns", "Uncountable nouns"], answer: 0, explain: "Many is used only with countable plural nouns, such as books." },
-        { kind: "choice", prompt: "“she has ___ useful information”", options: ["some", "any"], answer: 0, explain: "This part is positive (she has), so we use some." },
+        { kind: "choice", context: "The librarian has not received ____ funding this term, but she has ____ useful information about free online journals.", prompt: "Which word fills the second blank: “she has ___ useful information”?", options: ["some", "any"], answer: 0, explain: "This part is positive (she has), so we use some." },
         { kind: "choice", prompt: "any is used mainly in…", options: ["Negative sentences and questions", "Positive sentences"], answer: 0, explain: "Any is used mainly in negative sentences and questions." },
       ]}
     />

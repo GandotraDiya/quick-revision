@@ -212,7 +212,7 @@ export function InvertAddDemo() {
         revealed={steps.shown > 1}
         items={[
           { kind: "choice", prompt: "8-bit two’s complement of +100?", options: ["1001 1100", "1001 1011"], answer: 0, explain: "2^8 − 100 = 156 = 1001 1100." },
-          { kind: "choice", prompt: "Inverted x equals…", options: ["(2^n − 1) − x", "2^n − x"], answer: 0, explain: "x + (inverted x) = 2^n − 1." },
+          { kind: "choice", prompt: "Inverted x equals…", options: ["(2^n − 1) − x", "2^n − x"], answer: 0, explain: "x + (inverted x) has every bit 1, which is 2^n − 1, so inverted x = (2^n − 1) − x.", context: "x is an n-bit binary number. Inverting x means flipping every bit: 0 becomes 1 and 1 becomes 0." },
           { kind: "choice", prompt: "+100 + (−100) in 8 bits gives…", options: ["0 after dropping the carry", "256"], answer: 0, explain: "The 9-bit sum is 1 0000 0000; dropping the carry leaves 0." },
         ]}
       />
@@ -268,7 +268,7 @@ export function RangeDemo() {
         revealed={used}
         items={[
           { kind: "choice", prompt: "8-bit two’s complement range?", options: ["−128 to +127", "−127 to +128"], answer: 0, explain: "8 bits: −128 to +127, which is 256 values." },
-          { kind: "choice", prompt: "Why one extra negative value?", options: ["Two’s complement has only one zero", "The MSB is larger"], answer: 0, explain: "1000 0000 stands for −128 and has no positive partner." },
+          { kind: "choice", prompt: "Two’s complement has one more negative value than positive (8 bits: −128 to +127). Why?", options: ["Two’s complement has only one zero", "The MSB is larger"], answer: 0, explain: "1000 0000 stands for −128 and has no positive partner." },
           { kind: "choice", prompt: "How many values in 16 bits?", options: ["65536", "65535", "32768"], answer: 0, explain: "2^16 = 65536." },
         ]}
       />
@@ -353,7 +353,7 @@ export function SubtractDemo() {
             <StepButtons steps={steps} />
             <NumberBox label="A" value={a} min={0} max={127} onValue={(v) => { setA(v); steps.reset(); }} />
             <NumberBox label="B" value={b} min={0} max={127} onValue={(v) => { setB(v); steps.reset(); }} />
-            <PredictHint spec={{ question: "The sum 1111 0011 has MSB 1. The answer is…", options: ["negative", "positive"], answer: 0, explain: "MSB 1 means negative; its size is found by taking the two’s complement." }} guess={guess} onGuess={setGuess} revealed={steps.shown >= 4} />
+            <PredictHint spec={{ question: "The sum 1111 0011 has MSB 1. The answer is…", options: ["negative", "positive"], answer: 0, explain: "In two’s complement, MSB 1 means negative; its size is found by taking the two’s complement (here 13, so the answer is −13).", context: "In 8-bit two’s complement, 25 − 38 is done as 25 + (−38): 0001 1001 + 1101 1010 = 1111 0011." }} guess={guess} onGuess={setGuess} revealed={steps.shown >= 4} />
           </>
         }
         footer={
@@ -495,7 +495,7 @@ export function OverflowDemo() {
             <Chips label="Quick sums" options={SUMS.map(([x, y]) => ({ value: `${x},${y}`, label: `(${signed(x)}) + (${signed(y)})` }))} value={`${a},${b}`} onChange={(v) => { const [x, y] = v.split(",").map(Number); setA(x); setB(y); setUsed(true); }} />
             <Slider label="First number" value={a} min={-8} max={7} onChange={(v) => { setA(v); setUsed(true); }} />
             <Slider label="Second number" value={b} min={-8} max={7} onChange={(v) => { setB(v); setUsed(true); }} />
-            <PredictHint spec={{ question: "(+7) + (−2) in 4 bits: overflow?", options: ["Yes", "No"], answer: 1, explain: "Opposite signs never overflow." }} guess={guess} onGuess={setGuess} revealed={a === 7 && b === -2} />
+            <PredictHint spec={{ question: "(+7) + (−2) in 4 bits: overflow?", options: ["Yes", "No"], answer: 1, explain: "+7 and −2 have opposite signs, and opposite signs never overflow: the true answer +5 fits in −8 to +7.", context: "Numbers are stored in 4-bit two’s complement, which can hold only −8 to +7. Overflow means the true answer does not fit in that range." }} guess={guess} onGuess={setGuess} revealed={a === 7 && b === -2} />
           </>
         }
         footer={
@@ -534,9 +534,9 @@ export function OverflowDemo() {
         conceptId="m-sg-overflow"
         revealed={used}
         items={[
-          { kind: "choice", prompt: "(+5) + (+3) in 4 bits gives 1000. Overflow?", options: ["Yes: it reads −8", "No"], answer: 0, explain: "5 + 3 = 8 is more than 7." },
-          { kind: "choice", prompt: "Is a carry out of the MSB an overflow?", options: ["No: it is simply dropped", "Yes, always"], answer: 0, explain: "A carry out of the MSB is not itself an overflow." },
-          { kind: "choice", prompt: "(−6) + (−3) in 4 bits?", options: ["Overflow: reads +7", "No overflow"], answer: 0, explain: "Two negatives gave MSB 0, and −9 is less than −8." },
+          { kind: "choice", prompt: "(+5) + (+3) in 4 bits gives 1000. Overflow?", options: ["Yes: it reads −8", "No"], answer: 0, explain: "5 + 3 = 8 is more than +7, so it does not fit and 1000 reads as −8.", context: "Numbers are stored in 4-bit two’s complement, which can hold only −8 to +7. Overflow means the true answer does not fit in that range." },
+          { kind: "choice", prompt: "Is a carry out of the MSB an overflow?", options: ["No: it is simply dropped", "Yes, always"], answer: 0, explain: "A carry out of the MSB (leftmost bit) is simply dropped; it is not itself an overflow.", context: "Numbers are stored in 4-bit two’s complement, which can hold only −8 to +7. Overflow means the true answer does not fit in that range." },
+          { kind: "choice", prompt: "(−6) + (−3) in 4 bits?", options: ["Overflow: reads +7", "No overflow"], answer: 0, explain: "The true answer −9 is less than −8, so it does not fit: two negatives gave MSB 0 (reads +7).", context: "Numbers are stored in 4-bit two’s complement, which can hold only −8 to +7. Overflow means the true answer does not fit in that range." },
         ]}
       />
     </>

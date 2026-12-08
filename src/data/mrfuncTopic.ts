@@ -95,7 +95,7 @@ export const mrfuncTopics: Topic[] = [
     quickCheck: [
       qc("mrfunc-qc1", "def square(n): return n * n. What does print(square(9)) show?", ["81", "18", "9", "None"], 0, "9 × 9 = 81."),
       qc("mrfunc-qc2", "What does print(min_max([4, 9, 1])) show if min_max returns min(a), max(a)?", ["(1, 9)", "1 9", "[1, 9]", "1"], 0, "Several return values are packed into a tuple."),
-      qc("mrfunc-qc3", "After modify(nums) from Set 1 Q8, what does print(nums) show?", ["[1, 2, 3, 4]", "[10, 20]", "[1, 2, 3]", "[10, 20, 4]"], 0, "append changed the shared list; the rebinding only affected the local name data."),
+      qc("mrfunc-qc3", "After modify(nums) from Set 1 Q8, what does print(nums) show?", ["[1, 2, 3, 4]", "[10, 20]", "[1, 2, 3]", "[10, 20, 4]"], 0, "append changed the shared list; the rebinding only affected the local name data.", "def modify(data): data.append(4) → data = [10, 20] → print(data). Main program: nums = [1, 2, 3] → modify(nums) → print(nums)."),
     ],
     examTip: "For a predict-the-output question on functions, the output earns 2 marks and the justification 3: explain “same object” for append and “rebinds the local name” for =.",
   },

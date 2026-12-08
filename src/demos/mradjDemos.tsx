@@ -231,7 +231,7 @@ export function MrAdjFormsDemo() {
       extra={<FormSlider />}
       challenges={[
         { kind: "choice", prompt: "Which word is an adverb?", options: ["colourfully", "colourful", "colour"], answer: 0, explain: "colourfully is an adverb (it describes how an action is done)." },
-        { kind: "choice", prompt: "speed → ___ → quickly. What is the adjective?", options: ["quick", "speedy", "quickly"], answer: 0, explain: "The table gives speed | quick | quickly." },
+        { kind: "choice", prompt: "speed → ___ → quickly. What is the adjective?", context: "Each line shows one idea in three forms: noun → adjective → adverb. Example: care → careful → carefully.", options: ["quick", "speedy", "quickly"], answer: 0, explain: "The adverb in the line is quickly, so the adjective that matches it is quick: speed → quick → quickly." },
         { kind: "choice", prompt: "Why is “colourful” right in “full of ___ flowers”?", options: ["It comes just before the noun flowers and describes it", "It is a noun", "It describes how an action is done"], answer: 0, explain: "The blank comes just before the noun flowers and describes it, so we need an adjective." },
       ]}
     />

@@ -105,6 +105,7 @@ export function OpenSourceDemo() {
           },
           {
             kind: "choice",
+            context: "Llama is an open-source AI model. A hospital wants AI help with its patient records.",
             prompt: "What is one reason a hospital might choose Llama?",
             options: ["It has official company support", "Patient records do not have to be sent to an outside company", "It needs no setup at all"],
             answer: 1,
@@ -242,10 +243,11 @@ const NEEDS = [
 ];
 
 const CHOOSE_PREDICT: PredictSpec = {
+  context: "A college weighs open-source against closed-source models on a scale. Each need it turns on adds weight to the side that suits it. Its main rule is that records must stay on its own servers.",
   question: 'Turn on "Records must stay on our servers" and "No technical team". Which way will the scale tip?',
   options: ["Open-source", "Closed-source", "It stays level"],
   answer: 0,
-  explain: "Since the main rule is that records must stay on the college's servers, privacy outweighs ease of use.",
+  explain: "Records staying on its own servers is the main rule, and only open-source can run fully inside the college. So privacy outweighs ease of use, and the scale tips to open-source.",
 };
 
 export function ChooseSourceDemo() {
@@ -354,6 +356,7 @@ const SUPPORT_ANSWERS = [
 ];
 
 const TUNE_PREDICT: PredictSpec = {
+  context: "A company uses a general pre-trained chatbot. A customer asks about a late order, and the bot replies: \"Orders can be late for many reasons. You could contact the seller.\" The company's own agents always start with \"Hi there!\" and end with \"Thank you for shopping with us!\"",
   question: "You feed the company's support chats into the general model. What happens to its answer?",
   options: ["It stays exactly the same", "It starts to follow the company's style", "It forgets general English"],
   answer: 1,
@@ -495,6 +498,7 @@ const SUMMARIES = {
 } as const;
 
 const HOSPITAL_PREDICT: PredictSpec = {
+  context: "A hospital wants AI to summarise doctors' reports, such as \"Patient presents with dyspnoea and bilateral pedal oedema.\" It can use a general pre-trained model, or a model fine-tuned on thousands of medical reports.",
   question: 'Which model will explain "dyspnoea" correctly?',
   options: ["Pre-trained", "Fine-tuned", "Both the same"],
   answer: 1,
@@ -578,6 +582,7 @@ export function HospitalDemo() {
           },
           {
             kind: "choice",
+            context: "A hospital wants AI to summarise doctors' reports, such as \"Patient presents with dyspnoea and bilateral pedal oedema.\" It can use a general pre-trained model, or a model fine-tuned on thousands of medical reports.",
             prompt: "Fine-tuning a model for the hospital needs…",
             options: ["No extra work", "Good-quality domain data and technical work"],
             answer: 1,
@@ -585,6 +590,7 @@ export function HospitalDemo() {
           },
           {
             kind: "choice",
+            context: "A hospital wants AI to summarise doctors' reports, such as \"Patient presents with dyspnoea and bilateral pedal oedema.\" It can use a general pre-trained model, or a model fine-tuned on thousands of medical reports.",
             prompt: "With a fine-tuned model, do doctors still review the summaries?",
             options: ["No, never", "Yes, whichever model is used"],
             answer: 1,
@@ -608,6 +614,7 @@ const THINK_STEPS = [
 ];
 
 const REASON_PREDICT: PredictSpec = {
+  context: "A reasoning model is asked: \"A train leaves at 9:40 AM and runs for 2 h 35 min. It waits 15 min at a station, then runs 1 h 20 min more. When does it arrive?\"",
   question: "Compared with an instant answer, the reasoning model will be…",
   options: ["Faster and less careful", "Slower, but more accurate", "The same speed and accuracy"],
   answer: 1,
@@ -721,6 +728,7 @@ const RACE_TASKS = {
 type RaceKey = keyof typeof RACE_TASKS;
 
 const RACE_PREDICT: PredictSpec = {
+  context: "A standard (fast) model and a reasoning (slower) model both get this puzzle: \"Five friends A, B, C, D and E sit in a row. D is at the left end. A is not at either end, and E sits just right of A. B sits just right of C. C is not next to D. Who sits in the middle?\"",
   question: "On the seating puzzle, which model gets the right answer?",
   options: ["Standard (fast)", "Reasoning (slower)", "Both of them"],
   answer: 1,
@@ -920,6 +928,7 @@ const ROWS: { key: keyof Pick; label: string; options: string[] }[] = [
 ];
 
 const MATCH_PREDICT: PredictSpec = {
+  context: "A law firm wants to use AI to summarise confidential client files.",
   question: "What is the law firm's main need?",
   options: ["Speed", "Privacy", "No setup"],
   answer: 1,
@@ -1033,6 +1042,7 @@ export function MatchNeedsDemo() {
           },
           {
             kind: "choice",
+            context: "A student wants help with a multi-step probability problem, so a reasoning model is used.",
             prompt: "What is the trade-off of a reasoning model for the probability problem?",
             options: ["It takes a little longer to answer", "Its data goes to the provider", "It needs IT staff"],
             answer: 0,

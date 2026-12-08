@@ -106,7 +106,7 @@ export const mrliststrTopics: Topic[] = [
     quickCheck: [
       qc("mrliststr-qc1", "What does print(\"-\".join([\"a\", \"b\", \"c\"])) show?", ["a-b-c", "['a', 'b', 'c']", "-a-b-c-", "abc"], 0, "join puts the separator between the strings."),
       qc("mrliststr-qc2", "s = \"java\". What does s[0] = \"J\" do?", ["TypeError: 'str' object does not support item assignment", "Makes s = \"Java\"", "Makes s = \"J\"", "Nothing"], 0, "Strings are immutable: their characters cannot be changed."),
-      qc("mrliststr-qc3", "For the input python is fun, what does print(words) show after words.sort()?", ["['fun', 'is', 'python']", "['python', 'is', 'fun']", "fun-is-python", "['is', 'fun', 'python']"], 0, "Alphabetical order: f < i < p."),
+      qc("mrliststr-qc3", "For the input python is fun, what does print(words) show after words.sort()?", ["['fun', 'is', 'python']", "['python', 'is', 'fun']", "fun-is-python", "['is', 'fun', 'python']"], 0, "words = ['python', 'is', 'fun'] is sorted in alphabetical order: f < i < p.", "Program: sentence = input() → words = sentence.split() → words.sort() → print(words) → print(\"-\".join(words))."),
     ],
     examTip: "For the sentence program, show a sample input and output: “correct output/sample” is its own mark, along with reading input, split(), sorting and join() with a hyphen.",
   },

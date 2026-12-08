@@ -222,7 +222,7 @@ export function CheckerDemo() {
       predict={{ question: "73,416 has digit sum 21. Is it divisible by 9?", options: ["Yes", "No"], answer: 1, explain: "21 is not divisible by 9 (remainder 3)." }}
       challenges={[
         { kind: "choice", prompt: "The rule for 8 looks at…", options: ["the last three digits", "the last two digits", "the digit sum"], answer: 0, explain: "416 ÷ 8 = 52, so 73,416 is divisible by 8.", hint: "Step to the 8 row and watch which digits light up.", proof: '[data-proof="row-8"]' },
-        { kind: "choice", prompt: "Which box size leaves items over for 73,416?", options: ["9", "4", "12"], answer: 0, explain: "The digit sum 21 is not divisible by 9 (remainder 3).", hint: "Find the ✗ in the table.", proof: '[data-proof="row-9"]' },
+        { kind: "choice", context: "We pack 73,416 items into boxes that each hold the same number of items. A box size works only if no items are left over.", prompt: "Which box size leaves items over for 73,416?", options: ["9", "4", "12"], answer: 0, explain: "The digit sum 21 is not divisible by 9 (remainder 3), so boxes of 9 leave items over. 73,416 passes the tests for 4 (16) and for 12 (both 3 and 4).", hint: "Find the ✗ in the table.", proof: '[data-proof="row-9"]' },
         { kind: "choice", prompt: "Smallest digit d with 54d2 divisible by 3?", options: ["1", "0", "2"], answer: 0, explain: "5 + 4 + d + 2 = 11 + d; d = 1 gives 12. Try the 5412 chip.", hint: "11 + d must be divisible by 3.", proof: '[data-proof="row-3"]' },
       ]}
     />
@@ -348,7 +348,7 @@ export function ElevenDemo() {
         items={[
           { kind: "choice", prompt: "For 2,728, which digits are in the odd positions (from the right)?", options: ["8 and 7", "2 and 2", "2 and 7"], answer: 0, explain: "Position 1 is 8 and position 3 is 7.", hint: "Teal digits are the odd positions.", proof: '[data-proof="odd"]' },
           { kind: "choice", prompt: "5,12,632: odd sum 9, even sum 10. Divisible by 11?", options: ["No, the difference is −1", "Yes"], answer: 0, explain: "−1 is not 0 or a multiple of 11.", hint: "Try the 5,12,632 chip.", proof: '[data-proof="diff"]' },
-          { kind: "choice", prompt: "A difference of 0 means the number is…", options: ["divisible by 11", "not divisible by 11"], answer: 0, explain: "0 counts: the rule says 0 or a multiple of 11. Try 347347.", hint: "Read the rule in the caption.", proof: '[data-proof="diff"]' },
+          { kind: "choice", context: "Test for 11: add the digits in the odd places (counting from the right), add the digits in the even places, and find the difference of the two sums.", prompt: "A difference of 0 means the number is…", options: ["divisible by 11", "not divisible by 11"], answer: 0, explain: "0 counts: the rule says the difference must be 0 or a multiple of 11. For 347347, both sums are 14, so the difference is 0 and it is divisible by 11.", hint: "Read the rule in the caption.", proof: '[data-proof="diff"]' },
         ]}
       />
     </>
@@ -444,9 +444,9 @@ export function MissingDigitsDemo() {
         conceptId="q-dv-missing"
         revealed={x !== 7 || y !== 4 || steps.moved}
         items={[
-          { kind: "choice", prompt: "For 6x82y to be divisible by 4, y can be…", options: ["0, 4 or 8", "any even digit", "4 only"], answer: 0, explain: "2y must be 20, 24 or 28.", hint: "Try y = 2: is 22 a multiple of 4?", proof: '[data-proof="rule4"]' },
-          { kind: "choice", prompt: "The digit sum 16 + x + y must be…", options: ["18 or 27", "9 or 18", "any multiple of 3"], answer: 0, explain: "x + y is at most 18, so 16 + x + y is between 16 and 34: only 18 and 27 are multiples of 9.", hint: "Which multiples of 9 lie between 16 and 34?", proof: '[data-proof="rule9"]' },
-          { kind: "choice", prompt: "Which is NOT a valid pair (x, y)?", options: ["(5, 6)", "(2, 0)", "(3, 8)"], answer: 0, explain: "26 is not a multiple of 4. The pairs are (2, 0), (7, 4) and (3, 8).", hint: "Press Find all.", proof: '[data-proof="all"]' },
+          { kind: "choice", context: "6x82y is a 5-digit number, where x and y are single digits (0 to 9). It must be divisible by both 4 and 9.", prompt: "For 6x82y to be divisible by 4, y can be…", options: ["0, 4 or 8", "any even digit", "4 only"], answer: 0, explain: "2y must be 20, 24 or 28.", hint: "Try y = 2: is 22 a multiple of 4?", proof: '[data-proof="rule4"]' },
+          { kind: "choice", context: "6x82y is a 5-digit number, where x and y are single digits (0 to 9). It must be divisible by both 4 and 9.", prompt: "The digit sum 16 + x + y must be…", options: ["18 or 27", "9 or 18", "any multiple of 3"], answer: 0, explain: "For 9, the digit sum 6 + x + 8 + 2 + y = 16 + x + y must be a multiple of 9. x + y is at most 18, so 16 + x + y is between 16 and 34: only 18 and 27 are multiples of 9.", hint: "Which multiples of 9 lie between 16 and 34?", proof: '[data-proof="rule9"]' },
+          { kind: "choice", context: "6x82y is a 5-digit number, where x and y are single digits (0 to 9). It must be divisible by both 4 and 9.", prompt: "Which is NOT a valid pair (x, y)?", options: ["(5, 6)", "(2, 0)", "(3, 8)"], answer: 0, explain: "26 is not a multiple of 4. The pairs are (2, 0), (7, 4) and (3, 8).", hint: "Press Find all.", proof: '[data-proof="all"]' },
         ]}
       />
     </>

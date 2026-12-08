@@ -74,7 +74,7 @@ export const mrdictTopics: Topic[] = [
     quickCheck: [
       qc("mrdict-qc1", "student = {\"name\": \"Ravi\", \"age\": 18}. What does student[\"city\"] give?", ["KeyError: 'city'", "None", "\"\"", "0"], 0, "d[key] gives KeyError when the key is missing."),
       qc("mrdict-qc2", "Which can NOT be a dictionary key?", ["A list", "A string", "A number", "A tuple"], 0, "Keys must be immutable; lists are mutable."),
-      qc("mrdict-qc3", "What does max(marks, key=marks.get) return?", ["The key with the highest value", "The highest value", "The last key", "A (key, value) pair"], 0, "It compares keys by their values and returns the key: Anita."),
+      qc("mrdict-qc3", "What does max(marks, key=marks.get) return?", ["The key with the highest value", "The highest value", "The last key", "A (key, value) pair"], 0, "It compares keys by their values and returns the key: Anita (91).", "marks = {\"Ravi\": 78, \"Anita\": 91, \"John\": 70, \"Meena\": 72}. marks.get(k) gives the value of key k."),
     ],
     examTip: "For the marks dictionary, each of (a)–(e) is 1 mark: write the statement and its result, and use max(marks, key=marks.get) for the topper.",
   },

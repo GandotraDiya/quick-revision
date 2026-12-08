@@ -184,7 +184,7 @@ export const mgcdTopics: Topic[] = [
       { id: "mgcd-q1", prompt: "GCD(12, 18) = ?", options: ["6", "3", "36"], answer: 0, explanation: "Common divisors 1, 2, 3, 6." },
       { id: "mgcd-q2", prompt: "LCM(4, 6) = ?", options: ["12", "24", "2"], answer: 0, explanation: "First common multiple is 12." },
       { id: "mgcd-q3", prompt: "GCD(8, 20) = 4. LCM(8, 20) = ?", options: ["40", "160", "20"], answer: 0, explanation: "8 × 20 ÷ 4 = 40." },
-      { id: "mgcd-q4", prompt: "GCD(35, 15) by Euclid?", options: ["5", "15", "3"], answer: 0, explanation: "35 mod 15 = 5, then 15 mod 5 = 0." },
+      { id: "mgcd-q4", prompt: "GCD(35, 15) by Euclid?", options: ["5", "15", "3"], answer: 0, explanation: "(35, 15): 35 mod 15 = 5, so the pair becomes (15, 5); 15 mod 5 = 0, so the GCD is 5.", context: "Euclid’s algorithm finds the GCD of a and b by replacing the pair (a, b) with (b, a mod b) again and again, where a mod b is the remainder of a ÷ b. It stops when the remainder is 0." },
       { id: "mgcd-q5", prompt: "GCD(72, 90) = ?", options: ["18", "9", "6"], answer: 0, explanation: "The largest common divisor is 18." },
       { id: "mgcd-q6", prompt: "LCM of 84 and 126?", options: ["252", "42", "10584"], answer: 0, explanation: "2^2 × 3^2 × 7 = 252." },
       { id: "mgcd-q7", prompt: "GCD(1071, 462) = ?", options: ["21", "147", "7"], answer: 0, explanation: "Remainders 147, 21, 0." },

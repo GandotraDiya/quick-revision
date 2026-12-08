@@ -370,7 +370,7 @@ export function OrDemo() {
       start="or"
       concept="py-lg-or"
       examples={["True or False", "False or False", "False or True"]}
-      predict={{ question: "Turn both switches off. What is a or b?", options: ["True", "False"], answer: 1, explain: "or returns False only when both values are False." }}
+      predict={{ question: "Turn both switches off. What is a or b?", context: "Two switches set a and b: on means True, off means False.", options: ["True", "False"], answer: 1, explain: "Both switches off means a = False and b = False. or returns False only when both values are False." }}
       items={[
         {
           kind: "choice",
@@ -821,6 +821,7 @@ export function RangeDemo() {
           {
             kind: "choice",
             prompt: "What does the program print for age 25?",
+            context: "Program: age = int(input()), then eligible = age >= 18 and age <= 60, then print(eligible).",
             options: ["True", "False"],
             answer: 0,
             explain: "25 >= 18 is True and 25 <= 60 is True.",
@@ -830,15 +831,16 @@ export function RangeDemo() {
           {
             kind: "choice",
             prompt: "Is 60 inside the range?",
+            context: "Program: age = int(input()), then eligible = age >= 18 and age <= 60, then print(eligible).",
             options: ["Yes, because <= includes 60", "No"],
             answer: 0,
-            explain: "age <= 60 (60 is included).",
+            explain: "60 >= 18 is True and 60 <= 60 is True, because <= includes 60.",
             hint: "<= means less than or equal to.",
             proof: '[data-proof="line"]',
           },
           {
             kind: "choice",
-            prompt: "Which operator joins the two conditions?",
+            prompt: "To check that age is from 18 to 60 (age >= 18 … age <= 60), which operator joins the two conditions?",
             options: ["and", "or", "not"],
             answer: 0,
             explain: "The value must be at least the lower limit and at most the upper limit.",
@@ -884,9 +886,10 @@ function GatePicture({ open, decided }: { open: boolean; decided: boolean }) {
 
 const LIB_PREDICT: PredictSpec = {
   question: "Without brackets, a scholarship student with no ID card…",
+  context: "Library rule: a student needs an ID card AND (fee paid OR a scholarship). Without brackets, the code is has_id and fee_paid or scholarship.",
   options: ["is wrongly allowed in", "is correctly kept out"],
   answer: 0,
-  explain: "has_id and fee_paid or scholarship is read as (has_id and fee_paid) or scholarship.",
+  explain: "has_id and fee_paid or scholarship is read as (has_id and fee_paid) or scholarship, so scholarship = True alone lets the student in, even with no ID card.",
 };
 
 const PRESETS = [
@@ -1007,6 +1010,7 @@ export function LibraryDemo() {
           {
             kind: "choice",
             prompt: "Which expression matches the library rule?",
+            context: "Library rule: a student may enter with an ID card AND (fee paid OR a scholarship).",
             options: ["has_id and (fee_paid or scholarship)", "has_id and fee_paid or scholarship"],
             answer: 0,
             explain: "The brackets make sure the or part is checked first.",
@@ -1016,9 +1020,10 @@ export function LibraryDemo() {
           {
             kind: "choice",
             prompt: "ID card = yes, fee paid = no, scholarship = yes. What prints?",
+            context: 'Program: allowed = has_id and (fee_paid or scholarship), then print("Entry allowed:", allowed). Each value is True for yes and False for no.',
             options: ["Entry allowed: True", "Entry allowed: False"],
             answer: 0,
-            explain: "False or True = True; True and True = True.",
+            explain: "fee_paid or scholarship is False or True = True; then has_id and True is True and True = True.",
             hint: "Work out the bracket (fee_paid or scholarship) first.",
             proof: '[data-proof="expr"]',
           },

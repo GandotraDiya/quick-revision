@@ -71,11 +71,11 @@ export function MrCountLettersDemo() {
       headline={`"${word}"`}
       render={(f) => <Queue items={word.split("")} at={f.state.at} label="Letters" />}
       controls={<TryOwn label="Word" value={word} onValue={setWord} maxLength={10} check={(t) => (/^[a-z]{1,10}$/.test(t) ? null : "Use one lowercase word, up to 10 letters.")} examples={[{ value: "banana", label: "banana (exam)" }, { value: "pepper" }, { value: "letter" }]} />}
-      predict={{ question: 'What does print(count) show for "banana"?', options: ["{'b': 1, 'a': 3, 'n': 2}", "{'a': 3, 'n': 2, 'b': 1}", "{'b': 1, 'a': 1, 'n': 1}", "{'banana': 6}"], answer: 0, explain: "a appears 3 times, n twice, b once; keys keep the order first seen." }}
+      predict={{ context: "Program: count = {} → for ch in word: count[ch] = count.get(ch, 0) + 1 → print(count)", question: 'What does print(count) show for "banana"?', options: ["{'b': 1, 'a': 3, 'n': 2}", "{'a': 3, 'n': 2, 'b': 1}", "{'b': 1, 'a': 1, 'n': 1}", "{'banana': 6}"], answer: 0, explain: "a appears 3 times, n twice, b once; keys keep the order first seen." }}
       challenges={[
         { kind: "choice", prompt: "What does count.get(\"z\", 0) give when z is not a key?", options: ["0", "None", "KeyError", "1"], answer: 0, explain: "The second argument is the default returned for a missing key." },
         { kind: "choice", prompt: "What would count[ch] = count[ch] + 1 do the first time a letter is seen?", options: ["KeyError", "Set it to 1", "Set it to 0", "Nothing"], answer: 0, explain: "The letter is not a key yet, so reading count[ch] fails." },
-        { kind: "choice", prompt: 'How many keys does the count for "letter" have?', options: ["4", "6", "5", "3"], answer: 0, explain: "l, e, t, r: four different letters." },
+        { kind: "choice", context: "Program: count = {} → for ch in word: count[ch] = count.get(ch, 0) + 1 → print(count)", prompt: 'How many keys does the count for "letter" have?', options: ["4", "6", "5", "3"], answer: 0, explain: "l, e, t, r: four different letters." },
       ]}
     />
   );
@@ -124,10 +124,10 @@ export function MrWordFreqDemo() {
       headline={`"${sentence}"`}
       render={(f) => <Queue items={sentence.split(/\s+/).filter(Boolean)} at={f.state.at} label="Words from split()" />}
       controls={<TryOwn label="Sentence" value={s} onValue={setS} maxLength={48} check={sentOk} examples={[{ value: "the cat and the hat", label: "the cat and the hat (exam)" }, { value: "to be or not to be" }]} />}
-      predict={{ question: "What is the first line printed for the cat and the hat?", options: ["the : 2", "the : 1", "cat : 1", "the: 2"], answer: 0, explain: "the appears twice and was seen first; print puts a space on each side of the colon." }}
+      predict={{ context: "Program: freq = {} → for word in sentence.split(): freq[word] = freq.get(word, 0) + 1 → for word, count in freq.items(): print(word, \":\", count)", question: "What is the first line printed for the cat and the hat?", options: ["the : 2", "the : 1", "cat : 1", "the: 2"], answer: 0, explain: "the appears twice and was seen first; print puts a space on each side of the colon." }}
       challenges={[
         { kind: "choice", prompt: "Which line does the counting?", options: ["freq[word] = freq.get(word, 0) + 1", "freq = {}", "for word in sentence.split():", "print(word, \":\", count)"], answer: 0, explain: "get gives the current count (0 if new) and 1 is added." },
-        { kind: "choice", prompt: "For to be or not to be, what is freq[\"to\"]?", options: ["2", "1", "3", "0"], answer: 0, explain: "to appears twice." },
+        { kind: "choice", context: "Program: freq = {} → for word in sentence.split(): freq[word] = freq.get(word, 0) + 1 → for word, count in freq.items(): print(word, \":\", count)", prompt: "For to be or not to be, what is freq[\"to\"]?", options: ["2", "1", "3", "0"], answer: 0, explain: "to appears twice." },
         { kind: "choice", prompt: "What does print(\"hat\", \":\", 1) show?", options: ["hat : 1", "hat: 1", "hat:1", "('hat', 1)"], answer: 0, explain: "print separates its three values with spaces." },
       ]}
     />

@@ -1,3 +1,4 @@
+import { ContextBox } from "../components/ContextBox";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import { DragCheck, type DragOption, type DragSlot } from "../components/DragCheck";
@@ -182,7 +183,7 @@ export function Chips({
 
 /* ------------------------------------------------------------ predict first */
 
-export type PredictSpec = { question: string; options: string[]; answer: number; explain: string };
+export type PredictSpec = { question: string; options: string[]; answer: number; explain: string; context?: string };
 
 /**
  * A small, optional "What will happen?" box beside the demo's controls. It never blocks anything:
@@ -213,6 +214,7 @@ export function PredictHint({
     <details className="ai-predict" open={guess != null ? true : undefined}>
       <summary>
         <span className="ai-predict-label">What will happen? · optional</span>
+        {spec.context ? <ContextBox text={spec.context} /> : null}
         <span className="ai-predict-q">{spec.question}</span>
       </summary>
       <div className="ai-predict-options" role="group" aria-label={spec.question}>
@@ -407,10 +409,11 @@ export function sampleOutput(prompt: string): { kind: SampleKind; text: string; 
 
 /* ------------------------------------------- practice: predict + challenges */
 
+/** `context`: an optional short box above the prompt with a term or situation the question needs. */
 export type Challenge =
-  | { kind: "choice"; prompt: string; options: string[]; answer: number; explain: string; hint?: string; proof?: string }
-  | { kind: "spot"; prompt: string; parts: string[]; targets: number[]; explain: string }
-  | { kind: "match"; prompt: string; options: DragOption[]; slots: DragSlot[]; explain: string };
+  | { kind: "choice"; prompt: string; options: string[]; answer: number; explain: string; hint?: string; proof?: string; context?: string }
+  | { kind: "spot"; prompt: string; parts: string[]; targets: number[]; explain: string; context?: string }
+  | { kind: "match"; prompt: string; options: DragOption[]; slots: DragSlot[]; explain: string; context?: string };
 
 function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
@@ -776,6 +779,7 @@ export function PracticeDock({
       <div className="ai-try-body" hidden={!open}>
         {items.map((item, index) => (
           <div key={`${index}-${revs[index]}`} hidden={step !== index} className="ai-try-item">
+            {item.context ? <ContextBox text={item.context} /> : null}
             <p className="check-prompt">{item.prompt}</p>
             {item.kind === "choice" && !(locked[index] && picks[index] == null) ? (
               <ChoiceItem item={item} initial={picks[index]} onResult={(ok, pick) => setResult(index, ok, pick, item.options[pick])} />

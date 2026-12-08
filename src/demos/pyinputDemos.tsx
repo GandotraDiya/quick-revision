@@ -623,6 +623,7 @@ const ADD_WITHOUT = "a = input()\nb = input()\nprint(a + b)";
 
 const ADD_PREDICT: PredictSpec = {
   question: "Without int(), the user types 10 and 20. What prints?",
+  context: "Program: a = input(), then b = input(), then print(a + b).",
   options: ["30", "1020", "An error"],
   answer: 1,
   explain: 'Both are strings, so "10" + "20" joins the text and gives 1020.',
@@ -715,18 +716,20 @@ export function AddDemo() {
           {
             kind: "choice",
             prompt: "Which function fixes the sum so it prints 30?",
+            context: "Program: a = input(), then b = input(), then print(a + b). The user types 10 and 20 and it prints 1020.",
             options: ["int()", "str()", "type()"],
             answer: 0,
-            explain: "Convert the inputs into numbers with int() before adding.",
+            explain: "a and b hold the strings \"10\" and \"20\". Convert them into numbers with int() before adding: a = int(input()).",
             hint: "Read the first two lines of the right program.",
             proof: '[data-proof="add"]',
           },
           {
             kind: "choice",
             prompt: "With int(), the user types 7 and 5. What prints?",
+            context: "Program: a = input(), then b = input(), then print(a + b). The user types 10 and 20 and it prints 1020.",
             options: ["12", "75"],
             answer: 0,
-            explain: "int() makes both integers, so + adds them.",
+            explain: "With a = int(input()) and b = int(input()), both are integers, so + adds them: 7 + 5 = 12.",
             hint: "Pick the 7 5 example and look at the right side.",
             proof: '[data-proof="add"]',
           },
@@ -744,6 +747,7 @@ const MSG_WITHOUT = MSG_WITH.replace("str(age)", "age");
 
 const MSG_PREDICT: PredictSpec = {
   question: "What happens if str(age) is replaced by just age?",
+  context: 'Program: name = input(), year = int(input()), age = 2030 - year, then message = name + " will be " + str(age) + " years old in 2030".',
   options: ["The message still prints", "TypeError: + cannot join a string and an integer"],
   answer: 1,
   explain: 'Without str(age), Python gives TypeError: can only concatenate str (not "int") to str.',
@@ -849,15 +853,17 @@ export function MessageDemo() {
           {
             kind: "choice",
             prompt: "Why is the birth year converted with int()?",
+            context: 'Program: name = input(), year = int(input()), age = 2030 - year, then message = name + " will be " + str(age) + " years old in 2030".',
             options: ["To calculate the age", "To print it in the message"],
             answer: 0,
-            explain: "The birth year must be converted with int() to calculate the age.",
+            explain: "input() gives a string, so the birth year must be converted with int() to calculate age = 2030 - year.",
             hint: "Look at line 3: what does 2030 - year need?",
             proof: '[data-proof="vars"]',
           },
           {
             kind: "choice",
             prompt: 'Why are there spaces inside " will be "?',
+            context: 'Program: name = input(), year = int(input()), age = 2030 - year, then message = name + " will be " + str(age) + " years old in 2030".',
             options: ["So the words do not run together in the message", "Python needs spaces around every string"],
             answer: 0,
             explain: "Note the spaces inside the quotes: + joins text exactly as it is.",
@@ -877,9 +883,10 @@ const TEMP_INT = TEMP_FLOAT.replace("c = float(c)", "c = int(c)");
 
 const TEMP_PREDICT: PredictSpec = {
   question: "You switch float(c) to int(c) with the input 36.5. What happens?",
+  context: 'Program: c = input() (the user types 36.5), then c = float(c), then f = c * 9 / 5 + 32, then print("Fahrenheit:", f).',
   options: ["It prints 97.7", 'ValueError: int() cannot convert the string "36.5"', "It prints 97"],
   answer: 1,
-  explain: "int(\"36.5\") gives ValueError: invalid literal for int() with base 10: '36.5'.",
+  explain: "c holds the string \"36.5\" from input(). int(\"36.5\") gives ValueError: invalid literal for int() with base 10: '36.5'.",
 };
 
 const checkTemp = (text: string) => (/^-?\d{1,3}(\.\d{1,2})?$/.test(text.trim()) ? null : "Type a temperature, like 36.5 or 100.");
@@ -986,6 +993,7 @@ export function FloatDemo() {
           {
             kind: "choice",
             prompt: "What is 36.5 °C in Fahrenheit?",
+            context: "The program uses f = c * 9 / 5 + 32, where c is the temperature in °C.",
             options: ["97.7", "65.7", "97"],
             answer: 0,
             explain: "36.5 × 9 = 328.5; 328.5 / 5 = 65.7; 65.7 + 32 = 97.7.",
@@ -1127,6 +1135,7 @@ export function TypeCheckDemo() {
           {
             kind: "choice",
             prompt: 'Why is str() used in "Total: " + str(total)?',
+            context: "In the bill program, total = qty * price = 12 * 49.5 = 594.0, which is a float.",
             options: ["+ cannot join a string and a float; without str() it gives a TypeError", "To round the total"],
             answer: 0,
             explain: 'Without str(), "Total: " + 594.0 gives a TypeError.',

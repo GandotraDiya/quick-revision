@@ -186,9 +186,10 @@ const ifSource = (marks: number) => `marks = ${marks}\nif marks >= 35:\n    prin
 
 const IF_PREDICT: PredictSpec = {
   question: "marks = 20. What does the program print?",
+  context: 'Program: if marks >= 35: print("Pass"). There is no else.',
   options: ["Pass", "Nothing: the block is skipped", "Fail"],
   answer: 1,
-  explain: "20 >= 35 is False, so the block is skipped.",
+  explain: "20 >= 35 is False, so the block is skipped and nothing prints.",
 };
 
 /** An exam gate: it opens only when marks >= 35 is True. */
@@ -263,7 +264,7 @@ export function IfDemo() {
         conceptId="py-if-if"
         revealed={marks !== 45 || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "marks = 45. What does the program print?", options: ["Pass", "Nothing"], answer: 0, explain: "45 >= 35 is True.", hint: "Work out 45 >= 35 first: is 45 at least 35?", proof: '[data-proof="cond"]' },
+          { kind: "choice", prompt: "marks = 45. What does the program print?", context: 'Program: if marks >= 35: print("Pass"). There is no else.', options: ["Pass", "Nothing"], answer: 0, explain: "45 >= 35 is True.", hint: "Work out 45 >= 35 first: is 45 at least 35?", proof: '[data-proof="cond"]' },
           { kind: "choice", prompt: "What must follow the condition in an if statement?", options: ["A colon :", "A semicolon ;"], answer: 0, explain: "The condition is followed by a colon :.", hint: "Look at the very end of line 2 in main.py.", proof: ".pyif-run .py-row:nth-child(2)" },
           { kind: "choice", prompt: "If the condition is False, the block is…", options: ["Skipped", "Run twice", "Run once"], answer: 0, explain: "If the condition is False, the block is skipped.", hint: "Try 20 and watch what the gate does.", proof: '[data-proof="gate"]' },
         ]}
@@ -280,6 +281,7 @@ const OUTSIDE = 'x = -3\nif x > 0:\n    print("Positive")\nprint("Done")';
 
 const INDENT_PREDICT: PredictSpec = {
   question: "You remove the 4 spaces before print(). What happens?",
+  context: 'Program: line 1 is if x > 0: and line 2 is print("Positive") with 4 spaces in front.',
   options: ["It still prints Positive", "IndentationError"],
   answer: 1,
   explain: "If the statement after if condition: is not indented, Python stops with an IndentationError.",
@@ -458,6 +460,7 @@ const MULT_BRANCHES: Branch[] = [
 
 const MULT_PREDICT: PredictSpec = {
   question: "The user types 42. Which block runs?",
+  context: 'Program: num = int(input()). if num % 5 == 0: print("Multiple of 5"), else: print("Not a multiple of 5"). (% gives the remainder.)',
   options: ["The if block: Multiple of 5", "The else block: Not a multiple of 5"],
   answer: 1,
   explain: "42 % 5 = 2, so the condition is False and the else block runs.",
@@ -540,7 +543,7 @@ export function IfElseDemo() {
         revealed={inputs[0] !== "35" || r.steps.moved}
         items={[
           { kind: "choice", prompt: "What does 35 % 5 give?", options: ["0", "7", "5"], answer: 0, explain: "35 is divisible by 5, so the remainder is 0.", hint: "% gives the remainder, not the answer of the division. Pick 35 and watch the condition shrink.", proof: '[data-proof="cond"]' },
-          { kind: "choice", prompt: "The user types 42. What prints?", options: ["Not a multiple of 5", "Multiple of 5"], answer: 0, explain: "42 % 5 = 2, so the condition is False.", hint: "Pick 42: is the remainder 0?", proof: '[data-proof="out"]' },
+          { kind: "choice", prompt: "The user types 42. What prints?", context: 'Program: num = int(input()). if num % 5 == 0: print("Multiple of 5"), else: print("Not a multiple of 5"). (% gives the remainder.)', options: ["Not a multiple of 5", "Multiple of 5"], answer: 0, explain: "42 % 5 = 2, so num % 5 == 0 is False and the else block prints Not a multiple of 5.", hint: "Pick 42: is the remainder 0?", proof: '[data-proof="out"]' },
           { kind: "choice", prompt: "How many of the two blocks run each time?", options: ["Exactly one", "Both", "Neither"], answer: 0, explain: "If the condition is True the if block runs; otherwise the else block runs.", hint: "Watch the fork: how many roads does the car take?", proof: ".pyif-chain" },
         ]}
       />
@@ -568,6 +571,7 @@ const GRADE_BRANCHES: Branch[] = [
 
 const ELIF_PREDICT: PredictSpec = {
   question: "In the grade program the user types 82. Is marks >= 50 checked?",
+  context: "The grade program checks from top to bottom: if marks >= 90 → Grade: A, elif marks >= 75 → Grade: B, elif marks >= 50 → Grade: C, else → Grade: Fail.",
   options: ["Yes, every condition is checked", "No: marks >= 75 was already True, so the rest are skipped"],
   answer: 1,
   explain: "As soon as one condition is True, its block runs and the remaining conditions are skipped.",
@@ -674,8 +678,8 @@ export function ElifDemo() {
         conceptId="py-if-elif"
         revealed={tried.size >= 2 || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "The user types 0 in the sign program. What prints?", options: ["Zero", "Positive", "Negative"], answer: 0, explain: "Both conditions are False, so the else block prints Zero.", hint: "Is 0 > 0? Is 0 < 0? Try 0 in the sign program.", proof: ".pyif-chain" },
-          { kind: "choice", prompt: "The user types 47 in the grade program. What prints?", options: ["Grade: Fail", "Grade: C"], answer: 0, explain: "All three conditions are False, so Fail.", hint: "Check 47 >= 50 carefully. Try 47 in the grade program.", proof: ".pyif-pic" },
+          { kind: "choice", prompt: "The user types 0 in the sign program. What prints?", context: 'Program: num = int(input()). if num > 0: print("Positive"), elif num < 0: print("Negative"), else: print("Zero").', options: ["Zero", "Positive", "Negative"], answer: 0, explain: "0 > 0 and 0 < 0 are both False, so the else block prints Zero.", hint: "Is 0 > 0? Is 0 < 0? Try 0 in the sign program.", proof: ".pyif-chain" },
+          { kind: "choice", prompt: "The user types 47 in the grade program. What prints?", context: "The grade program checks from top to bottom: if marks >= 90 → Grade: A, elif marks >= 75 → Grade: B, elif marks >= 50 → Grade: C, else → Grade: Fail.", options: ["Grade: Fail", "Grade: C"], answer: 0, explain: "47 >= 90, 47 >= 75 and 47 >= 50 are all False, so the else block prints Grade: Fail.", hint: "Check 47 >= 50 carefully. Try 47 in the grade program.", proof: ".pyif-pic" },
           { kind: "choice", prompt: "When is elif used?", options: ["When there are more than two possible outcomes", "Only when there are two outcomes"], answer: 0, explain: "When there are more than two possible outcomes, elif (else if) is used.", hint: "Count the bins in the sorter: how many outcomes are there?", proof: ".pyif-pic" },
         ]}
       />
@@ -698,6 +702,7 @@ const ELIF_BRANCHES: Branch[] = [
 
 const VS_PREDICT: PredictSpec = {
   question: "marks = 95. How many messages do the separate ifs print?",
+  context: 'Program: if marks >= 90: print("Excellent"). Then a separate if marks >= 75: print("Good").',
   options: ["One", "Two"],
   answer: 1,
   explain: "Separate ifs are independent: both 95 >= 90 and 95 >= 75 are True.",
@@ -814,7 +819,7 @@ export function VsElifDemo() {
         conceptId="py-if-vs"
         revealed={marks !== 95 || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "With marks = 95, what does the if-elif chain print?", options: ["Excellent", "Excellent and Good"], answer: 0, explain: "The elif is skipped because a condition above it was already True.", hint: "Set marks to 95 and look at the if-elif side only.", proof: '[data-proof="chain"]' },
+          { kind: "choice", prompt: "With marks = 95, what does the if-elif chain print?", context: 'The chain: if marks >= 90: print("Excellent"), elif marks >= 75: print("Good").', options: ["Excellent", "Excellent and Good"], answer: 0, explain: "95 >= 90 is True, so Excellent prints. The elif is skipped because a condition above it was already True.", hint: "Set marks to 95 and look at the if-elif side only.", proof: '[data-proof="chain"]' },
           { kind: "choice", prompt: "Which structure checks every condition?", options: ["Separate ifs", "An if-elif chain"], answer: 0, explain: "Separate if statements are independent: Python checks every one of them.", hint: "Which side shows a True or False chip on every condition?", proof: '[data-proof="sep"]' },
           { kind: "choice", prompt: "When should you use elif?", options: ["When only one outcome should happen", "When every condition must be checked on its own"], answer: 0, explain: "Use elif when only one outcome should happen.", hint: "In the picture, the elif chain is the single choice.", proof: ".pyif-pic" },
         ]}
@@ -833,6 +838,7 @@ const elecSource = (typed: string | undefined, swapped: boolean) => {
 
 const ELEC_PREDICT: PredictSpec = {
   question: "With units <= 200 checked first, what does 80 units cost?",
+  context: "Bill program: if units <= 100, rate = 5; elif units <= 200, rate = 7; else rate = 10. Then bill = units * rate.",
   options: ["400", "560"],
   answer: 1,
   explain: "80 would also match units <= 200 and be charged ₹7 per unit (560) instead of ₹5.",
@@ -954,9 +960,9 @@ export function ElectricityDemo() {
         conceptId="py-if-order"
         revealed={swapped || inputs[0] !== "150" || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "What is the bill for 80 units?", options: ["400", "560", "800"], answer: 0, explain: "80 <= 100, so bill = 80 × 5 = 400.", hint: "Which band does 80 fall in? Multiply 80 by that rate.", proof: '[data-proof="meter"]' },
-          { kind: "choice", prompt: "What is the bill for 250 units?", options: ["2500", "1750"], answer: 0, explain: "Both conditions are False, so bill = 250 × 10 = 2500.", hint: "Is 250 <= 200? If not, the else rate is used.", proof: ".pyif-chain" },
-          { kind: "choice", prompt: "Which range must be checked first?", options: ["The smallest range", "The largest range"], answer: 0, explain: "The smallest range must be checked first.", hint: "Swap the order and try 80 units: which bill is wrong?", proof: '[data-proof="meter"]' },
+          { kind: "choice", prompt: "What is the bill for 80 units?", context: "Electricity bill: up to 100 units costs ₹5 per unit, 101 to 200 units ₹7, above 200 units ₹10. bill = units × rate.", options: ["400", "560", "800"], answer: 0, explain: "80 <= 100, so bill = 80 × 5 = 400.", hint: "Which band does 80 fall in? Multiply 80 by that rate.", proof: '[data-proof="meter"]' },
+          { kind: "choice", prompt: "What is the bill for 250 units?", context: "Electricity bill: up to 100 units costs ₹5 per unit, 101 to 200 units ₹7, above 200 units ₹10. bill = units × rate.", options: ["2500", "1750"], answer: 0, explain: "250 is above 200, so units <= 100 and units <= 200 are both False and the else rate ₹10 is used: bill = 250 × 10 = 2500.", hint: "Is 250 <= 200? If not, the else rate is used.", proof: ".pyif-chain" },
+          { kind: "choice", prompt: "Which range must be checked first?", context: "Electricity bill: up to 100 units costs ₹5 per unit, 101 to 200 units ₹7, above 200 units ₹10. bill = units × rate.", options: ["The smallest range", "The largest range"], answer: 0, explain: "The smallest range must be checked first. If units <= 200 came first, 80 units would be charged ₹7 (560) instead of ₹5 (400).", hint: "Swap the order and try 80 units: which bill is wrong?", proof: '[data-proof="meter"]' },
         ]}
       />
     </>

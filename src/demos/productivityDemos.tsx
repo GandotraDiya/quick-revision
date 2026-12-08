@@ -385,7 +385,7 @@ export function SearchVsDeepDemo() {
           },
           {
             kind: "choice",
-            prompt: "What is the common rule for both?",
+            prompt: "What rule is common to both a search answer and deep research?",
             options: ["Open the citations to verify key facts", "Never check the sources"],
             answer: 0,
             explain: "In both cases, open the citations to verify key facts.",
@@ -414,6 +414,7 @@ const PX_SOURCES = [
 ];
 
 const PX_PREDICT: PredictSpec = {
+  context: "A student asks Perplexity: \"What is the greenhouse effect?\" The answer cites three sources: a government environment site, a science textbook chapter and a random blog post.",
   question: "Which kind of source should the student trust most?",
   options: ["A random blog", "A government site or textbook", "They are all the same"],
   answer: 1,
@@ -526,6 +527,7 @@ type Share = "none" | "all" | "form" | "resume";
 const RESUME_TIPS = ["Add numbers to your project results.", "Move Skills above Hobbies.", "Replace 'helped with' by 'built'."];
 
 const SCREEN_PREDICT: PredictSpec = {
+  context: "Riya is filling in an online form in her browser and asks an AI tool for help by sharing her screen. She can share her whole screen or just one window.",
   question: "Riya shares only the form window. What can the AI see?",
   options: ["Everything on her computer", "Only the form window", "Nothing at all"],
   answer: 1,
@@ -634,6 +636,7 @@ export function ScreenShareDemo() {
           },
           {
             kind: "choice",
+            context: "Riya is filling in an online form in her browser and asks an AI tool for help by sharing her screen. She can share her whole screen or just one window.",
             prompt: "Which mistakes can the AI point out on Riya's form?",
             options: ["A missing required field and a wrong date format", "The colour of her browser"],
             answer: 0,
@@ -980,6 +983,7 @@ export function TogetherDemo() {
         items={[
           {
             kind: "choice",
+            context: "On a revision day, a student uses search in the morning to clear doubts, screen sharing in the afternoon for hints on past papers, and voice mode in the evening for an oral quiz.",
             prompt: "Why use screen sharing in the revision-day afternoon?",
             options: ["The AI sees the exact question, so the help is precise", "It writes the full answers for you"],
             answer: 0,
@@ -987,6 +991,7 @@ export function TogetherDemo() {
           },
           {
             kind: "choice",
+            context: "On a revision day, a student uses search in the morning to clear doubts, screen sharing in the afternoon for hints on past papers, and voice mode in the evening for an oral quiz.",
             prompt: "Why an oral quiz in voice mode in the evening?",
             options: ["Answering aloud is active recall, which builds memory better than rereading", "It is the only way to read notes"],
             answer: 0,
@@ -994,6 +999,7 @@ export function TogetherDemo() {
           },
           {
             kind: "choice",
+            context: "A student prepares a seminar talk in one week: search on Day 1, deep research on Days 2–3, screen sharing for the slides on Days 4–5, and voice practice on Days 6–7.",
             prompt: "Throughout the seminar week, the student should…",
             options: ["Check every figure against the cited sources and write in their own words", "Copy the deep research report as it is"],
             answer: 0,

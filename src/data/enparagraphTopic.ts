@@ -237,7 +237,7 @@ export const enparagraphTopics: Topic[] = [
       },
       {
         id: "enparagraph-q3",
-        prompt: "What is the word limit for the paragraphs in this topic?",
+        prompt: "In the exam, what word limit must a topic, opinion or comparison paragraph stay within?",
         options: ["100–120", "150–170", "200–250"],
         answer: 1,
         explanation: "The paragraph must stay within 150–170 words.",

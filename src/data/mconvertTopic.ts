@@ -243,14 +243,14 @@ export const mconvertTopics: Topic[] = [
       { label: "Fractions", text: "13.375 = 1101.011; 10110.101 = 22.625.", conceptId: "m-cv-frac" },
     ],
     quickCheck: [
-      { id: "mconvert-q1", prompt: "In chmod 755, what does 5 give to group?", options: ["read, execute", "read, write", "write only"], answer: 0, explanation: "5 = 101 (read, execute)." },
+      { id: "mconvert-q1", prompt: "In chmod 755, what does 5 give to group?", options: ["read, execute", "read, write", "write only"], answer: 0, explanation: "5 = 101 = 4 + 1, so group gets r (4) and x (1): read and execute.", context: "On Linux, chmod sets who may read (r), write (w) or execute (x) a file. Each octal digit is 3 bits: r = 4, w = 2, x = 1. In chmod 755 the digits are for owner, group and others." },
       { id: "mconvert-q2", prompt: "Hex B in 4 bits?", options: ["1011", "1101", "1010"], answer: 0, explanation: "B (11) = 1011." },
-      { id: "mconvert-q3", prompt: "101011 in decimal?", options: ["43", "53", "41"], answer: 0, explanation: "32 + 0 + 8 + 0 + 2 + 1 = 43." },
+      { id: "mconvert-q3", prompt: "Binary 101011 in decimal?", options: ["43", "53", "41"], answer: 0, explanation: "32 + 0 + 8 + 0 + 2 + 1 = 43." },
       { id: "mconvert-q4", prompt: "156 in binary?", options: ["10011100", "11001100", "10011000"], answer: 0, explanation: "Remainders read bottom to top: 10011100." },
       { id: "mconvert-q5", prompt: "What is (101)₈ in decimal?", options: ["65", "5", "257"], answer: 0, explanation: "1 × 64 + 0 × 8 + 1 = 65." },
-      { id: "mconvert-q6", prompt: "1101011010 in hexadecimal?", options: ["35A", "1532", "D5A"], answer: 0, explanation: "Groups of 4 from the right: 0011 0101 1010 = 3, 5, A." },
+      { id: "mconvert-q6", prompt: "Binary 1101011010 in hexadecimal?", options: ["35A", "1532", "D5A"], answer: 0, explanation: "Groups of 4 from the right: 0011 0101 1010 = 3, 5, A." },
       { id: "mconvert-q7", prompt: "Weight of the first bit after the binary point?", options: ["0.5", "0.1", "2"], answer: 0, explanation: "2^-1 = 0.5." },
-      { id: "mconvert-q8", prompt: "1000 in hexadecimal?", options: ["3E8", "1750", "3E0"], answer: 0, explanation: "1000 = (1750)₈ = (3E8)₁₆." },
+      { id: "mconvert-q8", prompt: "Decimal 1000 in hexadecimal?", options: ["3E8", "1750", "3E0"], answer: 0, explanation: "1000 = (1750)₈ = (3E8)₁₆." },
     ],
   },
 ];

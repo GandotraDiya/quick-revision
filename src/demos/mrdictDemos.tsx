@@ -54,11 +54,11 @@ export function MrDictBasicsDemo() {
       isDefault
       headline="student"
       controls={<KeyProbe />}
-      predict={{ question: 'What does print(student["name"], student["age"]) show?', options: ["Ravi 18", "'Ravi' 18", "name age", "Ravi, 18"], answer: 0, explain: "print shows a string without quotes and separates values with a space." }}
+      predict={{ context: "student = {\"name\": \"Ravi\", \"age\": 18, \"city\": \"Hyderabad\"}", question: 'What does print(student["name"], student["age"]) show?', options: ["Ravi 18", "'Ravi' 18", "name age", "Ravi, 18"], answer: 0, explain: "print shows a string without quotes and separates values with a space." }}
       challenges={[
-        { kind: "choice", prompt: "What does len(student) give?", options: ["3", "6", "2", "1"], answer: 0, explain: "len counts the key : value pairs." },
+        { kind: "choice", context: "student = {\"name\": \"Ravi\", \"age\": 18, \"city\": \"Hyderabad\"}", prompt: "What does len(student) give?", options: ["3", "6", "2", "1"], answer: 0, explain: "len counts the key : value pairs." },
         { kind: "choice", prompt: "Which key type is NOT allowed?", options: ["A list, such as [1, 2]", "A string", "A number", "A tuple"], answer: 0, explain: "Keys must be immutable." },
-        { kind: "choice", prompt: 'What happens with student["grade"]?', options: ["KeyError: 'grade'", "None", "An empty string", "A new key is added"], answer: 0, explain: "Reading a missing key with d[key] is an error." },
+        { kind: "choice", context: "student = {\"name\": \"Ravi\", \"age\": 18, \"city\": \"Hyderabad\"}", prompt: 'What happens with student["grade"]?', options: ["KeyError: 'grade'", "None", "An empty string", "A new key is added"], answer: 0, explain: "Reading a missing key with d[key] is an error." },
       ]}
     />
   );
@@ -136,11 +136,11 @@ export function MrMarksDemo() {
           <TryOwn label="(b) John's new marks" value={johnT} onValue={setJohn} inputMode="numeric" maxLength={3} check={intCheck(0, 100, "the marks")} examples={[{ value: "70", label: "70 (exam)" }, { value: "99" }]} />
         </div>
       }
-      predict={{ question: "What does print(topper) show?", options: ["Anita", "91", "Meena", "Sara"], answer: 0, explain: "Anita has the highest marks, 91, and max returns the key." }}
+      predict={{ context: "marks = {\"Ravi\": 78, \"Anita\": 91, \"John\": 65, \"Sara\": 84}. Steps: marks[\"Meena\"] = 72 → marks[\"John\"] = 70 → marks.pop(\"Sara\") → topper = max(marks, key=marks.get). Each key : value pair is shown as one card.", question: "What does print(topper) show?", options: ["Anita", "91", "Meena", "Sara"], answer: 0, explain: "Anita has the highest marks, 91, and max returns the key." }}
       challenges={[
-        { kind: "choice", prompt: 'Why does marks["John"] = 70 not add a new card?', options: ["John is already a key, so his value is updated", "Updating is not allowed", "70 is smaller than 65", "It does add a card"], answer: 0, explain: "Keys are unique: assigning to an existing key replaces its value." },
-        { kind: "choice", prompt: "What does print(list(marks.values())) show after the steps?", options: ["[78, 91, 70, 72]", "[78, 91, 65, 84, 72]", "['Ravi', 'Anita', 'John', 'Meena']", "[78, 91, 70]"], answer: 0, explain: "John is 70 now, Sara is gone and Meena is added at the end." },
-        { kind: "choice", prompt: "What would max(marks.values()) give instead?", options: ["91", "Anita", "('Anita', 91)", "Meena"], answer: 0, explain: "Without key=…, max over the values returns the highest value, not the name." },
+        { kind: "choice", context: "marks = {\"Ravi\": 78, \"Anita\": 91, \"John\": 65, \"Sara\": 84}. Steps: marks[\"Meena\"] = 72 → marks[\"John\"] = 70 → marks.pop(\"Sara\") → topper = max(marks, key=marks.get). Each key : value pair is shown as one card.", prompt: 'Why does marks["John"] = 70 not add a new card?', options: ["John is already a key, so his value is updated", "Updating is not allowed", "70 is smaller than 65", "It does add a card"], answer: 0, explain: "Keys are unique: assigning to an existing key replaces its value." },
+        { kind: "choice", context: "marks = {\"Ravi\": 78, \"Anita\": 91, \"John\": 65, \"Sara\": 84}. Steps: marks[\"Meena\"] = 72 → marks[\"John\"] = 70 → marks.pop(\"Sara\") → topper = max(marks, key=marks.get). Each key : value pair is shown as one card.", prompt: "What does print(list(marks.values())) show after the steps?", options: ["[78, 91, 70, 72]", "[78, 91, 65, 84, 72]", "['Ravi', 'Anita', 'John', 'Meena']", "[78, 91, 70]"], answer: 0, explain: "John is 70 now, Sara is gone and Meena is added at the end." },
+        { kind: "choice", context: "marks = {\"Ravi\": 78, \"Anita\": 91, \"John\": 65, \"Sara\": 84}. Steps: marks[\"Meena\"] = 72 → marks[\"John\"] = 70 → marks.pop(\"Sara\") → topper = max(marks, key=marks.get). Each key : value pair is shown as one card.", prompt: "What would max(marks.values()) give instead?", options: ["91", "Anita", "('Anita', 91)", "Meena"], answer: 0, explain: "Without key=…, max over the values returns the highest value, not the name." },
       ]}
     />
   );

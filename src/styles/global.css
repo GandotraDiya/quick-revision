@@ -3044,3 +3044,16 @@ button:not(.sp-dot), [role="button"], .ai-predict > summary, .button-small { min
   flex-basis: 100%; margin: 0; padding: 8px 12px; border-radius: 8px;
   border-left: 3px solid var(--look); background: var(--look-soft); color: var(--ink); font-size: 0.9rem;
 }
+
+/* "Context" box above an MCQ (practice check, challenge, predict): the term or situation the question needs. */
+.q-context {
+  margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--sunken); color: var(--ink); font-size: 0.9rem; line-height: 1.5;
+}
+.q-context-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.q-context p { margin: 0; }
+.ai-predict summary .q-context { margin: 6px 0; font-weight: 400; }
+.check-group { list-style: none; }
+.check-group > .q-context { margin-bottom: 8px; }
+.check-group > .check-list { margin: 0; padding: 0; }
+

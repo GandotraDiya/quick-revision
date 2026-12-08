@@ -78,7 +78,7 @@ export function MrDictMethodsDemo() {
       isDefault
       headline={'d = {"a": 1, "b": 2}'}
       controls={<MethodProbe />}
-      predict={{ question: 'What does print(d.get("a"), d.get("z"), d.get("z", 0)) show?', options: ["1 None 0", "1 KeyError 0", "1 0 0", "a None 0"], answer: 0, explain: "get returns the value, None for a missing key, or the default you give." }}
+      predict={{ context: "d = {\"a\": 1, \"b\": 2}", question: 'What does print(d.get("a"), d.get("z"), d.get("z", 0)) show?', options: ["1 None 0", "1 KeyError 0", "1 0 0", "a None 0"], answer: 0, explain: "get returns the value, None for a missing key, or the default you give." }}
       challenges={[
         { kind: "choice", prompt: 'What does d.pop("a") return when d = {"a": 1, "b": 20}?', options: ["1", "'a'", "None", "{'b': 20}"], answer: 0, explain: "pop removes the key and returns its value." },
         { kind: "choice", prompt: "Which method adds or overwrites keys from another dictionary?", options: ["update()", "get()", "items()", "pop()"], answer: 0, explain: "update(other) adds new keys and overwrites existing ones." },
@@ -142,11 +142,11 @@ export function MrDictGetDemo() {
           <TryOwn label="Key" value={key} onValue={setKey} maxLength={8} check={(t) => (/^[a-z]{1,8}$/.test(t) ? null : "Type a lowercase word, like bag.")} examples={[{ value: "bag", label: "bag (exam)" }, { value: "pen" }]} />
         </>
       }
-      predict={{ question: 'What does print(price.get("bag", "not available")) show?', options: ["not available", "None", "KeyError: 'bag'", "0"], answer: 0, explain: "bag is missing, so get returns the default you gave." }}
+      predict={{ context: "price = {\"pen\": 10, \"book\": 50}. Loop: for item, cost in price.items(): print(item, \"costs\", cost)", question: 'What does print(price.get("bag", "not available")) show?', options: ["not available", "None", "KeyError: 'bag'", "0"], answer: 0, explain: "bag is missing, so get returns the default you gave." }}
       challenges={[
-        { kind: "choice", prompt: 'What happens with print(price["bag"])?', options: ["KeyError: 'bag' and the program stops", "It prints None", "It prints not available", "It adds bag"], answer: 0, explain: "d[key] raises KeyError for a missing key." },
-        { kind: "choice", prompt: "What is printed first by the loop?", options: ["pen costs 10", "book costs 50", "pen 10", "('pen', 10)"], answer: 0, explain: "Dictionaries keep insertion order, and print joins the three values with spaces." },
-        { kind: "choice", prompt: 'What does price.get("bag") return (no default)?', options: ["None", "not available", "0", "KeyError"], answer: 0, explain: "Without a default, get returns None." },
+        { kind: "choice", context: "price = {\"pen\": 10, \"book\": 50}. Loop: for item, cost in price.items(): print(item, \"costs\", cost)", prompt: 'What happens with print(price["bag"])?', options: ["KeyError: 'bag' and the program stops", "It prints None", "It prints not available", "It adds bag"], answer: 0, explain: "d[key] raises KeyError for a missing key." },
+        { kind: "choice", context: "price = {\"pen\": 10, \"book\": 50}. Loop: for item, cost in price.items(): print(item, \"costs\", cost)", prompt: "What is printed first by the loop?", options: ["pen costs 10", "book costs 50", "pen 10", "('pen', 10)"], answer: 0, explain: "Dictionaries keep insertion order, and print joins the three values with spaces." },
+        { kind: "choice", context: "price = {\"pen\": 10, \"book\": 50}. Loop: for item, cost in price.items(): print(item, \"costs\", cost)", prompt: 'What does price.get("bag") return (no default)?', options: ["None", "not available", "0", "KeyError"], answer: 0, explain: "Without a default, get returns None." },
       ]}
     />
   );

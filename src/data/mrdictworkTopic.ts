@@ -59,7 +59,7 @@ export const mrdictworkTopics: Topic[] = [
     ],
     quickCheck: [
       qc("mrdictwork-qc1", "count = {}. What does count.get(\"x\", 0) + 1 give the first time?", ["1", "0", "None", "KeyError"], 0, "get returns 0 for a missing key; 0 + 1 = 1."),
-      qc("mrdictwork-qc2", "Counting the letters of \"banana\" gives:", ["{'b': 1, 'a': 3, 'n': 2}", "{'a': 3, 'b': 1, 'n': 2}", "{'b': 1, 'a': 1, 'n': 1}", "{'banana': 1}"], 0, "Keys keep the order they were first seen: b, a, n."),
+      qc("mrdictwork-qc2", "Counting the letters of \"banana\" gives:", ["{'b': 1, 'a': 3, 'n': 2}", "{'a': 3, 'b': 1, 'n': 2}", "{'b': 1, 'a': 1, 'n': 1}", "{'banana': 1}"], 0, "Keys keep the order they were first seen: b, a, n.", "count = {} → for ch in \"banana\": count[ch] = count.get(ch, 0) + 1"),
       qc("mrdictwork-qc3", "Why use freq.get(word, 0) instead of freq[word]?", ["freq[word] gives KeyError for a new word", "get is shorter", "freq[word] returns 0", "get sorts the words"], 0, "The first time a word appears it is not a key yet."),
     ],
     examTip: "Counting with get() carries 2 of the 5 marks in the word-frequency program: write freq[word] = freq.get(word, 0) + 1 exactly, and show a sample input and output.",

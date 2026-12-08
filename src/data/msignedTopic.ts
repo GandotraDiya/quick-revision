@@ -261,7 +261,7 @@ export const msignedTopics: Topic[] = [
       { id: "msigned-q4", prompt: "8-bit two’s complement range?", options: ["−128 to +127", "−127 to +127", "0 to 255"], answer: 0, explanation: "−2^7 to +(2^7 − 1)." },
       { id: "msigned-q5", prompt: "6-bit one’s complement range?", options: ["−31 to +31", "−32 to +31", "−63 to +63"], answer: 0, explanation: "Same as sign-magnitude: −31 to +31." },
       { id: "msigned-q6", prompt: "1011 0110 as two’s complement?", options: ["−74", "−73", "−54"], answer: 0, explanation: "182 − 256 = −74." },
-      { id: "msigned-q7", prompt: "(+7) + (−2) in 4 bits: overflow?", options: ["No", "Yes"], answer: 0, explanation: "Opposite signs never overflow; the answer +5 is correct." },
+      { id: "msigned-q7", prompt: "(+7) + (−2) in 4 bits: overflow?", options: ["No", "Yes"], answer: 0, explanation: "+7 and −2 have opposite signs, and opposite signs never overflow; the answer +5 fits in −8 to +7.", context: "Numbers are stored in 4-bit two’s complement, which can hold only −8 to +7. Overflow means the true answer does not fit in that range." },
       { id: "msigned-q8", prompt: "25 − 38 in 8-bit two’s complement?", options: ["1111 0011", "0000 1101", "1110 1101"], answer: 0, explanation: "1111 0011 = −13." },
     ],
   },

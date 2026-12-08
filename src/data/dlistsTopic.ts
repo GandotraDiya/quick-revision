@@ -267,7 +267,7 @@ export const dlistsTopics: Topic[] = [
     ],
     quickCheck: [
       qc("dlists-qc1", "In a singly linked list, the next pointer of the last node is:", ["The head", "NULL", "The previous node", "The node itself"], 1, "The first node is the head and the last node points to NULL, which marks the end of the list."),
-      qc("dlists-qc2", "Floyd’s method moves the fast pointer by:", ["1 node", "2 nodes", "3 nodes", "n nodes"], 1, "slow moves 1 node and fast moves 2 nodes (fast = fast.next.next), so inside a cycle fast gains one node every step and they meet."),
+      qc("dlists-qc2", "Floyd’s method moves the fast pointer by:", ["1 node", "2 nodes", "3 nodes", "n nodes"], 1, "slow moves 1 node and fast moves 2 nodes (fast = fast.next.next), so inside a cycle fast gains one node every step and they meet.", "Floyd’s method checks a linked list for a cycle using two pointers, slow and fast, that both start at the head."),
       qc("dlists-qc3", "A dummy node is used when merging lists to:", ["Save memory", "Avoid a special case for the first node", "Sort the lists", "Detect cycles"], 1, "tail starts at the dummy, so even the first result node is attached with tail.next like every other; dummy.next is returned."),
     ],
   },

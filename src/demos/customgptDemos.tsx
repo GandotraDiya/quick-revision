@@ -27,6 +27,7 @@ const NO_INSTRUCTION = ["He goes to college every day.", "Nice! Do you want me t
 const INSTRUCTION = "Correct my sentence and explain each mistake simply.";
 
 const CUSTOM_PREDICT: PredictSpec = {
+  context: "A Custom GPT called Grammar Coach was built with this saved instruction: \"Correct my sentence and explain each mistake simply.\" You send it three wrong sentences, such as \"He go to college every day.\"",
   question: "You send three sentences to the Custom GPT without retyping the instruction. How does it reply?",
   options: ["Differently each time", "The same way every time", "It forgets after the first one"],
   answer: 1,
@@ -170,6 +171,7 @@ const AGENT_STEPS: AgentStep[] = [
 ];
 
 const AGENT_PREDICT: PredictSpec = {
+  context: "You ask Agent Mode to find budget hotels in Goa for next weekend and compare them in a table. To see member prices, it must log in to a hotel booking site.",
   question: "Before the agent logs in on your behalf, what will it do?",
   options: ["Log in silently", "Ask for your permission", "Skip the website"],
   answer: 1,
@@ -314,6 +316,7 @@ const COURSES = [
 const REVIEW_REPLY = "Checklist: ✓ contact details · ✓ education · ✕ project results need numbers · ✕ skills section missing.";
 
 const VS_PREDICT: PredictSpec = {
+  context: "Two jobs: a Custom GPT called \"Resume Reviewer\" checks a pasted resume against a fixed checklist. Agent Mode is asked to find three online Python courses, compare them and list them in a table.",
   question: "Which one opens websites and builds a table?",
   options: ["The Custom GPT", "Agent Mode"],
   answer: 1,
@@ -473,6 +476,7 @@ function builderReply(parts: Set<string>) {
 }
 
 const BUILD_PREDICT: PredictSpec = {
+  context: "You build a Custom GPT for grammar help. Its instructions give a role (friendly English teacher), tasks and rules (point out each mistake, explain the rule, give the correct sentence) and a tone (short and encouraging).",
   question: "You remove the rules and tone from the instructions and test again. What happens to the reply?",
   options: ["It gets better", "It gets worse", "Nothing changes"],
   answer: 1,
@@ -586,6 +590,7 @@ export function BuilderDemo() {
           },
           {
             kind: "choice",
+            context: "A teacher builds a Custom GPT to help first-year students with English grammar. A knowledge file is a document you upload for the GPT to use in its answers.",
             prompt: "Why upload the class grammar notes as a knowledge file?",
             options: ["So answers match the syllabus", "To make replies slower"],
             answer: 0,
@@ -593,6 +598,7 @@ export function BuilderDemo() {
           },
           {
             kind: "choice",
+            context: "A teacher builds a Custom GPT to help first-year students with English grammar. A knowledge file is a document you upload for the GPT to use in its answers.",
             prompt: "While testing, the replies are too long. What do you do?",
             options: ['Fix the instructions, for example add "maximum 100 words", then re-test', "Share it anyway"],
             answer: 0,
@@ -622,7 +628,7 @@ const TASKS: { text: string; answer: Pick; reason: string; payment?: boolean }[]
 ];
 
 const WHICH_PREDICT: PredictSpec = {
-  question: "What is the key question when choosing between them?",
+  question: "What is the key question when choosing between a Custom GPT and Agent Mode?",
   options: ['"Do I need answers or actions?"', '"Which one is newer?"', '"Which one is cheaper?"'],
   answer: 0,
   explain: "Answers point to a Custom GPT; actions across websites point to Agent Mode.",
@@ -701,6 +707,7 @@ export function WhichOneDemo() {
         items={[
           {
             kind: "choice",
+            context: "You ask Agent Mode: \"Find three trains from Hyderabad to Bengaluru for next Friday and enter the passenger details up to the payment page.\"",
             prompt: "In the train-booking task, where does the agent stop?",
             options: ["At the payment page, to ask the user for confirmation", "After paying for the tickets"],
             answer: 0,

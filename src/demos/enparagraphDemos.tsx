@@ -276,7 +276,7 @@ export function ParagraphBuilderDemo() {
       challenges={[
         { kind: "choice", prompt: "A topic paragraph explains…", options: ["one subject clearly", "two opinions"], answer: 0, explain: "A topic paragraph explains one subject clearly with a topic sentence, supporting points with examples and a conclusion." },
         { kind: "choice", prompt: "What do you do after writing the conclusion?", options: ["Count the words (150–170)", "Add a new topic"], answer: 0, explain: "End with a concluding sentence, then count the words (150–170)." },
-        { kind: "choice", prompt: "A1 (exercise) gives marks for “relevant content and benefits”. How many?", options: ["2", "1", "3"], answer: 0, explain: "Relevant content and benefits (2), a suitable example (1), organisation and coherence (1), grammar, vocabulary and mechanics (1)." },
+        { kind: "choice", prompt: "When a topic paragraph on exercise is marked out of 5, how many marks does “relevant content and benefits” carry?", options: ["2", "1", "3"], answer: 0, explain: "Relevant content and benefits (2), a suitable example (1), organisation and coherence (1), grammar, vocabulary and mechanics (1)." },
       ]}
     />
   );
@@ -356,7 +356,7 @@ export function OpinionDemo() {
       challenges={[
         { kind: "choice", prompt: "An opinion paragraph must first…", options: ["state a clear stand", "list facts only"], answer: 0, explain: "It must state a clear stand." },
         { kind: "choice", prompt: "What do you do with the other side?", options: ["Mention it briefly and answer it", "Ignore it"], answer: 0, explain: "Mention the other side briefly and answer it." },
-        { kind: "choice", prompt: "A clear opinion carries…", options: ["1 mark", "2 marks"], answer: 0, explain: "A clear opinion (1), relevant reasons and examples (2), organisation and coherence (1), grammar, vocabulary and mechanics (1)." },
+        { kind: "choice", prompt: "When an opinion paragraph is marked out of 5, a clear opinion carries…", options: ["1 mark", "2 marks"], answer: 0, explain: "A clear opinion (1), relevant reasons and examples (2), organisation and coherence (1), grammar, vocabulary and mechanics (1)." },
       ]}
     />
   );

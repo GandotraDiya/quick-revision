@@ -198,10 +198,10 @@ export function MrSetAbDemo() {
           </p>
         </div>
       }
-      predict={{ question: "What does print(A ^ B) show?", options: ["{1, 2, 3, 7, 8}", "{4, 5, 6}", "{1, 2, 3}", "{1, 2, 3, 4, 5, 6, 7, 8}"], answer: 0, explain: "Items in exactly one of the sets: 1, 2, 3 from A and 7, 8 from B." }}
+      predict={{ context: "A = {1, 2, 3, 4, 5, 6} and B = {4, 5, 6, 7, 8}", question: "What does print(A ^ B) show?", options: ["{1, 2, 3, 7, 8}", "{4, 5, 6}", "{1, 2, 3}", "{1, 2, 3, 4, 5, 6, 7, 8}"], answer: 0, explain: "Items in exactly one of the sets: 1, 2, 3 from A and 7, 8 from B." }}
       challenges={[
-        { kind: "choice", prompt: "What does print(A - B) show?", options: ["{1, 2, 3}", "{7, 8}", "{4, 5, 6}", "{8, 7}"], answer: 0, explain: "The items of A that are not in B." },
-        { kind: "choice", prompt: "Python prints {8, 7} for B - A. Is the answer {7, 8} also correct?", options: ["Yes, sets are unordered", "No, it must be {8, 7}", "No, it must be sorted", "Only with sorted()"], answer: 0, explain: "The display order of a set may differ; it is the same set." },
+        { kind: "choice", context: "A = {1, 2, 3, 4, 5, 6} and B = {4, 5, 6, 7, 8}", prompt: "What does print(A - B) show?", options: ["{1, 2, 3}", "{7, 8}", "{4, 5, 6}", "{8, 7}"], answer: 0, explain: "The items of A that are not in B." },
+        { kind: "choice", context: "A = {1, 2, 3, 4, 5, 6} and B = {4, 5, 6, 7, 8}", prompt: "Python prints {8, 7} for B - A. Is the answer {7, 8} also correct?", options: ["Yes, sets are unordered", "No, it must be {8, 7}", "No, it must be sorted", "Only with sorted()"], answer: 0, explain: "The display order of a set may differ; it is the same set." },
         { kind: "choice", prompt: "Which method gives the same result as A & B?", options: ["A.intersection(B)", "A.union(B)", "A.difference(B)", "A.symmetric_difference(B)"], answer: 0, explain: "& is intersection." },
       ]}
     />
@@ -266,11 +266,11 @@ export function MrSetListsDemo() {
           <TryOwn label="list2" value={t2} onValue={setT2} check={intsCheck({ min: 0, max: 99, maxLen: 8, sample: "4, 5, 6" })} examples={[{ value: "4, 5, 6, 7, 7, 8", label: "exam list2" }]} />
         </div>
       }
-      predict={{ question: "What does print(s1 ^ s2) show?", options: ["{1, 2, 3, 6, 7, 8}", "{4, 5}", "{1, 2, 3}", "{1, 2, 3, 4, 5, 6, 7, 8}"], answer: 0, explain: "Items in exactly one of the sets." }}
+      predict={{ context: "list1 = [1, 2, 2, 3, 4, 5, 5] and list2 = [4, 5, 6, 7, 7, 8]. Then s1 = set(list1) and s2 = set(list2).", question: "What does print(s1 ^ s2) show?", options: ["{1, 2, 3, 6, 7, 8}", "{4, 5}", "{1, 2, 3}", "{1, 2, 3, 4, 5, 6, 7, 8}"], answer: 0, explain: "Items in exactly one of the sets." }}
       challenges={[
         { kind: "choice", prompt: "What does set([1, 2, 2, 3, 4, 5, 5]) give?", options: ["{1, 2, 3, 4, 5}", "{1, 2, 2, 3, 4, 5, 5}", "[1, 2, 3, 4, 5]", "{2, 5}"], answer: 0, explain: "A set keeps each value once." },
-        { kind: "choice", prompt: "Which statement finds the elements in list1 but not in list2?", options: ["print(s1 - s2)", "print(s2 - s1)", "print(s1 & s2)", "print(s1 ^ s2)"], answer: 0, explain: "Difference s1 − s2 keeps s1's items that are not in s2." },
-        { kind: "choice", prompt: "What does print(s1 & s2) show?", options: ["{4, 5}", "{4, 5, 6}", "{1, 2, 3}", "{6, 7, 8}"], answer: 0, explain: "Only 4 and 5 are in both lists." },
+        { kind: "choice", context: "list1 = [1, 2, 2, 3, 4, 5, 5] and list2 = [4, 5, 6, 7, 7, 8]. Then s1 = set(list1) and s2 = set(list2).", prompt: "Which statement finds the elements in list1 but not in list2?", options: ["print(s1 - s2)", "print(s2 - s1)", "print(s1 & s2)", "print(s1 ^ s2)"], answer: 0, explain: "Difference s1 − s2 keeps s1's items that are not in s2." },
+        { kind: "choice", context: "list1 = [1, 2, 2, 3, 4, 5, 5] and list2 = [4, 5, 6, 7, 7, 8]. Then s1 = set(list1) and s2 = set(list2).", prompt: "What does print(s1 & s2) show?", options: ["{4, 5}", "{4, 5, 6}", "{1, 2, 3}", "{6, 7, 8}"], answer: 0, explain: "Only 4 and 5 are in both lists." },
       ]}
     />
   );

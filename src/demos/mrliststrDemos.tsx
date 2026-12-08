@@ -50,7 +50,7 @@ export function MrSplitJoinDemo() {
           <MrModes label="Glue for join()" value={glue} onChange={setGlue} options={[{ value: " | ", label: '" | "' }, { value: "-", label: '"-"' }, { value: "", label: '""' }]} />
         </>
       }
-      predict={{ question: "What does print(\" | \".join(parts)) show?", options: ["red | green | blue", "['red', 'green', 'blue']", "red,green,blue", "| red | green | blue |"], answer: 0, explain: "join puts \" | \" between the pieces, not at the ends." }}
+      predict={{ context: "s = \"red,green,blue\" and parts = s.split(\",\")", question: "What does print(\" | \".join(parts)) show?", options: ["red | green | blue", "['red', 'green', 'blue']", "red,green,blue", "| red | green | blue |"], answer: 0, explain: "join puts \" | \" between the pieces, not at the ends." }}
       challenges={[
         { kind: "choice", prompt: "What does \"a b c\".split() give?", options: ["['a', 'b', 'c']", "['a b c']", "abc", "['a', ' ', 'b', ' ', 'c']"], answer: 0, explain: "With no separator, split() breaks on spaces." },
         { kind: "choice", prompt: "What does \"\".join([\"x\", \"y\"]) give?", options: ["xy", "x y", "['x', 'y']", "x,y"], answer: 0, explain: "An empty separator puts nothing between the strings." },
@@ -105,7 +105,7 @@ export function MrMutableDemo() {
       isDefault={which === "fix"}
       headline={'list("java") vs "java"'}
       controls={<MrModes label="For the string" value={which} onChange={setWhich} options={[{ value: "fix", label: 's = "J" + s[1:]' }, { value: "error", label: 's[0] = "J"' }]} />}
-      predict={{ question: "What does s = \"J\" + s[1:] make s?", options: ["Java", "Jjava", "J", "Error"], answer: 0, explain: "s[1:] is \"ava\", so the new string is \"Java\"." }}
+      predict={{ context: "s = \"java\"", question: "What does s = \"J\" + s[1:] make s?", options: ["Java", "Jjava", "J", "Error"], answer: 0, explain: "s[1:] is \"ava\", so the new string is \"Java\"." }}
       challenges={[
         { kind: "choice", prompt: "Which statement gives a TypeError?", options: ["s[0] = \"J\" where s is a string", "a[0] = \"J\" where a is a list", "s = \"J\" + s[1:]", "print(s[0])"], answer: 0, explain: "A string's characters cannot be assigned." },
         { kind: "choice", prompt: "What does print(list(\"hi\")) show?", options: ["['h', 'i']", "['hi']", "hi", "('h', 'i')"], answer: 0, explain: "list() of a string makes one item per character." },
@@ -153,10 +153,10 @@ export function MrSortWordsDemo() {
       isDefault={s === "python is fun"}
       headline={`input: ${s.trim()}`}
       controls={<TryOwn label="Sentence" value={s} onValue={setS} check={sentOk} maxLength={40} examples={[{ value: "python is fun", label: "python is fun (exam)" }, { value: "the cat sat on a mat" }, { value: "Zebra and apple" }]} />}
-      predict={{ question: "For python is fun, what is the last line printed?", options: ["fun-is-python", "python-is-fun", "['fun', 'is', 'python']", "fun is python"], answer: 0, explain: "The sorted words are joined with hyphens." }}
+      predict={{ context: "Program: sentence = input() → words = sentence.split() → words.sort() → print(words) → print(\"-\".join(words)). The user types: python is fun", question: "For python is fun, what is the last line printed?", options: ["fun-is-python", "python-is-fun", "['fun', 'is', 'python']", "fun is python"], answer: 0, explain: "The sorted words are joined with hyphens." }}
       challenges={[
         { kind: "choice", prompt: "What does words.sort() return to the program?", options: ["Nothing: it changes the list itself", "A new sorted list", "The first word", "A string"], answer: 0, explain: "sort() sorts in place; sorted(words) would return a new list." },
-        { kind: "choice", prompt: "For Zebra and apple, which word comes first after sorting?", options: ["Zebra", "and", "apple", "They stay in order"], answer: 0, explain: "‘Z’ (90) is smaller than ‘a’ (97)." },
+        { kind: "choice", context: "The user types the sentence: Zebra and apple. It is split into the words Zebra, and, apple, which are then sorted with words.sort().", prompt: "For Zebra and apple, which word comes first after sorting?", options: ["Zebra", "and", "apple", "They stay in order"], answer: 0, explain: "‘Z’ (90) is smaller than ‘a’ (97)." },
         { kind: "choice", prompt: "Which line joins the words with a hyphen?", options: ["print(\"-\".join(words))", "print(words.join(\"-\"))", "print(\"-\".split(words))", "print(words + \"-\")"], answer: 0, explain: "join is called on the separator string, with the list as the argument." },
       ]}
     />

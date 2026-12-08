@@ -213,11 +213,11 @@ export function MrStatsDemo() {
       headline={`stats([${a.join(", ")}])`}
       render={(f) => <Toolbox tools={f.state.tools} on={f.state.on} />}
       controls={<TryOwn label="numbers" value={text} onValue={setText} check={intsCheck({ min: -99, max: 99, maxLen: 7, sample: "12, 7, 25, 3, 18" })} examples={[{ value: "12, 7, 25, 3, 18", label: "12, 7, 25, 3, 18 (exam)" }, { value: "4, 9, 1" }, { value: "10, 20" }]} />}
-      predict={{ question: "What is the last line printed for [12, 7, 25, 3, 18]?", options: ["Average: 13.0", "Average: 13", "Average: 65", "Average: 12.0"], answer: 0, explain: "sum = 65, len = 5, 65 / 5 = 13.0." }}
+      predict={{ context: "def stats(numbers): low = min(numbers) → high = max(numbers) → avg = sum(numbers) / len(numbers) → return low, high, avg. The program prints \"Minimum:\", \"Maximum:\" and then \"Average:\" with these values.", question: "What is the last line printed for [12, 7, 25, 3, 18]?", options: ["Average: 13.0", "Average: 13", "Average: 65", "Average: 12.0"], answer: 0, explain: "sum = 65, len = 5, 65 / 5 = 13.0." }}
       challenges={[
-        { kind: "choice", prompt: "Which built-ins does stats() use?", options: ["min, max, sum, len", "min, max, sorted, round", "sum, round, abs, len", "max, sort, len, type"], answer: 0, explain: "low = min, high = max, avg = sum / len (and print to display)." },
-        { kind: "choice", prompt: "What does stats() return?", options: ["A tuple of three values", "Three separate lists", "Only the average", "None"], answer: 0, explain: "return low, high, avg packs a tuple." },
-        { kind: "choice", prompt: "For [10, 20], what is the average printed?", options: ["15.0", "15", "30", "10.0"], answer: 0, explain: "30 / 2 = 15.0; / always gives a float." },
+        { kind: "choice", prompt: "stats(numbers) finds the smallest value, the largest value and the average of a list of numbers. Which built-ins does it use?", options: ["min, max, sum, len", "min, max, sorted, round", "sum, round, abs, len", "max, sort, len, type"], answer: 0, explain: "Smallest value → min, largest value → max, average → sum / len." },
+        { kind: "choice", context: "def stats(numbers): low = min(numbers) → high = max(numbers) → avg = sum(numbers) / len(numbers) → return low, high, avg. The program prints \"Minimum:\", \"Maximum:\" and then \"Average:\" with these values.", prompt: "What does stats() return?", options: ["A tuple of three values", "Three separate lists", "Only the average", "None"], answer: 0, explain: "return low, high, avg packs a tuple." },
+        { kind: "choice", context: "def stats(numbers): low = min(numbers) → high = max(numbers) → avg = sum(numbers) / len(numbers) → return low, high, avg. The program prints \"Minimum:\", \"Maximum:\" and then \"Average:\" with these values.", prompt: "For [10, 20], what is the average printed?", options: ["15.0", "15", "30", "10.0"], answer: 0, explain: "30 / 2 = 15.0; / always gives a float." },
       ]}
     />
   );

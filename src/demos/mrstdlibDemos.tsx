@@ -176,11 +176,11 @@ export function MrImportDemo() {
           </p>
         </>
       }
-      predict={{ question: "For r = 7, what is the area printed?", options: ["153.94", "153.938", "154.0", "43.98"], answer: 0, explain: "π × 49 = 153.938…, rounded to 2 decimals is 153.94." }}
+      predict={{ context: "import math → r = 7 → area = round(math.pi * r ** 2, 2) → print(\"Area of circle:\", area)", question: "For r = 7, what is the area printed?", options: ["153.94", "153.938", "154.0", "43.98"], answer: 0, explain: "π × 49 = 153.938…, rounded to 2 decimals is 153.94." }}
       challenges={[
         { kind: "choice", prompt: "After import math as m, which call works?", options: ["m.sqrt(16)", "sqrt(16)", "math as m.sqrt(16)", "m(sqrt, 16)"], answer: 0, explain: "The alias m stands for the module." },
         { kind: "choice", prompt: "After only from math import pi, what does math.sqrt(4) give?", options: ["NameError: name 'math' is not defined", "2.0", "2", "pi"], answer: 0, explain: "from … import brings in only pi, not the name math." },
-        { kind: "choice", prompt: "What does print(m.pow(2, 3)) show?", options: ["8.0", "8", "6", "9"], answer: 0, explain: "math.pow always returns a float." },
+        { kind: "choice", context: "import math as m", prompt: "What does print(m.pow(2, 3)) show?", options: ["8.0", "8", "6", "9"], answer: 0, explain: "math.pow always returns a float." },
       ]}
     />
   );

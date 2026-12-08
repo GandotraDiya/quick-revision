@@ -48,10 +48,11 @@ function RiverTable() {
 }
 
 const PE_PREDICT: PredictSpec = {
+  context: "Two prompts: (1) \"Tell me about India\" (2) The focused rivers prompt: \"List 5 major rivers of India in a table with their length and the states they flow through\"",
   question: "Which prompt will need fewer attempts to get a useful answer?",
   options: ['"Tell me about India"', "The focused rivers prompt"],
   answer: 1,
-  explain: "A good prompt reduces back-and-forth and wrong guesses by the AI.",
+  explain: "The rivers prompt says exactly what to list, how many and in what layout. A good prompt reduces back-and-forth and wrong guesses by the AI.",
 };
 
 export function PromptEngineeringDemo() {
@@ -201,6 +202,7 @@ const PLAN_ROWS = [
 ];
 
 const BUILD_PREDICT: PredictSpec = {
+  context: "RCATF means Role, Context, Action/Task, Tone, Format. A first-year B.Tech student has exams in two weeks, is weak in Maths and has 3 free hours each evening. The student wants a study plan.",
   question: "You fill all five RCATF slots with the study-plan details. What do you get?",
   options: ["A useful plan on the first attempt", "A random answer", "No answer"],
   answer: 0,
@@ -370,6 +372,7 @@ function acgAnswer(on: Set<string>) {
 }
 
 const ACG_PREDICT: PredictSpec = {
+  context: "The prompt is \"Write about climate change\". You change it to: \"Write a 150-word note on climate change for Class 8 students, to encourage them to save electricity at home.\"",
   question: "You add an audience, a constraint and a goal. What happens to the answer?",
   options: ["It gets longer and more general", "It gets shorter and more focused", "Nothing changes"],
   answer: 1,
@@ -560,6 +563,7 @@ export function ContextDemo() {
           },
           {
             kind: "choice",
+            context: "Student A writes only \"Make me a diet plan.\" Student B writes: \"Act as a sports nutritionist. I am a vegetarian hostel student who plays football daily and can eat only mess food plus one snack. Suggest a one-day meal plan in a table.\"",
             prompt: "Without Context, Student A needs…",
             options: ["Several follow-up prompts", "No follow-up at all"],
             answer: 0,
@@ -584,6 +588,7 @@ type RoleName = "Doctor" | "Sports coach";
 type ToneName = "Formal" | "Friendly";
 
 const RT_PREDICT: PredictSpec = {
+  context: "The prompt is: \"Act as a doctor. Explain why students should sleep 8 hours. Use a formal tone.\" You can change the Role (doctor or sports coach) and the Tone (formal or friendly).",
   question: "You change only the Tone from formal to friendly. What changes in the answer?",
   options: ["The content and viewpoint", "Only the style of the language"],
   answer: 1,
@@ -658,6 +663,7 @@ export function RoleToneDemo() {
         items={[
           {
             kind: "choice",
+            context: "The prompt is: \"Act as a doctor. Explain why students should sleep 8 hours. Use a formal tone.\" You can change the Role (doctor or sports coach) and the Tone (formal or friendly).",
             prompt: "Doctor → sports coach, tone kept formal. Did this change affect content or style?",
             options: ["Content", "Style"],
             answer: 0,
@@ -665,6 +671,7 @@ export function RoleToneDemo() {
           },
           {
             kind: "choice",
+            context: "The prompt is: \"Act as a doctor. Explain why students should sleep 8 hours. Use a formal tone.\" You can change the Role (doctor or sports coach) and the Tone (formal or friendly).",
             prompt: "Formal → friendly, role kept as doctor. Content or style?",
             options: ["Content", "Style"],
             answer: 1,
@@ -730,10 +737,11 @@ function emailBody(on: Set<string>) {
 }
 
 const WEAK_PREDICT: PredictSpec = {
-  question: "After adding all the parts from A3, the email will be…",
+  context: "The weak prompt is just \"Write an email\". You add a role (polite college student), context (missed two Physics labs due to fever), the audience (the Physics lab professor), constraints (under 120 words, with a subject line), a respectful formal tone, and a goal (the professor agrees to a make-up session).",
+  question: "After adding all these parts to the weak prompt, the email will be…",
   options: ["Long and generic", "Short and formal, with a subject line", "Exactly the same"],
   answer: 1,
-  explain: "RCATF plus audience, constraints and goals makes the prompt precise, so the email needs little editing.",
+  explain: "RCATF plus audience, constraints and goal makes the prompt precise: the 120-word limit keeps it short, the tone makes it formal and the constraint adds a subject line. So the email needs little editing.",
 };
 
 export function WeakPromptDemo() {
@@ -849,6 +857,7 @@ type Values = { CONCEPT: string; LEVEL: string; WORD_LIMIT: string };
 const ph = (name: string) => `{{${name}}}`;
 
 const TEMPLATE_PREDICT: PredictSpec = {
+  context: "Template: \"Act as a patient teacher. Explain {{CONCEPT}} to a {{LEVEL}} student in simple terms, in under {{WORD_LIMIT}} words, with one real-world example. End with one quick question to check understanding.\"",
   question: "You fill the template a second time with a new topic. What changes?",
   options: ["The whole prompt is rewritten", "Only the placeholders; the fixed part stays the same"],
   answer: 1,
@@ -950,6 +959,7 @@ export function TemplateDemo() {
           },
           {
             kind: "choice",
+            context: "Template: \"Act as a patient teacher. Explain {{CONCEPT}} to a {{LEVEL}} student in simple terms, in under {{WORD_LIMIT}} words, with one real-world example. End with one quick question to check understanding.\"",
             prompt: 'Fill the template for a new topic: Explain "gravity" to a Class 7 student in under 100 words. Which values go in?',
             options: ["CONCEPT = gravity, LEVEL = Class 7, WORD_LIMIT = 100", "CONCEPT = Class 7, LEVEL = 100, WORD_LIMIT = gravity"],
             answer: 0,

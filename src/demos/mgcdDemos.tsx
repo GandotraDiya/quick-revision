@@ -328,7 +328,7 @@ export function EuclidDemo() {
             <NumberBox label="a" value={a} min={1} max={5000} onValue={(v) => { setA(v); steps.reset(); }} />
             <NumberBox label="b" value={b} min={1} max={5000} onValue={(v) => { setB(v); steps.reset(); }} />
             <Chips label="Try" options={["1071,462", "35,15", "252,198"].map((v) => ({ value: v, label: `GCD(${v.replace(",", ", ")})` }))} value={`${a},${b}`} onChange={(v) => { const [x, y] = v.split(",").map(Number); setA(x); setB(y); steps.reset(); }} />
-            <PredictHint spec={{ question: "1071 = 2 × 462 + 147. What is the next pair?", options: ["(462, 147)", "(1071, 147)"], answer: 0, explain: "Replace (a, b) with (b, a mod b)." }} guess={guess} onGuess={setGuess} revealed={steps.shown >= 2} />
+            <PredictHint spec={{ question: "1071 = 2 × 462 + 147. What is the next pair?", options: ["(462, 147)", "(1071, 147)"], answer: 0, explain: "The new pair is (old b, remainder) = (462, 147).", context: "Euclid’s algorithm is finding GCD(1071, 462). It starts with the pair (a, b) = (1071, 462); each step divides a by b and builds a new pair from the numbers in that division." }} guess={guess} onGuess={setGuess} revealed={steps.shown >= 2} />
           </>
         }
         footer={<PromptPanel label="Python" code={`def gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\nprint(gcd(${a}, ${b}))${steps.done ? `\n# Output: ${G}` : ""}`} highlights={steps.done ? [`# Output: ${G}`] : []} />}
@@ -351,8 +351,8 @@ export function EuclidDemo() {
         conceptId="m-gc-euclid"
         revealed={steps.shown > 1}
         items={[
-          { kind: "choice", prompt: "When does Euclid’s algorithm stop?", options: ["When the remainder becomes 0", "When a = b"], answer: 0, explain: "The last non-zero remainder (the current b) is the GCD." },
-          { kind: "choice", prompt: "GCD(35, 15) = ?", options: ["5", "15", "1"], answer: 0, explain: "35 mod 15 = 5, then 15 mod 5 = 0." },
+          { kind: "choice", prompt: "When does Euclid’s algorithm stop?", options: ["When the remainder becomes 0", "When a = b"], answer: 0, explain: "When a mod b = 0 there is nothing left to divide, so it stops; the last non-zero remainder (the current b) is the GCD.", context: "Euclid’s algorithm finds the GCD of a and b by replacing the pair (a, b) with (b, a mod b) again and again, where a mod b is the remainder of a ÷ b." },
+          { kind: "choice", prompt: "GCD(35, 15) = ?", options: ["5", "15", "1"], answer: 0, explain: "(35, 15): 35 mod 15 = 5, so the pair becomes (15, 5); 15 mod 5 = 0, so the GCD is 5.", context: "Euclid’s algorithm finds the GCD of a and b by replacing the pair (a, b) with (b, a mod b) again and again, where a mod b is the remainder of a ÷ b." },
           { kind: "choice", prompt: "Check for GCD(1071, 462) = 21: 1071 ÷ 21 = ?", options: ["51", "21", "22"], answer: 0, explain: "1071 ÷ 21 = 51 and 462 ÷ 21 = 22." },
         ]}
       />
@@ -422,7 +422,7 @@ export function ProductDemo() {
         revealed={used}
         items={[
           { kind: "choice", prompt: "For 8 and 20, GCD × LCM = ?", options: ["160", "40", "4"], answer: 0, explain: "4 × 40 = 160 = 8 × 20." },
-          { kind: "choice", prompt: "Other number = …", options: ["(GCD × LCM) ÷ known number", "GCD + LCM"], answer: 0, explain: "From a × b = GCD × LCM." },
+          { kind: "choice", prompt: "You know the GCD, the LCM and one of two numbers. The other number = …", options: ["(GCD × LCM) ÷ known number", "GCD + LCM"], answer: 0, explain: "From a × b = GCD × LCM." },
           { kind: "choice", prompt: "72 = 2^3 × 3^2 and 60 = 2^2 × 3 × 5. GCD?", options: ["12", "360", "6"], answer: 0, explain: "Lowest powers: 2^2 × 3^1 = 12." },
         ]}
       />
@@ -462,7 +462,7 @@ export function RaceDemo() {
             <NumberBox label="a" value={a} min={2} max={2000} onValue={(v) => { setA(v); setRun(run + 1); }} />
             <NumberBox label="b" value={b} min={2} max={2000} onValue={(v) => { setB(v); setRun(run + 1); }} />
             <Readout>{`GCD = ${G}\nLCM = ${lcm(a, b)}\nGCD × LCM = ${G * lcm(a, b)} = ${a} × ${b}`}</Readout>
-            <PredictHint spec={{ question: "Which method needs the fewest steps?", options: ["Listing divisors", "Prime factors", "Euclid’s algorithm"], answer: 2, explain: "Euclid’s algorithm is the fastest method." }} guess={guess} onGuess={setGuess} revealed={run > 1} />
+            <PredictHint spec={{ question: "Which method needs the fewest steps?", options: ["Listing divisors", "Prime factors", "Euclid’s algorithm"], answer: 2, explain: "Euclid’s algorithm is the fastest method: a few divisions, with no long lists.", context: "Three ways to find a GCD: list all divisors of both numbers, break both numbers into prime factors, or use Euclid’s algorithm (keep dividing and taking remainders)." }} guess={guess} onGuess={setGuess} revealed={run > 1} />
           </>
         }
         footer={<PromptPanel label="Python" code={`def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\na, b = ${a}, ${b}\ng = gcd(a, b)\nprint(g, a * b // g)\n# Output: ${G} ${lcm(a, b)}`} highlights={[`# Output: ${G} ${lcm(a, b)}`]} />}
@@ -487,7 +487,7 @@ export function RaceDemo() {
         items={[
           { kind: "choice", prompt: "LCM(252, 198) = ?", options: ["2772", "49896", "18"], answer: 0, explain: "2^2 × 3^2 × 7 × 11 = 2772." },
           { kind: "choice", prompt: "Which method also gives the LCM directly?", options: ["Prime factorisation", "Listing divisors"], answer: 0, explain: "Prime factorisation also gives the LCM." },
-          { kind: "choice", prompt: "18 × 2772 = ?", options: ["49896", "4986"], answer: 0, explain: "It equals 252 × 198 = 49896." },
+          { kind: "choice", prompt: "GCD(252, 198) = 18 and LCM(252, 198) = 2772. What is 18 × 2772?", options: ["49896", "4986"], answer: 0, explain: "It equals 252 × 198 = 49896." },
         ]}
       />
     </>

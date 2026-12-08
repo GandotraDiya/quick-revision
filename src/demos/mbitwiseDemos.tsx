@@ -32,7 +32,7 @@ export function LogicLabDemo() {
           <>
             <Segmented label="Operator" value={op} options={(["AND", "OR", "XOR"] as Op[]).map((o) => ({ value: o, label: `${o} ${SYM[o]}` }))} onChange={(v) => { setOp(v); setUsed(true); }} />
             <Readout>{`A ${SYM[op]} B = ${r.join("")} = ${valueOf(r)}\nOR = AND + XOR: ${or} = ${and} + ${xor}`}</Readout>
-            <PredictHint spec={{ question: "1100 ^ 1010 = ?", options: ["0110", "1110", "1000"], answer: 0, explain: "XOR gives 1 where the bits differ." }} guess={guess} onGuess={setGuess} revealed={op === "XOR"} />
+            <PredictHint spec={{ question: "1100 ^ 1010 = ?", options: ["0110", "1110", "1000"], answer: 0, explain: "XOR gives 1 where the bits differ: the middle two positions differ, so 0110.", context: "In code, & means bitwise AND, | means OR and ^ means XOR: the two numbers are compared one bit position at a time." }} guess={guess} onGuess={setGuess} revealed={op === "XOR"} />
           </>
         }
         footer={<PromptPanel label="Working" code={`A = ${a.join("")} (${A})\nB = ${b.join("")} (${B})\nA ${op} B: ${r.map((x, i) => `${a[i]} ${SYM[op]} ${b[i]} = ${x}`).join(", ")} → ${r.join("")} = ${valueOf(r)}\nIn values, OR = AND + XOR: ${or} = ${and} + ${xor}`} highlights={[r.join("")]} />}
@@ -52,9 +52,9 @@ export function LogicLabDemo() {
         conceptId="m-bw-logic"
         revealed={used}
         items={[
-          { kind: "choice", prompt: "1100 | 1010 = ?", options: ["1110", "1000", "0110"], answer: 0, explain: "OR gives 1 where at least one bit is 1." },
-          { kind: "choice", prompt: "Which operator, used as x _ 1, tells whether x is odd?", options: ["&", "|", "^"], answer: 0, explain: "x & 1 tells whether x is odd." },
-          { kind: "choice", prompt: "OR = AND + XOR for 1100 and 1010 means…", options: ["14 = 8 + 6", "12 = 8 + 4"], answer: 0, explain: "1110 = 14, 1000 = 8, 0110 = 6." },
+          { kind: "choice", prompt: "1100 | 1010 = ?", options: ["1110", "1000", "0110"], answer: 0, explain: "OR gives 1 where at least one bit is 1: 1100 | 1010 = 1110.", context: "In code, & means bitwise AND, | means OR and ^ means XOR: the two numbers are compared one bit position at a time." },
+          { kind: "choice", prompt: "Which operator, used as x _ 1, tells whether x is odd?", options: ["&", "|", "^"], answer: 0, explain: "x & 1 keeps only the last bit, which is 1 exactly when x is odd.", context: "In code, & means bitwise AND, | means OR and ^ means XOR: the two numbers are compared one bit position at a time." },
+          { kind: "choice", prompt: "OR = AND + XOR for 1100 and 1010 means…", options: ["14 = 8 + 6", "12 = 8 + 4"], answer: 0, explain: "OR gives 1110 = 14, AND gives 1000 = 8, XOR gives 0110 = 6, and 14 = 8 + 6.", context: "In code, & means bitwise AND, | means OR and ^ means XOR: the two numbers are compared one bit position at a time." },
         ]}
       />
     </>
@@ -81,7 +81,7 @@ export function NotDemo() {
           <>
             <Segmented label="Width" value={String(n)} options={[{ value: "4", label: "4 bits" }, { value: "8", label: "8 bits" }]} onChange={(v) => { setN(Number(v)); setX(Math.min(x, 2 ** Number(v) - 1)); setUsed(true); }} />
             <Readout>{`NOT ${x} = ${max - x}\nPython: ~${x} = ${-x - 1}`}</Readout>
-            <PredictHint spec={{ question: "In Python, what does ~10 give?", options: ["5", "−11", "0101"], answer: 1, explain: "~ works on two’s complement numbers: ~x = −x − 1." }} guess={guess} onGuess={setGuess} revealed={used} />
+            <PredictHint spec={{ question: "In Python, what does ~10 give?", options: ["5", "−11", "0101"], answer: 1, explain: "~ works on two’s complement numbers: ~x = −x − 1, so ~10 = −11.", context: "In Python, ~ is bitwise NOT (it flips every bit), and Python treats whole numbers as two’s complement numbers." }} guess={guess} onGuess={setGuess} revealed={used} />
           </>
         }
         footer={<PromptPanel label="Working" code={sup(`NOT ${bits.join("")} = ${flipped.join("")}\nCheck: (2^${n} − 1) − ${x} = ${max} − ${x} = ${max - x}\nPython: ~${x} = −${x} − 1 = ${-x - 1} (two’s complement numbers)`)} highlights={[flipped.join("")]} />}
@@ -101,7 +101,7 @@ export function NotDemo() {
         items={[
           { kind: "choice", prompt: "NOT is a…", options: ["unary operator", "binary operator"], answer: 0, explain: "It works on one number." },
           { kind: "choice", prompt: "4-bit NOT 1010 = ?", options: ["0101", "1011"], answer: 0, explain: "15 − 10 = 5 = 0101." },
-          { kind: "choice", prompt: "Python rule for ~x?", options: ["−x − 1", "−x", "(2^n − 1) − x"], answer: 0, explain: "~10 gives −11." },
+          { kind: "choice", prompt: "Python rule for ~x?", options: ["−x − 1", "−x", "(2^n − 1) − x"], answer: 0, explain: "~x = −x − 1, so ~10 gives −11.", context: "In Python, ~ is the bitwise NOT operator (it flips every bit)." },
         ]}
       />
     </>
@@ -139,7 +139,7 @@ export function ShiftDemo() {
             <Segmented label="Direction" value={dir} options={[{ value: "<<", label: "<< left" }, { value: ">>", label: ">> right" }]} onChange={(v) => { setDir(v); setUsed(true); }} />
             <Slider label="Shift amount k" value={k} min={0} max={4} onChange={(v) => { setK(v); setUsed(true); }} />
             <NumberBox label="x" value={x} min={0} max={255} onValue={(v) => { setX(v); setUsed(true); }} />
-            <PredictHint spec={{ question: "45 >> 2 = ?", options: ["11", "11.25", "180"], answer: 0, explain: "floor(45 ÷ 4) = floor(11.25) = 11." }} guess={guess} onGuess={setGuess} revealed={x === 45 && dir === ">>"} />
+            <PredictHint spec={{ question: "45 >> 2 = ?", options: ["11", "11.25", "180"], answer: 0, explain: "Shifting right by 2 divides by 2^2 = 4 and drops the remainder: floor(45 ÷ 4) = floor(11.25) = 11.", context: "In code, x << k moves the bits of x k places to the left, and x >> k moves them k places to the right." }} guess={guess} onGuess={setGuess} revealed={x === 45 && dir === ">>"} />
           </>
         }
         footer={
@@ -168,9 +168,9 @@ export function ShiftDemo() {
         conceptId="m-bw-shift"
         revealed={used}
         items={[
-          { kind: "choice", prompt: "13 << 2 = ?", options: ["52", "26", "3"], answer: 0, explain: "110100 = 32 + 16 + 4 = 52 = 13 × 4." },
-          { kind: "choice", prompt: "92 >> 3 = ?", options: ["11", "11.5", "12"], answer: 0, explain: "It drops the remainder: floor(11.5) = 11." },
-          { kind: "choice", prompt: "23 << 3 = ?", options: ["184", "46", "69"], answer: 0, explain: "23 × 8 = 184." },
+          { kind: "choice", prompt: "13 << 2 = ?", options: ["52", "26", "3"], answer: 0, explain: "13 = 1101; shifted left 2 places it is 110100 = 32 + 16 + 4 = 52 = 13 × 4.", context: "In code, x << k moves the bits of x k places to the left, and x >> k moves them k places to the right." },
+          { kind: "choice", prompt: "92 >> 3 = ?", options: ["11", "11.5", "12"], answer: 0, explain: "Shifting right by 3 divides by 2^3 = 8 and drops the remainder: floor(92 ÷ 8) = floor(11.5) = 11.", context: "In code, x << k moves the bits of x k places to the left, and x >> k moves them k places to the right." },
+          { kind: "choice", prompt: "23 << 3 = ?", options: ["184", "46", "69"], answer: 0, explain: "Shifting left by 3 multiplies by 2^3 = 8: 23 × 8 = 184.", context: "In code, x << k moves the bits of x k places to the left, and x >> k moves them k places to the right." },
         ]}
       />
     </>
@@ -213,7 +213,7 @@ export function MaskDemo() {
               ))}
             </div>
             <NumberBox label="x" value={x} min={0} max={127} onValue={(v) => { setX(v); setUsed(true); }} />
-            <PredictHint spec={{ question: "77 ^ 1 = ?", options: ["76", "78", "77"], answer: 0, explain: "1001101 XOR 0000001 = 1001100 = 76." }} guess={guess} onGuess={setGuess} revealed={op === "toggle" && k === 0} />
+            <PredictHint spec={{ question: "77 ^ 1 = ?", options: ["76", "78", "77"], answer: 0, explain: "1001101 XOR 0000001 = 1001100 = 76: only the last bit flips.", context: "In code, ^ means bitwise XOR (1 where the bits differ). 77 = 1001101 in binary." }} guess={guess} onGuess={setGuess} revealed={op === "toggle" && k === 0} />
           </>
         }
         footer={
@@ -242,9 +242,9 @@ export function MaskDemo() {
         conceptId="m-bw-mask"
         revealed={used}
         items={[
-          { kind: "choice", prompt: "77 | 2 = ?", options: ["79", "77", "75"], answer: 0, explain: "1001101 OR 0000010 = 1001111 = 79." },
-          { kind: "choice", prompt: "Which mask selects bit 2?", options: ["1 << 2 = 4", "2"], answer: 0, explain: "A mask is made with 1 << k." },
-          { kind: "choice", prompt: "x & (1 << k) is non-zero means…", options: ["bit k is set", "bit k is 0"], answer: 0, explain: "A non-zero result means the bit is set." },
+          { kind: "choice", prompt: "77 | 2 = ?", options: ["79", "77", "75"], answer: 0, explain: "2 = 0000010; 1001101 OR 0000010 = 1001111 = 79.", context: "A mask is a number with a single 1 in the bit you care about (bits counted from 0 at the right). In code, & is AND, | is OR, and 1 << k shifts 1 left by k places. 77 = 1001101 in binary." },
+          { kind: "choice", prompt: "Which mask selects bit 2?", options: ["1 << 2 = 4", "2"], answer: 0, explain: "The mask needs a single 1 at bit 2, which is 1 << 2 = 100 = 4.", context: "A mask is a number with a single 1 in the bit you care about (bits counted from 0 at the right). In code, & is AND, | is OR, and 1 << k shifts 1 left by k places. 77 = 1001101 in binary." },
+          { kind: "choice", prompt: "x & (1 << k) is non-zero means…", options: ["bit k is set", "bit k is 0"], answer: 0, explain: "AND with the mask keeps only bit k; a non-zero result means bit k is 1 (set).", context: "A mask is a number with a single 1 in the bit you care about (bits counted from 0 at the right). In code, & is AND, | is OR, and 1 << k shifts 1 left by k places. 77 = 1001101 in binary." },
         ]}
       />
     </>
@@ -279,7 +279,7 @@ export function CountBitsDemo() {
             <Chips label="num" options={[45, 6, 77].map((v) => ({ value: String(v), label: String(v) }))} value={String(start)} onChange={(v) => { setStart(Number(v)); steps.reset(); }} />
             <NumberBox label="num" value={start} min={1} max={1023} onValue={(v) => { setStart(v); steps.reset(); }} />
             <Readout>{`count = ${cur?.count ?? 0}\nnum = ${steps.done ? "0 (loop stops)" : toBase(cur?.next ?? 0, 2)}`}</Readout>
-            <PredictHint spec={{ question: "For num = 6 (110), how many times does the loop run?", options: ["2", "3"], answer: 1, explain: "110 → 11 → 1 → 0: 3 times, with count = 2." }} guess={guess} onGuess={setGuess} revealed={start === 6 && steps.done} />
+            <PredictHint spec={{ question: "For num = 6 (110), how many times does the loop run?", options: ["2", "3"], answer: 1, explain: "110 → 11 → 1 → 0: 3 times, with count = 2.", context: "A Python loop counts the 1 bits of num: while num > 0: count += num & 1, then num >>= 1 (shift num right by one place)." }} guess={guess} onGuess={setGuess} revealed={start === 6 && steps.done} />
           </>
         }
         footer={<PromptPanel label="Python" code={`num = ${start}\ncount = 0\nwhile num > 0:\n    count += num & 1\n    num >>= 1\nprint(count)${steps.done ? `\n# Output: ${rows[rows.length - 1]?.count ?? 0}` : ""}`} highlights={steps.done ? [`# Output: ${rows[rows.length - 1]?.count ?? 0}`] : []} />}
@@ -297,9 +297,9 @@ export function CountBitsDemo() {
         conceptId="m-bw-count"
         revealed={steps.shown > 1}
         items={[
-          { kind: "choice", prompt: "How many set bits does 45 have?", options: ["4", "3", "6"], answer: 0, explain: "45 = 101101." },
-          { kind: "choice", prompt: "num & 1 gives…", options: ["1 if the LSB is set, else 0", "the MSB"], answer: 0, explain: "It checks the last bit." },
-          { kind: "choice", prompt: "The loop terminates when…", options: ["num becomes 0", "count becomes 0"], answer: 0, explain: "Every bit has then been shifted into the LSB position and checked." },
+          { kind: "choice", prompt: "How many set bits does 45 have?", options: ["4", "3", "6"], answer: 0, explain: "45 = 101101, which has four 1s.", context: "A set bit is a bit that is 1. A Python loop counts them: count += num & 1, then num >>= 1 (shift num right by one place), repeated." },
+          { kind: "choice", prompt: "num & 1 gives…", options: ["1 if the LSB is set, else 0", "the MSB"], answer: 0, explain: "AND with 1 keeps only the last bit (the LSB), so the result is 1 if it is set, else 0.", context: "A set bit is a bit that is 1. A Python loop counts them: count += num & 1, then num >>= 1 (shift num right by one place), repeated." },
+          { kind: "choice", prompt: "The loop terminates when…", options: ["num becomes 0", "count becomes 0"], answer: 0, explain: "Each shift makes num smaller; when num becomes 0, every bit has been shifted into the LSB position and checked.", context: "A set bit is a bit that is 1. A Python loop counts them: count += num & 1, then num >>= 1 (shift num right by one place), repeated." },
         ]}
       />
     </>
@@ -335,7 +335,7 @@ export function SwapDemo() {
             <StepButtons steps={steps} />
             <NumberBox label="a (0 to 15)" value={a0} min={0} max={15} onValue={(v) => { setA0(v); steps.reset(); }} />
             <NumberBox label="b (0 to 15)" value={b0} min={0} max={15} onValue={(v) => { setB0(v); steps.reset(); }} />
-            <PredictHint spec={{ question: "After step 1 (a = a ^ b), what is a?", options: ["5", "12", "9"], answer: 0, explain: "1100 XOR 1001 = 0101 = 5." }} guess={guess} onGuess={setGuess} revealed={steps.shown >= 2} />
+            <PredictHint spec={{ question: "After step 1 (a = a ^ b), what is a?", options: ["5", "12", "9"], answer: 0, explain: "1100 XOR 1001 = 0101 = 5.", context: "Two values are swapped with XOR (^): a = 12 (1100), b = 9 (1001). Step 1: a = a ^ b. Step 2: b = a ^ b. Step 3: a = a ^ b." }} guess={guess} onGuess={setGuess} revealed={steps.shown >= 2} />
           </>
         }
         footer={<PromptPanel label="Python" code={`a, b = ${a0}, ${b0}\na = a ^ b\nb = a ^ b\na = a ^ b\nprint(a, b)${steps.done ? `\n# Output: ${a3} ${b2}` : ""}`} highlights={steps.shown > 1 ? [trace[steps.shown - 1].op] : []} />}
@@ -357,8 +357,8 @@ export function SwapDemo() {
         revealed={steps.shown > 1}
         items={[
           { kind: "choice", prompt: "x ^ 0 = ?", options: ["x", "0", "1"], answer: 0, explain: "XOR has two useful rules: x ^ x = 0 and x ^ 0 = x." },
-          { kind: "choice", prompt: "After the three XOR steps with a = 12, b = 9…", options: ["a = 9, b = 12", "a = 5, b = 12"], answer: 0, explain: "Output: 9 12." },
-          { kind: "choice", prompt: "Step 2, b = a ^ b, gives b…", options: ["the old a", "the old b"], answer: 0, explain: "(a ^ b) ^ b = a." },
+          { kind: "choice", prompt: "After the three XOR steps with a = 12, b = 9…", options: ["a = 9, b = 12", "a = 5, b = 12"], answer: 0, explain: "Step 1: a = 5. Step 2: b = 5 ^ 9 = 12. Step 3: a = 5 ^ 12 = 9. So a = 9, b = 12.", context: "Two values are swapped with XOR (^): a = 12 (1100), b = 9 (1001). Step 1: a = a ^ b. Step 2: b = a ^ b. Step 3: a = a ^ b." },
+          { kind: "choice", prompt: "Step 2, b = a ^ b, gives b…", options: ["the old a", "the old b"], answer: 0, explain: "After step 1, a holds a ^ b, so step 2 gives (a ^ b) ^ b = old a (12).", context: "Two values are swapped with XOR (^): a = 12 (1100), b = 9 (1001). Step 1: a = a ^ b. Step 2: b = a ^ b. Step 3: a = a ^ b." },
         ]}
       />
     </>

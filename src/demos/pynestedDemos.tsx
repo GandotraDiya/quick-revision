@@ -91,9 +91,10 @@ const blockSource = (age: number) => `age = ${age}\nif age >= 18:\n    if age >=
 
 const BLOCK_PREDICT: PredictSpec = {
   question: "age = 15. Is the inner condition age >= 60 checked?",
+  context: 'Program: if age >= 18: (inside it: if age >= 60: print("Senior"), else: print("Adult")).',
   options: ["Yes", "No: the program never enters the outer block"],
   answer: 1,
-  explain: "The inner condition is checked only when the program enters the outer block.",
+  explain: "15 >= 18 is False, so the program never enters the outer block. The inner condition is checked only when the program enters the outer block.",
 };
 
 /** A building with a door for 18+, and inside it a second door for 60+. */
@@ -203,7 +204,7 @@ export function NestedBlockDemo() {
         conceptId="py-ns-block"
         revealed={age !== 20 || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "age = 20. What prints?", options: ["Adult", "Senior", "Nothing"], answer: 0, explain: "20 >= 18 is True and 20 >= 60 is False, so the inner else prints Adult.", hint: "Check the outer door first (20 >= 18), then the inner door (20 >= 60).", proof: '[data-proof="building"]' },
+          { kind: "choice", prompt: "age = 20. What prints?", context: 'Program: if age >= 18: (inside it: if age >= 60: print("Senior"), else: print("Adult")).', options: ["Adult", "Senior", "Nothing"], answer: 0, explain: "20 >= 18 is True and 20 >= 60 is False, so the inner else prints Adult.", hint: "Check the outer door first (20 >= 18), then the inner door (20 >= 60).", proof: '[data-proof="building"]' },
           { kind: "choice", prompt: "How is the inner condition indented?", options: ["One level more than the outer block", "The same as the outer block"], answer: 0, explain: "It is indented one level more than the outer block.", hint: "Compare the level labels of the two if lines.", proof: '[data-proof="nest"]' },
           { kind: "choice", prompt: "What is a nested conditional block?", options: ["An if/else block written inside another if/else block", "Two separate if statements"], answer: 0, explain: "A nested conditional block is an if/else block written inside another if/else block.", hint: "Look at the boxes: is the inner if beside the outer one, or inside it?", proof: '[data-proof="nest"]' },
         ]}
@@ -219,6 +220,7 @@ const signSource = (typed: string | undefined) =>
 
 const SIGN_PREDICT: PredictSpec = {
   question: "The user types -4. Is num % 2 == 0 checked?",
+  context: 'Program: if num > 0: (inside it: if num % 2 == 0: print("Positive Even"), else: print("Positive Odd")). Outer else: print("Not Positive"). % gives the remainder.',
   options: ["Yes", "No: -4 > 0 is False, so the inner check is never done"],
   answer: 1,
   explain: "If the outer condition is False, print Not Positive (the inner check is never done).",
@@ -261,9 +263,9 @@ export function SignTreeDemo() {
         conceptId="py-ns-sign"
         revealed={inputs[0] !== "14" || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "The user types 14. What prints?", options: ["Positive Even", "Positive Odd", "Not Positive"], answer: 0, explain: "14 > 0 is True; 14 % 2 = 0.", hint: "Follow the green path for 14 through both questions.", proof: '[data-proof="tree"]' },
+          { kind: "choice", prompt: "The user types 14. What prints?", context: 'Program: if num > 0: (inside it: if num % 2 == 0: print("Positive Even"), else: print("Positive Odd")). Outer else: print("Not Positive"). % gives the remainder.', options: ["Positive Even", "Positive Odd", "Not Positive"], answer: 0, explain: "14 > 0 is True; 14 % 2 = 0, so num % 2 == 0 is True and Positive Even prints.", hint: "Follow the green path for 14 through both questions.", proof: '[data-proof="tree"]' },
           { kind: "choice", prompt: "Which condition makes the first decision?", options: ["num > 0", "num % 2 == 0"], answer: 0, explain: "The outer condition makes the first decision: is the number positive?", hint: "Which question sits at the top of the tree?", proof: '[data-proof="tree"]' },
-          { kind: "choice", prompt: "The user types 9. What does 9 % 2 give?", options: ["1", "0", "4.5"], answer: 0, explain: "9 % 2 = 1, so Positive Odd.", hint: "% gives the remainder after dividing. Try 9 and watch the inner line.", proof: '[data-proof="inner"]' },
+          { kind: "choice", prompt: "The user types 9. What does 9 % 2 give?", context: 'Program: if num > 0: (inside it: if num % 2 == 0: print("Positive Even"), else: print("Positive Odd")). Outer else: print("Not Positive"). % gives the remainder.', options: ["1", "0", "4.5"], answer: 0, explain: "9 % 2 = 1, so Positive Odd.", hint: "% gives the remainder after dividing. Try 9 and watch the inner line.", proof: '[data-proof="inner"]' },
         ]}
       />
     </>
@@ -276,6 +278,7 @@ const traceSource = (x: string, y: string) => `x = ${x}\ny = ${y}\nif x > 5:\n  
 
 const TRACE_PREDICT: PredictSpec = {
   question: "With x = 4 and y = 8, does the value of y matter?",
+  context: 'Program: if x > 5: (inside it: if y > 5: print("A"), else: print("B")). Outer else: print("C"). Last line, not indented: print("Done").',
   options: ["Yes", "No: 4 > 5 is False, so the inner if–else is skipped"],
   answer: 1,
   explain: "Outer condition x > 5: 4 > 5 is False, so the inner block is skipped (the value of y does not matter).",
@@ -331,7 +334,7 @@ export function TraceDemo() {
         conceptId="py-ns-trace"
         revealed={r.steps.moved || (x === "4" && y === "8")}
         items={[
-          { kind: "choice", prompt: "With x = 7 and y = 3, what is printed?", options: ["B and Done", "A and Done", "C and Done"], answer: 0, explain: "7 > 5 is True; 3 > 5 is False, so the inner else prints B, then Done.", hint: "Set x = 7 and y = 3, then follow the tree: 7 > 5 first, then 3 > 5.", proof: '[data-proof="out"]' },
+          { kind: "choice", prompt: "With x = 7 and y = 3, what is printed?", context: 'Program: if x > 5: (inside it: if y > 5: print("A"), else: print("B")). Outer else: print("C"). Last line, not indented: print("Done").', options: ["B and Done", "A and Done", "C and Done"], answer: 0, explain: "7 > 5 is True; 3 > 5 is False, so the inner else prints B, then Done.", hint: "Set x = 7 and y = 3, then follow the tree: 7 > 5 first, then 3 > 5.", proof: '[data-proof="out"]' },
           { kind: "choice", prompt: 'Why does print("Done") always run?', options: ["It is not indented, so it is outside every block", "It is inside the inner if"], answer: 0, explain: 'The last print("Done") is not indented, so it always runs.', hint: "Look at the spaces before the last line of main.py.", proof: ".pyif-run .py-row:last-child" },
           { kind: "choice", prompt: "Which condition does Python check first?", options: ["The outer condition x > 5", "The inner condition y > 5"], answer: 0, explain: "In a nested conditional, Python checks the outer condition first.", hint: "Press Reset, then ▶ until the first True/False chip appears in the log.", proof: '[data-proof="log"]' },
         ]}
@@ -347,9 +350,10 @@ const AND_LOGIN = 'user = input()\npwd = input()\nif user == "admin" and pwd == 
 
 const LOGIN_PREDICT: PredictSpec = {
   question: "Inputs admin and 999. What does the and version print?",
+  context: 'The and version: if user == "admin" and pwd == "1234": print("Login successful"), else: print("Login failed").',
   options: ["Wrong password", "Login failed"],
   answer: 1,
-  explain: "The and version can only say Login failed, without telling which part was wrong.",
+  explain: "pwd == \"1234\" is False, so the whole and condition is False. The and version can only say Login failed, without telling which part was wrong.",
 };
 
 const textCheck = (name: string) => (text: string) => {
@@ -475,7 +479,7 @@ export function LoginDemo() {
         conceptId="py-ns-and"
         revealed={inputs.join("|") !== "admin|999" || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "Inputs guest and 1234. What does the nested version print?", options: ["Unknown user", "Wrong password", "Login failed"], answer: 0, explain: "The outer if checks the username first; guest is not admin.", hint: "Type guest: which door stops it in the nested version?", proof: '[data-proof="nested"]' },
+          { kind: "choice", prompt: "Inputs guest and 1234. What does the nested version print?", context: 'The nested version: if user == "admin": (inside it: if pwd == "1234": print("Login successful"), else: print("Wrong password")). Outer else: print("Unknown user").', options: ["Unknown user", "Wrong password", "Login failed"], answer: 0, explain: "The outer if checks the username first; guest is not admin, so the outer else prints Unknown user.", hint: "Type guest: which door stops it in the nested version?", proof: '[data-proof="nested"]' },
           { kind: "choice", prompt: "What is the advantage of the nested way?", options: ["Specific error messages", "Less code"], answer: 0, explain: "Advantage of nested: specific error messages.", hint: "Try admin / 999 and compare the two messages.", proof: '[data-proof="nested"]' },
           { kind: "choice", prompt: "What is the advantage of the and way?", options: ["Less code and one simple condition", "It says which part was wrong"], answer: 0, explain: "Advantage of and: less code and one simple condition.", hint: "Step through and.py: how many if lines does it have?", proof: '[data-proof="and"]' },
         ]}
@@ -492,6 +496,7 @@ const LEAP = leapSource(undefined);
 
 const LEAP_PREDICT: PredictSpec = {
   question: "1900 is divisible by 4 and by 100. Is it a leap year?",
+  context: "Leap year program: if year % 4 == 0, then if year % 100 == 0, then if year % 400 == 0 → Leap year (else Not a leap year). Divisible by 4 but not by 100 → Leap year. Not divisible by 4 → Not a leap year.",
   options: ["Yes", "No: 1900 % 400 = 300"],
   answer: 1,
   explain: "If it is divisible by 100, it is a leap year only if it is also divisible by 400.",
@@ -618,8 +623,8 @@ export function LeapDemo() {
         conceptId="py-ns-leap"
         revealed={tried.length >= 2 || r.steps.moved}
         items={[
-          { kind: "choice", prompt: "Is 2000 a leap year?", options: ["Yes", "No"], answer: 0, explain: "2000 % 4 = 0, 2000 % 100 = 0 and 2000 % 400 = 0.", hint: "Try 2000 and look at all three remainders.", proof: '[data-proof="checks"]' },
-          { kind: "choice", prompt: "For 2023, how many checks are done?", options: ["One: 2023 % 4 = 3, so the inner checks are skipped", "All three"], answer: 0, explain: "2023 % 4 = 3 (False) → Not a leap year.", hint: "Try 2023: which checks say “not checked”?", proof: '[data-proof="checks"]' },
+          { kind: "choice", prompt: "Is 2000 a leap year?", context: "Leap year program: if year % 4 == 0, then if year % 100 == 0, then if year % 400 == 0 → Leap year (else Not a leap year). Divisible by 4 but not by 100 → Leap year. Not divisible by 4 → Not a leap year.", options: ["Yes", "No"], answer: 0, explain: "2000 % 4 = 0, 2000 % 100 = 0 and 2000 % 400 = 0.", hint: "Try 2000 and look at all three remainders.", proof: '[data-proof="checks"]' },
+          { kind: "choice", prompt: "For 2023, how many checks are done?", context: "Leap year program: if year % 4 == 0, then if year % 100 == 0, then if year % 400 == 0 → Leap year (else Not a leap year). Divisible by 4 but not by 100 → Leap year. Not divisible by 4 → Not a leap year.", options: ["One: 2023 % 4 = 3, so the inner checks are skipped", "All three"], answer: 0, explain: "2023 % 4 = 3 (False) → Not a leap year.", hint: "Try 2023: which checks say “not checked”?", proof: '[data-proof="checks"]' },
           { kind: "choice", prompt: "Which operator tests divisibility?", options: ["%", "//", "/"], answer: 0, explain: "The % operator is used to test divisibility (remainder 0).", hint: "Look at the operator inside every check.", proof: '[data-proof="checks"]' },
         ]}
       />

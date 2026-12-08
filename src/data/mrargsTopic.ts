@@ -74,9 +74,9 @@ export const mrargsTopics: Topic[] = [
       { label: "Interest", text: "calc_interest → 500.0, 1600.0, 1600.0.", conceptId: "mr-arg-interest" },
     ],
     quickCheck: [
-      qc("mrargs-qc1", "def greet(name, msg=\"Hello\"). What does greet(\"Ravi\") print?", ["Hello, Ravi", "Ravi, Hello", "Hello Ravi", "Error"], 0, "msg is left out, so its default \"Hello\" is used."),
+      qc("mrargs-qc1", "def greet(name, msg=\"Hello\"). What does greet(\"Ravi\") print?", ["Hello, Ravi", "Ravi, Hello", "Hello Ravi", "Error"], 0, "msg is left out, so its default \"Hello\" is used: print(\"Hello\" + \",\", \"Ravi\") shows Hello, Ravi.", "def greet(name, msg=\"Hello\"): print(msg + \",\", name)"),
       qc("mrargs-qc2", "Which definition is a SyntaxError?", ["def f(a=1, b):", "def f(b, a=1):", "def f(a, b):", "def f(a=1, b=2):"], 0, "A parameter without a default cannot follow one with a default."),
-      qc("mrargs-qc3", "What does print(calc_interest(10000)) show with rate=5, years=1?", ["500.0", "500", "50000.0", "1600.0"], 0, "10000 × 5 × 1 / 100 = 500.0; / gives a float."),
+      qc("mrargs-qc3", "What does print(calc_interest(10000)) show with rate=5, years=1?", ["500.0", "500", "50000.0", "1600.0"], 0, "10000 × 5 × 1 / 100 = 500.0; / gives a float.", "def calc_interest(principal, rate=5, years=1): return principal * rate * years / 100"),
     ],
     examTip: "For calc_interest, write each call with its output: 500.0, 1600.0 and 1600.0 (with .0, because / gives a float). Each call is 1 mark.",
   },

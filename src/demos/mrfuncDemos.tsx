@@ -66,11 +66,11 @@ export function MrFunctionDemo() {
           <TryOwn label="Second call" value={b} onValue={setB} inputMode="numeric" maxLength={3} check={intCheck(-99, 99, "the number")} examples={[{ value: "9" }, { value: "-3" }]} />
         </div>
       }
-      predict={{ question: "What does print(square(4)) show?", options: ["16", "8", "4", "None"], answer: 0, explain: "return n * n with n = 4 gives 16." }}
+      predict={{ context: "def square(n): return n * n", question: "What does print(square(4)) show?", options: ["16", "8", "4", "None"], answer: 0, explain: "return n * n with n = 4 gives 16." }}
       challenges={[
         { kind: "choice", prompt: "When does the body of square run?", options: ["Only when square(...) is called", "When def is read", "Once, at the start", "Never"], answer: 0, explain: "def only defines the function; each call runs the body." },
         { kind: "choice", prompt: "In def square(n):, what is n?", options: ["A parameter", "A return value", "A keyword", "A global variable"], answer: 0, explain: "Values go into a function through its parameters." },
-        { kind: "choice", prompt: "What does square(-3) return?", options: ["9", "-9", "6", "-6"], answer: 0, explain: "−3 × −3 = 9." },
+        { kind: "choice", context: "def square(n): return n * n", prompt: "What does square(-3) return?", options: ["9", "-9", "6", "-6"], answer: 0, explain: "−3 × −3 = 9." },
       ]}
     />
   );
@@ -121,11 +121,11 @@ export function MrMinMaxDemo() {
       headline={`min_max(${show})`}
       render={(f) => <FnMachine m={f.state} />}
       controls={<TryOwn label="List" value={text} onValue={setText} check={intsCheck({ min: -99, max: 99, maxLen: 6, sample: "4, 9, 1" })} examples={[{ value: "4, 9, 1" }, { value: "12, 7, 25, 3, 18" }]} />}
-      predict={{ question: "What does print(min_max([4, 9, 1])) show?", options: ["(1, 9)", "1 9", "[1, 9]", "(9, 1)"], answer: 0, explain: "The two values come back packed in a tuple, in the order written after return." }}
+      predict={{ context: "def min_max(a): return min(a), max(a)", question: "What does print(min_max([4, 9, 1])) show?", options: ["(1, 9)", "1 9", "[1, 9]", "(9, 1)"], answer: 0, explain: "The two values come back packed in a tuple, in the order written after return." }}
       challenges={[
         { kind: "choice", prompt: "What does return min(a), max(a) actually return?", options: ["One tuple", "Two separate objects", "A list", "Only the first value"], answer: 0, explain: "Python packs the comma-separated values into a tuple." },
         { kind: "choice", prompt: "lo, hi = (1, 9). What is hi?", options: ["9", "1", "(1, 9)", "Error"], answer: 0, explain: "Unpacking goes left to right: lo gets 1, hi gets 9." },
-        { kind: "choice", prompt: "For [12, 7, 25, 3, 18], what does print(lo, hi) show?", options: ["3 25", "(3, 25)", "12 18", "7 25"], answer: 0, explain: "min is 3 and max is 25; print separates them with a space." },
+        { kind: "choice", context: "def min_max(a): return min(a), max(a). The program runs lo, hi = min_max(a) and then print(lo, hi).", prompt: "For [12, 7, 25, 3, 18], what does print(lo, hi) show?", options: ["3 25", "(3, 25)", "12 18", "7 25"], answer: 0, explain: "min is 3 and max is 25; print separates them with a space." },
       ]}
     />
   );
@@ -177,11 +177,11 @@ export function MrMutableArgDemo() {
       isDefault={extra === 4}
       headline="modify(nums)"
       controls={<TryOwn label="Value to append" value={v} onValue={setV} inputMode="numeric" maxLength={3} check={intCheck(-99, 99, "the value")} examples={[{ value: "4", label: "4 (exam)" }, { value: "99" }]} />}
-      predict={{ question: "What does the last line, print(nums), show?", options: ["[1, 2, 3, 4]", "[10, 20]", "[1, 2, 3]", "[10, 20, 4]"], answer: 0, explain: "append changed the shared list; data = [10, 20] only rebound the local name." }}
+      predict={{ context: "def modify(data): data.append(4) → data = [10, 20] → print(data). Main program: nums = [1, 2, 3] → modify(nums) → print(nums).", question: "What does the last line, print(nums), show?", options: ["[1, 2, 3, 4]", "[10, 20]", "[1, 2, 3]", "[10, 20, 4]"], answer: 0, explain: "append changed the shared list; data = [10, 20] only rebound the local name." }}
       challenges={[
-        { kind: "choice", prompt: "Why does data.append(4) change nums?", options: ["data and nums refer to the same list object", "append always changes every list", "Python copies data back into nums", "nums is a global variable"], answer: 0, explain: "A list is passed as a reference to the same object." },
-        { kind: "choice", prompt: "Why does data = [10, 20] NOT change nums?", options: ["It only rebinds the local name data to a new list", "Lists are immutable", "= is not allowed inside functions", "print(data) undoes it"], answer: 0, explain: "Assignment makes data point elsewhere; the old list, which nums still points to, is untouched." },
-        { kind: "choice", prompt: "What does print(data) inside modify show?", options: ["[10, 20]", "[1, 2, 3, 4]", "[1, 2, 3]", "[10, 20, 4]"], answer: 0, explain: "By then data points to the new list [10, 20]." },
+        { kind: "choice", context: "def modify(data): data.append(4) → data = [10, 20] → print(data). Main program: nums = [1, 2, 3] → modify(nums) → print(nums).", prompt: "Why does data.append(4) change nums?", options: ["data and nums refer to the same list object", "append always changes every list", "Python copies data back into nums", "nums is a global variable"], answer: 0, explain: "A list is passed as a reference to the same object." },
+        { kind: "choice", context: "def modify(data): data.append(4) → data = [10, 20] → print(data). Main program: nums = [1, 2, 3] → modify(nums) → print(nums).", prompt: "Why does data = [10, 20] NOT change nums?", options: ["It only rebinds the local name data to a new list", "Lists are immutable", "= is not allowed inside functions", "print(data) undoes it"], answer: 0, explain: "Assignment makes data point elsewhere; the old list, which nums still points to, is untouched." },
+        { kind: "choice", context: "def modify(data): data.append(4) → data = [10, 20] → print(data). Main program: nums = [1, 2, 3] → modify(nums) → print(nums).", prompt: "What does print(data) inside modify show?", options: ["[10, 20]", "[1, 2, 3, 4]", "[1, 2, 3]", "[10, 20, 4]"], answer: 0, explain: "By then data points to the new list [10, 20]." },
       ]}
     />
   );

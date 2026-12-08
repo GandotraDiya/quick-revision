@@ -507,7 +507,7 @@ export function RepeatingDemo() {
               inputMode="numeric"
               examples={[{ value: "45", label: "0.4545…" }, { value: "5", label: "0.555…" }]}
             />
-            <PredictHint spec={{ question: "What happens to the …4545… parts when we subtract 100x − x?", options: ["They cancel out", "They double", "They stay"], answer: 0, explain: "Both lines have exactly the same repeating tail, so subtracting removes it." }} guess={guess} onGuess={setGuess} revealed={steps.moved || block !== "45"} />
+            <PredictHint spec={{ context: "Let x = 0.4545… (the block 45 repeats for ever). Then 100x = 45.4545…", question: "What happens to the …4545… parts when we subtract 100x − x?", options: ["They cancel out", "They double", "They stay"], answer: 0, explain: "100x = 45.4545… and x = 0.4545… have exactly the same repeating tail, so subtracting removes it and leaves 99x = 45." }} guess={guess} onGuess={setGuess} revealed={steps.moved || block !== "45"} />
           </>
         }
         footer={<PromptPanel label="Working" code={lines.slice(0, at + 1).join("\n")} highlights={at >= 4 ? [`x = ${simp}`] : []} />}
@@ -707,7 +707,7 @@ export function PrimeCompositeDemo() {
             ? "Here we test which whole numbers divide 1 exactly: only 1 does."
             : `Here we test which whole numbers divide ${n} with nothing left over: ${facs.length} do (${facs.join(", ")}).`,
       }}
-      predict={{ question: "How many different rectangles can 15 dots make?", options: ["1", "2", "4"], answer: 1, explain: "1 × 15 and 3 × 5, so 15 has four factors: 1, 3, 5, 15." }}
+      predict={{ context: "Arrange 15 dots in a full rectangle of equal rows. A 3 × 5 and a 5 × 3 rectangle count as the same one.", question: "How many different rectangles can 15 dots make?", options: ["1", "2", "4"], answer: 1, explain: "Only 1 × 15 and 3 × 5 work, so 2 rectangles, and 15 has four factors: 1, 3, 5, 15." }}
       challenges={[
         { kind: "choice", prompt: "13 is…", options: ["prime", "composite", "neither"], answer: 0, explain: "13 is prime (factors 1, 13).", hint: "Try the 13 chip. How many rectangles can 13 dots make?", proof: '[data-proof="rects"]' },
         { kind: "choice", prompt: "Why is 1 neither prime nor composite?", options: ["It has only one factor", "It is odd", "It has two factors"], answer: 0, explain: "A prime has exactly two factors; 1 has only one.", hint: "Try the 1 chip and count its factors.", proof: '[data-proof="verdict"]' },

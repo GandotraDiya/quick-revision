@@ -240,7 +240,7 @@ export const dheapsTopics: Topic[] = [
       { label: "Second smallest", text: "Build a min heap, remove the root, heapify: [6, 2, 9, 4] → 4.", conceptId: "daa-h-second" },
     ],
     quickCheck: [
-      qc("dheaps-qc1", "In an array heap, the left child of index i is at:", ["i/2", "2i+1", "2i+2", "i−1"], 1, "With the root at index 0, the children of i are 2i + 1 (left) and 2i + 2 (right), and the parent is (i − 1) / 2."),
+      qc("dheaps-qc1", "In an array heap, the left child of index i is at:", ["i/2", "2i+1", "2i+2", "i−1"], 1, "With the root at index 0, the children of i are 2i + 1 (left) and 2i + 2 (right), and the parent is (i − 1) / 2.", "The heap is stored in an array with the root at index 0."),
       qc("dheaps-qc2", "Building a heap bottom-up from n elements takes:", ["O(n)", "O(n log n)", "O(log n)", "O(n²)"], 0, "Leaves are already heaps, so only internal nodes from n/2 − 1 down to 0 are heapified; the total work is O(n)."),
       qc("dheaps-qc3", "To find the kth largest element efficiently, we keep a:", ["Max heap of size n", "Min heap of size k", "Stack of size k", "Queue of size k"], 1, "It mirrors the kth smallest (a max heap of size k): to keep the k largest, the heap must throw out the smallest, so it is a min heap whose top is the kth largest."),
     ],

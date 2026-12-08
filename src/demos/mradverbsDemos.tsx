@@ -304,7 +304,7 @@ export function MrAdvLyDemo() {
         </>
       }
       challenges={[
-        { kind: "choice", prompt: "quick → ?", options: ["quickly", "quickful", "quick"], answer: 0, explain: "quick → quickly: add -ly to the adjective." },
+        { kind: "choice", prompt: "What is the adverb made from the adjective quick?", options: ["quickly", "quickful", "quick"], answer: 0, explain: "quick → quickly: add -ly to the adjective." },
         { kind: "choice", prompt: "Which word does not change as an adverb?", options: ["hard", "careful", "fluent"], answer: 0, explain: "Some words do not change: fast, hard, late." },
         { kind: "choice", prompt: "lately means…", options: ["recently", "not on time", "very late"], answer: 0, explain: "lately means “recently”: I haven’t seen him lately." },
       ]}

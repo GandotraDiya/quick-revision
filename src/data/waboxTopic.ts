@@ -105,13 +105,15 @@ export const waboxTopics: Topic[] = [
         options: ["200px", "215px", "220px", "230px"],
         answer: 3,
         explanation: "200 + 10 + 10 + 5 + 5 = 230px. Padding and border are added outside the content width.",
+        context: "A box has width: 200px, padding: 10px and border: 5px. The padding and border are on every side (left and right too).",
       },
       {
         id: "wabox-q2",
-        prompt: "border-box with the same numbers. Content width?",
+        prompt: "The same box uses box-sizing: border-box. What is the content width?",
         options: ["200px", "170px", "230px", "180px"],
         answer: 1,
-        explanation: "The total stays 200px. Content width = 200 − 20 − 10 = 170px.",
+        explanation: "With border-box the total stays 200px. Content width = 200 − 20 (padding on both sides) − 10 (border on both sides) = 170px.",
+        context: "A box has width: 200px, padding: 10px and border: 5px. The padding and border are on every side (left and right too).",
       },
       {
         id: "wabox-q3",

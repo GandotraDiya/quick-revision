@@ -189,7 +189,7 @@ export function StaircaseDemo() {
         revealed={steps.moved || !isDefault}
         items={[
           { kind: "choice", prompt: "8 + 16 + … + 120 = 8 × (1 + 2 + … + ?)", options: ["15", "120", "16"], answer: 0, explain: "120 = 8 × 15.", hint: "How many columns does the staircase have?", proof: '[data-proof="stairs"]' },
-          { kind: "choice", prompt: "Why divide 15 × 16 by 2?", options: ["Two staircases make the rectangle", "Every term is even"], answer: 0, explain: "The teal and blue staircases together fill 15 × 16, so one is half.", hint: "Count the colours in the rectangle.", proof: '[data-proof="stairs"]' },
+          { kind: "choice", context: "8 + 16 + … + 120 = 8 × (1 + 2 + … + 15). Draw 1 + 2 + … + 15 as a staircase of squares: column 1 has 1 square, column 2 has 2, up to 15. We use 1 + 2 + … + 15 = 15 × 16 / 2.", prompt: "Why divide 15 × 16 by 2?", options: ["Two staircases make the rectangle", "Every term is even"], answer: 0, explain: "Two copies of the staircase (one turned upside down) fit together into a 15 × 16 rectangle, so one staircase is half of it: 120.", hint: "Count the colours in the rectangle.", proof: '[data-proof="stairs"]' },
           { kind: "choice", prompt: "8 + 16 + … + 120 = ?", options: ["960", "1920", "120"], answer: 0, explain: "8 × 120 = 960.", hint: "Multiply one staircase (120) by 8.", proof: '[data-proof="answer"]' },
         ]}
       />
@@ -319,7 +319,7 @@ export function CountDemo() {
         controls={
           <>
             <TryOwn label="k, from, to" value={v.join(", ")} onValue={(t) => { setV(nums(t)); replay.replay(); }} check={listCheck(3, "7, 100, 300", ([x, y, z]) => (x < 2 || x > 100 ? "Keep k from 2 to 100." : y < 1 || y >= z ? "The range must go up, like 100 to 300." : z / x > 80 ? "That makes too many chips. Use a bigger k or a smaller range." : null))} maxLength={14} examples={[{ value: "7, 100, 300" }, { value: "6, 1, 200" }, { value: "7, 1, 300" }]} />
-            <PredictHint spec={{ question: "⌊300/7⌋ = 42 and ⌊99/7⌋ = 14. Why 99 and not 100?", options: ["To keep 100 itself in the count if it is a multiple", "Because 99 is odd"], answer: 0, explain: "We remove only the multiples below 100." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
+            <PredictHint spec={{ context: "⌊x⌋ means x rounded down to a whole number, so ⌊300/7⌋ counts the multiples of 7 from 1 to 300. To count multiples of 7 from 100 to 300 we work out ⌊300/7⌋ − ⌊99/7⌋.", question: "⌊300/7⌋ = 42 and ⌊99/7⌋ = 14. Why 99 and not 100?", options: ["To keep 100 itself in the count if it is a multiple", "Because 99 is odd"], answer: 0, explain: "We remove only the multiples below 100." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
           </>
         }
         footer={<PromptPanel label="Working" code={lines.join("\n")} highlights={[lines[at]]} />}

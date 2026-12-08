@@ -795,9 +795,10 @@ const checkTickets = (text: string) => (/^\d{1,2}$/.test(text) && Number(text) >
 
 const TICKET_PREDICT: PredictSpec = {
   question: "You change the tickets from 3 to 4. Do you have to work out the new fare yourself?",
+  context: 'The ticket program prints the fare with print("Total Fare:", 3 * 150): 3 tickets at 150 each.',
   options: ["Yes, type 600", "No, Python calculates 4 * 150"],
   answer: 1,
-  explain: "The fare is computed by Python, so only the calculation changes and the fare updates.",
+  explain: "The fare is computed by Python, so only the calculation changes to 4 * 150 and the fare updates to 600 by itself.",
 };
 
 function TicketOutput({ lines, expected }: { lines: string[]; expected: string[] }) {
@@ -984,6 +985,7 @@ export function TicketDemo() {
           {
             kind: "choice",
             prompt: "How many print() statements does the 5-line ticket need?",
+            context: "The bus ticket has 5 lines: CITY BUS TICKET / From: Hyderabad / To: Warangal / Tickets: 3 / Total Fare: 450.",
             options: ["5, one for each line", "1 for the whole ticket"],
             answer: 0,
             explain: "Each print() starts a new line, so we need one statement for each line of the ticket.",

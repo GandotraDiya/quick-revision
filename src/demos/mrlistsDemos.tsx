@@ -63,11 +63,11 @@ export function ListBasicsDemo() {
         </ul>
       )}
       controls={<TryOwn label="Index to change (a[?] = &quot;hello&quot;)" value={k} onValue={setK} inputMode="numeric" maxLength={3} check={(t) => (/^-?\d+$/.test(t.trim()) && Math.abs(Number(t)) <= 9 ? null : "Type a whole number from −9 to 9.")} examples={[{ value: "1", label: "a[1] (exam)" }, { value: "-1", label: "a[-1]" }, { value: "4", label: "a[4]" }]} />}
-      predict={{ question: "What does print(a, len(a)) show?", options: ["[10, 'hello', 3.5, 10] 4", "[10, hello, 3.5, 10] 4", "[10, 'hello', 3.5] 3", "[10, 'hi', 3.5, 10] 4"], answer: 0, explain: "a[1] is replaced by 'hello'; strings keep their quotes inside a list, and there are still 4 items." }}
+      predict={{ context: "a = [10, \"hi\", 3.5, 10], then a[1] = \"hello\" runs.", question: "What does print(a, len(a)) show?", options: ["[10, 'hello', 3.5, 10] 4", "[10, hello, 3.5, 10] 4", "[10, 'hello', 3.5] 3", "[10, 'hi', 3.5, 10] 4"], answer: 0, explain: "a[1] is replaced by 'hello'; strings keep their quotes inside a list, and there are still 4 items." }}
       challenges={[
         { kind: "choice", prompt: "Which property lets a[1] = \"hello\" work?", options: ["Mutable", "Ordered", "Allows duplicates", "Mixed types"], answer: 0, explain: "Mutable means items can be changed after the list is created." },
         { kind: "choice", prompt: "a = [10, \"hi\", 3.5, 10]. What is len(a)?", options: ["4", "3", "5", "2"], answer: 0, explain: "Duplicates count: there are four items." },
-        { kind: "choice", prompt: "What does a[4] = \"hello\" do for this list?", options: ["IndexError: list assignment index out of range", "Adds a fifth item", "Replaces the last item", "Nothing"], answer: 0, explain: "Indexes go from 0 to 3; assigning to a missing index is an error." },
+        { kind: "choice", context: "a = [10, \"hi\", 3.5, 10]", prompt: "What does a[4] = \"hello\" do for this list?", options: ["IndexError: list assignment index out of range", "Adds a fifth item", "Replaces the last item", "Nothing"], answer: 0, explain: "Indexes go from 0 to 3; assigning to a missing index is an error." },
       ]}
     />
   );
@@ -149,11 +149,11 @@ export function ListIndexDemo() {
       isDefault
       headline="a = [10, 20, 30, 40, 50, 60, 70]"
       controls={<IndexProbe />}
-      predict={{ question: "What does print(a[-1], a[-2]) show?", options: ["70 60", "10 20", "60 50", "70 50"], answer: 0, explain: "a[−1] is the last item and a[−2] the second last." }}
+      predict={{ context: "a = [10, 20, 30, 40, 50, 60, 70]", question: "What does print(a[-1], a[-2]) show?", options: ["70 60", "10 20", "60 50", "70 50"], answer: 0, explain: "a[−1] is the last item and a[−2] the second last." }}
       challenges={[
-        { kind: "choice", prompt: "Which index gives the same item as a[-7]?", options: ["a[0]", "a[7]", "a[6]", "a[-0]"], answer: 0, explain: "With 7 items, −7 is the first item, index 0." },
-        { kind: "choice", prompt: "What does print(a[:3], a[4:]) show?", options: ["[10, 20, 30] [50, 60, 70]", "[10, 20, 30, 40] [40, 50, 60, 70]", "[10, 20] [50, 60, 70]", "[10, 20, 30] [40, 50, 60, 70]"], answer: 0, explain: "a[:3] stops before index 3; a[4:] starts at index 4 and runs to the end." },
-        { kind: "choice", prompt: "What does a[7] give for this list?", options: ["IndexError: list index out of range", "70", "None", "10"], answer: 0, explain: "The last positive index is 6." },
+        { kind: "choice", context: "a = [10, 20, 30, 40, 50, 60, 70]", prompt: "Which index gives the same item as a[-7]?", options: ["a[0]", "a[7]", "a[6]", "a[-0]"], answer: 0, explain: "With 7 items, −7 is the first item, index 0." },
+        { kind: "choice", context: "a = [10, 20, 30, 40, 50, 60, 70]", prompt: "What does print(a[:3], a[4:]) show?", options: ["[10, 20, 30] [50, 60, 70]", "[10, 20, 30, 40] [40, 50, 60, 70]", "[10, 20] [50, 60, 70]", "[10, 20, 30] [40, 50, 60, 70]"], answer: 0, explain: "a[:3] stops before index 3; a[4:] starts at index 4 and runs to the end." },
+        { kind: "choice", context: "a = [10, 20, 30, 40, 50, 60, 70]", prompt: "What does a[7] give for this list?", options: ["IndexError: list index out of range", "70", "None", "10"], answer: 0, explain: "The last positive index is 6." },
       ]}
     />
   );
@@ -267,11 +267,11 @@ export function ListSliceDemo() {
           examples={SLICE_CHIPS}
         />
       }
-      predict={{ question: "What does print(a[-2:-6:-2]) show?", options: ["[60, 40]", "[60, 40, 20]", "[20, 40, 60]", "[]"], answer: 0, explain: "Start at index −2 (60), move left 2 at a time, stop before index −6 (20)." }}
+      predict={{ context: "a = [10, 20, 30, 40, 50, 60, 70]", question: "What does print(a[-2:-6:-2]) show?", options: ["[60, 40]", "[60, 40, 20]", "[20, 40, 60]", "[]"], answer: 0, explain: "Start at index −2 (60), move left 2 at a time, stop before index −6 (20)." }}
       challenges={[
-        { kind: "choice", prompt: "What does print(a[-3:]) show?", options: ["[50, 60, 70]", "[60, 70]", "[40, 50, 60, 70]", "[50, 60]"], answer: 0, explain: "From index −3 to the end: the last three items." },
-        { kind: "choice", prompt: "After a[1:3] = [99], what is print(a)?", options: ["[10, 99, 40, 50, 60, 70]", "[10, 99, 99, 40, 50, 60, 70]", "[10, 99, 30, 40, 50, 60, 70]", "[99, 30, 40, 50, 60, 70]"], answer: 0, explain: "20 and 30 (indexes 1 and 2) are replaced by the single item 99, so the list is one item shorter." },
-        { kind: "choice", prompt: "What does print(a[2:-6]) show?", options: ["[]", "[30]", "[30, 20]", "Error"], answer: 0, explain: "Index −6 is index 1, which is left of 2; with a positive step nothing is taken." },
+        { kind: "choice", context: "a = [10, 20, 30, 40, 50, 60, 70]", prompt: "What does print(a[-3:]) show?", options: ["[50, 60, 70]", "[60, 70]", "[40, 50, 60, 70]", "[50, 60]"], answer: 0, explain: "From index −3 to the end: the last three items." },
+        { kind: "choice", context: "a = [10, 20, 30, 40, 50, 60, 70]", prompt: "After a[1:3] = [99], what is print(a)?", options: ["[10, 99, 40, 50, 60, 70]", "[10, 99, 99, 40, 50, 60, 70]", "[10, 99, 30, 40, 50, 60, 70]", "[99, 30, 40, 50, 60, 70]"], answer: 0, explain: "20 and 30 (indexes 1 and 2) are replaced by the single item 99, so the list is one item shorter." },
+        { kind: "choice", context: "a = [10, 20, 30, 40, 50, 60, 70]", prompt: "What does print(a[2:-6]) show?", options: ["[]", "[30]", "[30, 20]", "Error"], answer: 0, explain: "Index −6 is index 1, which is left of 2; with a positive step nothing is taken." },
       ]}
     />
   );

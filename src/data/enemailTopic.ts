@@ -235,7 +235,7 @@ export const enemailTopics: Topic[] = [
       },
       {
         id: "enemail-q3",
-        prompt: "Which sign-off is used in the model emails?",
+        prompt: "Which sign-off is used to close a formal email?",
         options: ["Cheers,", "Yours sincerely,", "Bye,"],
         answer: 1,
         explanation: "Closing and sign-off — a thank-you line, Yours sincerely, name and designation.",

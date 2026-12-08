@@ -67,7 +67,7 @@ export function MrSetBasicsDemo() {
       headline={`set([${items.join(", ")}])`}
       render={(f) => <Incoming drop={f.state} />}
       controls={<TryOwn label="List items" value={text} onValue={setText} check={intsCheck({ min: 0, max: 99, maxLen: 9, sample: "1, 2, 2, 3, 3, 3" })} examples={[{ value: "1, 2, 2, 3, 3, 3", label: "1, 2, 2, 3, 3, 3 (exam)" }, { value: "5, 5, 5, 5" }, { value: "4, 1, 4, 9, 1" }]} />}
-      predict={{ question: "What does print(s, len(s)) show?", options: ["{1, 2, 3} 3", "{1, 2, 2, 3, 3, 3} 6", "[1, 2, 3] 3", "{1, 2, 3} 6"], answer: 0, explain: "Duplicates are kept once, so 3 items remain." }}
+      predict={{ context: "s = set([1, 2, 2, 3, 3, 3])", question: "What does print(s, len(s)) show?", options: ["{1, 2, 3} 3", "{1, 2, 2, 3, 3, 3} 6", "[1, 2, 3] 3", "{1, 2, 3} 6"], answer: 0, explain: "Duplicates are kept once, so 3 items remain." }}
       challenges={[
         { kind: "choice", prompt: "Which makes an empty set?", options: ["set()", "{}", "[]", "()"], answer: 0, explain: "{} makes an empty dictionary." },
         { kind: "choice", prompt: "s = {4, 1, 9}. What does s[0] do?", options: ["TypeError: sets have no index", "Gives 4", "Gives 1", "Gives None"], answer: 0, explain: "Sets are unordered, so there is no index." },
@@ -151,7 +151,7 @@ export function MrSetMethodsDemo() {
           </div>
         </div>
       }
-      predict={{ question: "What does the last line print?", options: ["{2, 3, 4} True False", "{1, 2, 3, 4} True False", "{2, 3, 4, 2} True False", "KeyError: 10"], answer: 0, explain: "add(2) changes nothing, remove(1) deletes 1, and discard(10) does nothing because 10 is missing." }}
+      predict={{ context: "s = {1, 2, 3} → s.add(4) → s.add(2) → s.remove(1) → s.discard(10) → print(s, 3 in s, 9 in s)", question: "What does the last line print?", options: ["{2, 3, 4} True False", "{1, 2, 3, 4} True False", "{2, 3, 4, 2} True False", "KeyError: 10"], answer: 0, explain: "add(2) changes nothing, remove(1) deletes 1, and discard(10) does nothing because 10 is missing." }}
       challenges={[
         { kind: "choice", prompt: "s = {1, 2}. What does s.remove(5) do?", options: ["KeyError: 5", "Nothing", "Removes 2", "Adds 5"], answer: 0, explain: "remove needs the item to be there." },
         { kind: "choice", prompt: "s = {1, 2}. What is s after s.add(1)?", options: ["{1, 2}", "{1, 1, 2}", "{2}", "Error"], answer: 0, explain: "1 is already in the set, so nothing changes." },

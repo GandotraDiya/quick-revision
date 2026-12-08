@@ -356,9 +356,9 @@ export function MrArtTripDemo() {
       end={{ who: "arjun", great: "Sound, mention, movement — the passage is easy now!", keep: "Check the sound, the mention and the movement for each blank. Try the trip below." }}
       extra={<TripWalk />}
       challenges={[
-        { kind: "choice", prompt: "Blank (4): At the top, there was ___ beautiful garden.", options: ["a", "an", "the"], answer: 0, explain: "first mention of the garden, and “beautiful” begins with a consonant sound." },
-        { kind: "choice", prompt: "Blank (7): We sat ___ a large banyan tree.", options: ["under", "between", "onto"], answer: 0, explain: "under = below the tree." },
-        { kind: "choice", prompt: "Blank (2): We walked ___ a narrow bridge.", options: ["across", "among", "above"], answer: 0, explain: "across = from one side of the bridge to the other." },
+        { kind: "choice", prompt: "Blank (4): At the top, there was ___ beautiful garden.", context: "From a passage about a school trip: “Last weekend, we visited an old fort near our town. We walked (2) ___ a narrow bridge and climbed up the hill. At the top, there was (4) ___ beautiful garden full of colourful flowers. … We sat (7) ___ a large banyan tree and had our lunch.”", options: ["a", "an", "the"], answer: 0, explain: "The garden is mentioned here for the first time, and “beautiful” begins with a consonant sound, so a." },
+        { kind: "choice", prompt: "Blank (7): We sat ___ a large banyan tree.", context: "From a passage about a school trip: “Last weekend, we visited an old fort near our town. We walked (2) ___ a narrow bridge and climbed up the hill. At the top, there was (4) ___ beautiful garden full of colourful flowers. … We sat (7) ___ a large banyan tree and had our lunch.”", options: ["under", "between", "onto"], answer: 0, explain: "under = below the tree." },
+        { kind: "choice", prompt: "Blank (2): We walked ___ a narrow bridge.", context: "From a passage about a school trip: “Last weekend, we visited an old fort near our town. We walked (2) ___ a narrow bridge and climbed up the hill. At the top, there was (4) ___ beautiful garden full of colourful flowers. … We sat (7) ___ a large banyan tree and had our lunch.”", options: ["across", "among", "above"], answer: 0, explain: "across = from one side of the bridge to the other." },
       ]}
     />
   );

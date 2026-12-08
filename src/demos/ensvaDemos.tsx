@@ -568,9 +568,9 @@ export function PluralDemo() {
       script={PLURAL_SCRIPT}
       end={{ who: "kiran", great: "Newsletter ready — every verb and pronoun changed with the subject!", keep: "Change the subject, then every linked verb and pronoun. Try the practice." }}
       challenges={[
-        { kind: "choice", prompt: "has becomes…", options: ["have", "haves", "had"], answer: 0, explain: "has becomes have." },
-        { kind: "choice", prompt: "his becomes…", options: ["their", "theirs", "they"], answer: 0, explain: "he → they, his → their." },
-        { kind: "choice", prompt: "Plural present-tense verbs…", options: ["lose the -s/-es ending", "add -s"], answer: 0, explain: "Singular present-tense verbs ending in -s/-es lose the ending." },
+        { kind: "choice", context: "A paragraph is rewritten by changing the subject “The student” to “The students”. Every verb and pronoun linked to it must change too.", prompt: "has becomes…", options: ["have", "haves", "had"], answer: 0, explain: "With the plural subject The students, has becomes have." },
+        { kind: "choice", context: "A paragraph is rewritten by changing the subject “The student” to “The students”. Every verb and pronoun linked to it must change too.", prompt: "his becomes…", options: ["their", "theirs", "they"], answer: 0, explain: "For many students, he → they and his → their." },
+        { kind: "choice", context: "A paragraph is rewritten by changing the subject “The student” to “The students”. Every verb and pronoun linked to it must change too.", prompt: "Plural present-tense verbs…", options: ["lose the -s/-es ending", "add -s"], answer: 0, explain: "Singular present-tense verbs ending in -s/-es lose the ending." },
       ]}
     />
   );

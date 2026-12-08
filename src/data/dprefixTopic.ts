@@ -231,9 +231,9 @@ export const dprefixTopics: Topic[] = [
       { label: "In place", text: "Duplicates: slow/fast, return slow + 1. Reverse: swap a[l], a[r] until l meets r.", conceptId: "daa-p-inplace" },
     ],
     quickCheck: [
-      qc("dprefix-qc1", "Using prefix = [2, 5, 9, 14], Sum(1, 3) equals:", ["14", "12", "9", "7"], 1, "Sum(1, 3) = prefix[3] − prefix[0] = 14 − 2 = 12."),
+      qc("dprefix-qc1", "Using prefix = [2, 5, 9, 14], Sum(1, 3) equals:", ["14", "12", "9", "7"], 1, "Sum(1, 3) = prefix[3] − prefix[0] = 14 − 2 = 12.", "Sum(l, r) means arr[l] + arr[l+1] + … + arr[r]. Indexes start at 0."),
       qc("dprefix-qc2", "The sliding window technique on fixed size k gives a time complexity of:", ["O(n·k)", "O(n)", "O(k)", "O(n²)"], 1, "Each slide only adds the new element and removes the old one, so one pass over the array is O(n). Re-adding k elements every time is the O(n·k) brute force."),
-      qc("dprefix-qc3", "In the two-pointer pair-sum method, if a[l] + a[r] < S, we:", ["Decrease r", "Increase l", "Stop", "Swap a[l] and a[r]"], 1, "The sum is too small. In a sorted array, moving the left pointer right picks a larger a[l], so the sum increases."),
+      qc("dprefix-qc3", "In the two-pointer pair-sum method, if a[l] + a[r] < S, we:", ["Decrease r", "Increase l", "Stop", "Swap a[l] and a[r]"], 1, "The sum is too small. In a sorted array, moving the left pointer right picks a larger a[l], so the sum increases.", "Two-pointer pair sum: the array a is sorted, l starts at the left end, r starts at the right end, and we look for a[l] + a[r] = S."),
     ],
   },
 ];

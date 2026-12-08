@@ -49,6 +49,7 @@ type ArticleKey = keyof typeof ARTICLES;
 type AudienceKey = "first-year student" | "teacher";
 
 const TEMPLATE_PREDICT: PredictSpec = {
+  context: "Template: \"Summarise {{ARTICLE}} in {{NUMBER}} bullet points for a {{AUDIENCE}}.\" The words in {{ }} are placeholders, filled in each time; the rest is fixed.",
   question: "You change only {{AUDIENCE}} from a student to a teacher. What changes?",
   options: ["The whole task", "Only the style for that reader; the fixed instructions stay the same"],
   answer: 1,
@@ -347,6 +348,7 @@ const V0_SUMMARY =
   "The college administration has announced that, with effect from the forthcoming examination period, the central library shall extend its operating hours until midnight on all working days. This decision follows repeated representations from students and faculty members and is expected to facilitate improved academic preparation. Students are requested to adhere strictly to all existing library regulations during the extended hours…";
 
 const ITER_PREDICT: PredictSpec = {
+  context: "Arjun writes for his college newsletter. He asks an AI: \"Summarise this news article\" (about the library staying open till midnight in exams). He wants a short, friendly summary for first-year students.",
   question: "The first summary is too long and too formal. What should Arjun do?",
   options: ["Give up on the AI", "Change the prompt and try again", "Send exactly the same prompt again"],
   answer: 1,
@@ -428,6 +430,7 @@ export function IterationDemo() {
         items={[
           {
             kind: "choice",
+            context: "Arjun writes for his college newsletter. He asks an AI: \"Summarise this news article\" (about the library staying open till midnight in exams). He wants a short, friendly summary for first-year students.",
             prompt: "The summary is too long. Which change fixes this problem: persona, parameter or example?",
             options: ["A parameter, such as a 60-word limit", "None; send it again"],
             answer: 0,
@@ -435,10 +438,11 @@ export function IterationDemo() {
           },
           {
             kind: "choice",
+            context: "Arjun writes for his college newsletter. He asks an AI: \"Summarise this news article\" (about the library staying open till midnight in exams). He wants a short, friendly summary for first-year students.",
             prompt: "Pasting one short sample summary in the wanted style is…",
             options: ["Adding an example", "Changing the persona"],
             answer: 0,
-            explain: "Way 2 adds an example so the AI copies its format and tone.",
+            explain: "A sample summary is an example: the AI copies its format and tone. Changing the persona would mean changing who the AI acts as.",
           },
           {
             kind: "choice",
@@ -675,6 +679,7 @@ const cut = (text: string, limit: number) => {
 };
 
 const PARAMS_PREDICT: PredictSpec = {
+  context: "A summary template on rainwater harvesting has three settings. Quick revision: 3 points, for a school student, about 12 words each. Expert brief: 8 points, for a subject expert, about 25 words each.",
   question: "You switch from Quick revision to Expert brief. What happens to the output?",
   options: ["More, longer and more technical points", "Fewer, shorter points", "Nothing changes"],
   answer: 0,
@@ -786,6 +791,7 @@ const MCQ_STAGES = [
 ];
 
 const MCQ_PREDICT: PredictSpec = {
+  context: "A teacher uses the template \"Create {{NUMBER}} MCQs on {{TOPIC}}\" to make quiz questions. The layout of the questions and options comes out different every time.",
   question: "Which change will stop the MCQ format changing every time?",
   options: ["Adding a persona", "Adding an example MCQ in the exact format", "Adding {{NUMBER}}"],
   answer: 1,
@@ -842,6 +848,7 @@ export function McqIterateDemo() {
         items={[
           {
             kind: "choice",
+            context: "A teacher's template \"Create {{NUMBER}} MCQs on {{TOPIC}}\" had three problems: the questions were too easy, they had no answers, and the format changed every time. The teacher fixed one problem per iteration.",
             prompt: "The MCQs have no answers. Which change fixes this: persona, parameter or example?",
             options: ["Parameter", "Persona", "Example"],
             answer: 0,
@@ -849,6 +856,7 @@ export function McqIterateDemo() {
           },
           {
             kind: "choice",
+            context: "A teacher's template \"Create {{NUMBER}} MCQs on {{TOPIC}}\" had three problems: the questions were too easy, they had no answers, and the format changed every time. The teacher fixed one problem per iteration.",
             prompt: "The questions are too easy. Which fix was used?",
             options: ["Persona + {{DIFFICULTY}} and {{LEVEL}}", "Removing the topic"],
             answer: 0,
@@ -856,6 +864,7 @@ export function McqIterateDemo() {
           },
           {
             kind: "choice",
+            context: "A teacher's template \"Create {{NUMBER}} MCQs on {{TOPIC}}\" had three problems: the questions were too easy, they had no answers, and the format changed every time. The teacher fixed one problem per iteration.",
             prompt: "After the three iterations, what should the teacher do?",
             options: ["Test with two topics, check the result, then save the final version", "Use it without testing"],
             answer: 0,

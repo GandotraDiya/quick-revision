@@ -348,11 +348,11 @@ export function InsertDemo() {
       ops={["begin", "after"]}
       title="Insertion: the new node drops in, arrows redirect"
       caption="The new node is built above the list. Its next pointer is set first, so the rest of the list is never cut off; then the arrow into it (head, or cur.next) is redirected. At the beginning no walk is needed, so it is O(1); after position p, cur must walk there first, so it is O(p)."
-      predict={{ question: "Insert 25 after position 2 in 10 → 20 → 30. Which pointer is set first?", options: ["newNode.next = cur.next (25 → 30)", "cur.next = newNode (20 → 25)"], answer: 0, explain: "If 20.next changed first, the link to 30 would be lost. So 25.next = 30, then 20.next = 25." }}
+      predict={{ question: "Insert 25 after position 2 in 10 → 20 → 30. Which pointer is set first?", context: "Positions start at 1. cur points to the node at position 2 (20), and newNode is the new node holding 25.", options: ["newNode.next = cur.next (25 → 30)", "cur.next = newNode (20 → 25)"], answer: 0, explain: "If 20.next changed first, the link to 30 would be lost. So 25.next = 30, then 20.next = 25." }}
       challenges={[
         { kind: "choice", prompt: "Inserting a node at the beginning of a singly linked list is…", options: ["O(1)", "O(n)", "O(log n)"], answer: 0, explain: "Only two pointers change (newNode.next = head; head = newNode). O(n) is inserting at the end without a tail pointer.", hint: "Count the steps of Insert at beginning.", proof: '[data-proof="code"]' },
-        { kind: "choice", prompt: "Insert 25 after position 2 in 10 → 20 → 30. Result?", options: ["10 → 20 → 25 → 30", "10 → 25 → 20 → 30", "25 → 10 → 20 → 30"], answer: 0, explain: "cur = 20; 25.next = 30; 20.next = 25.", hint: "Choose Insert after p and play it.", proof: '[data-proof="answer"]' },
-        { kind: "choice", prompt: "Insert after p = 5 in 10 → 20 → 30. What happens?", options: ["\"Invalid position\"", "25 goes at the end", "25 goes at the front"], answer: 0, explain: "cur walks past the last node to NULL, so the algorithm prints Invalid position.", hint: "Type 5 as p.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Insert 25 after position 2 in 10 → 20 → 30. Result?", context: "Positions in the list start at 1. The value to insert is 25.", options: ["10 → 20 → 25 → 30", "10 → 25 → 20 → 30", "25 → 10 → 20 → 30"], answer: 0, explain: "cur = 20; 25.next = 30; 20.next = 25.", hint: "Choose Insert after p and play it.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Insert after p = 5 in 10 → 20 → 30. What happens?", context: "Positions in the list start at 1. The value to insert is 25.", options: ["\"Invalid position\"", "25 goes at the end", "25 goes at the front"], answer: 0, explain: "cur walks past the last node to NULL, so the algorithm prints Invalid position.", hint: "Type 5 as p.", proof: '[data-proof="answer"]' },
       ]}
     />
   );
@@ -365,11 +365,11 @@ export function DeleteDemo() {
       ops={["delp", "dellast"]}
       title="Deletion: link past the node, and it fades away"
       caption="prev (or cur) walks to the node just before the one to remove, because that node owns the only arrow into it and a singly linked list cannot step backwards. Its arrow is redirected past that node (↷), the removed node turns red, and on the next step it is gone."
-      predict={{ question: "Delete position 3 from 10 → 20 → 30 → 40. Where does prev stop?", options: ["At 20", "At 30", "At 10"], answer: 0, explain: "prev stops one node before position 3, at 20; then 20.next = 40." }}
+      predict={{ question: "Delete position 3 from 10 → 20 → 30 → 40. Where does prev stop?", context: "Positions start at 1. The code walks a pointer prev from head, then removes a node with prev.next = prev.next.next.", options: ["At 20", "At 30", "At 10"], answer: 0, explain: "prev stops one node before position 3, at 20; then 20.next = 40." }}
       challenges={[
-        { kind: "choice", prompt: "Delete p = 3 from 10 → 20 → 30 → 40. Result?", options: ["10 → 20 → 40", "10 → 30 → 40", "10 → 20 → 30"], answer: 0, explain: "prev stops at 20; 20.next = 40.", hint: "Play Delete at p to the end.", proof: '[data-proof="answer"]' },
-        { kind: "choice", prompt: "Delete the last node of 5 → 10 → 15: where does cur stop?", options: ["At 10, because 10.next.next is NULL", "At 15", "At 5"], answer: 0, explain: "The loop runs while cur.next.next != NULL, so cur stops at the second-last node, 10.", hint: "Choose Delete last and step through.", proof: '[data-proof="list"]' },
-        { kind: "choice", prompt: "Why is p = 1 a special case?", options: ["It changes the head", "It needs a loop", "It is not allowed"], answer: 0, explain: "Deleting means changing the arrow into the node. For position 1 that arrow is head itself, because there is no node before it, so head = head.next.", hint: "Type 1 as p in Delete at p and read the Why line.", proof: '[data-proof="code"]' },
+        { kind: "choice", prompt: "Delete p = 3 from 10 → 20 → 30 → 40. Result?", context: "Positions in the list start at 1.", options: ["10 → 20 → 40", "10 → 30 → 40", "10 → 20 → 30"], answer: 0, explain: "prev stops at 20; 20.next = 40.", hint: "Play Delete at p to the end.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Delete the last node of 5 → 10 → 15: where does cur stop?", context: "To delete the last node, the code walks cur from head with: while cur.next.next != NULL: cur = cur.next.", options: ["At 10, because 10.next.next is NULL", "At 15", "At 5"], answer: 0, explain: "The loop runs while cur.next.next != NULL, so cur stops at the second-last node, 10.", hint: "Choose Delete last and step through.", proof: '[data-proof="list"]' },
+        { kind: "choice", prompt: "When deleting the node at position p (positions start at 1), why is p = 1 a special case?", options: ["It changes the head", "It needs a loop", "It is not allowed"], answer: 0, explain: "Deleting means changing the arrow into the node. For position 1 that arrow is head itself, because there is no node before it, so head = head.next.", hint: "Type 1 as p in Delete at p and read the Why line.", proof: '[data-proof="code"]' },
       ]}
     />
   );
@@ -505,11 +505,11 @@ export function TraverseDemo() {
           {mode !== "print" ? <TryOwn label="Value x (0 to 99)" value={String(x)} onValue={(t) => setX(Number(t))} check={numCheck(0, 99, "x")} maxLength={2} inputMode="numeric" examples={mode === "search" ? [{ value: "6", label: "x = 6" }, { value: "9", label: "x = 9" }] : [{ value: "4", label: "x = 4" }]} /> : null}
         </>
       }
-      predict={{ question: "Search 8 → 3 → 6 → 2 for x = 6. What is returned?", options: ["3", "2", "6"], answer: 0, explain: "Positions are 1-based: 8 is 1, 3 is 2, 6 is 3." }}
+      predict={{ question: "Search 8 → 3 → 6 → 2 for x = 6. What is returned?", context: "Search walks the list from head and returns the position of the first node holding x. Positions start at 1.", options: ["3", "2", "6"], answer: 0, explain: "Positions are 1-based: 8 is 1, 3 is 2, 6 is 3." }}
       challenges={[
-        { kind: "choice", prompt: "Search 8 → 3 → 6 → 2 for x = 9. Returns…", options: ["−1", "4", "0"], answer: 0, explain: "cur reaches NULL without finding 9, so it returns −1.", hint: "Pick the x = 9 chip.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Search 8 → 3 → 6 → 2 for x = 9. Returns…", context: "Search walks the list from head and returns the position of the first node holding x. Positions start at 1. If x is not in the list, it returns −1.", options: ["−1", "4", "0"], answer: 0, explain: "cur reaches NULL without finding 9, so it returns −1.", hint: "Pick the x = 9 chip.", proof: '[data-proof="answer"]' },
         { kind: "choice", prompt: "Count x = 4 in 4 → 7 → 4 → 1 → 4. Returns…", options: ["3", "2", "5"], answer: 0, explain: "Nodes 4 (count 1), 7, 4 (count 2), 1, 4 (count 3).", hint: "Switch to Count x.", proof: '[data-proof="list"]' },
-        { kind: "choice", prompt: "printReverse on 1 → 2 → 3 prints… and the list becomes…", options: ["3 2 1, and the list stays 1 → 2 → 3", "3 2 1, and the list becomes 3 → 2 → 1", "1 2 3, unchanged"], answer: 0, explain: "It prints on the way back from NULL; the call stack remembers the nodes, so no link changes.", hint: "Switch to Print in reverse and watch the call stack.", proof: '[data-proof="output"]' },
+        { kind: "choice", prompt: "printReverse on 1 → 2 → 3 prints… and the list becomes…", context: "printReverse(node): if node is NULL, return; otherwise call printReverse(node.next), then print node.data.", options: ["3 2 1, and the list stays 1 → 2 → 3", "3 2 1, and the list becomes 3 → 2 → 1", "1 2 3, unchanged"], answer: 0, explain: "It prints on the way back from NULL; the call stack remembers the nodes, so no link changes.", hint: "Switch to Print in reverse and watch the call stack.", proof: '[data-proof="output"]' },
       ]}
     />
   );
@@ -585,10 +585,10 @@ export function ReverseDemo() {
         );
       }}
       controls={<TryOwn label="Your list (2 to 8 values, 0 to 99)" value={list.join(", ")} onValue={(t) => setList(toNums(t))} check={listCheck({ ...listLimits, minLen: 2, sample: "1, 2, 3" })} examples={[{ value: "1, 2, 3" }, { value: "10, 20, 30, 40" }]} />}
-      predict={{ question: "Why is nxt = cur.next saved before cur.next = prev?", options: ["Otherwise the rest of the list is lost", "To count the nodes", "It is not needed"], answer: 0, explain: "Once cur.next points back, the only way to reach the next node is the saved nxt." }}
+      predict={{ question: "Why is nxt = cur.next saved before cur.next = prev?", context: "Iterative reversal: prev = NULL, cur = head. While cur != NULL: nxt = cur.next; cur.next = prev; prev = cur; cur = nxt.", options: ["Otherwise the rest of the list is lost", "To count the nodes", "It is not needed"], answer: 0, explain: "Once cur.next points back, the only way to reach the next node is the saved nxt." }}
       challenges={[
         { kind: "choice", prompt: "Reversing 1 → 2 → 3 gives…", options: ["3 → 2 → 1, head = 3", "1 → 2 → 3, head = 3", "3 → 2 → 1, head = 1"], answer: 0, explain: "After the loop 3 → 2 → 1 and head = prev = 3.", hint: "Play to the last step.", proof: '[data-proof="answer"]' },
-        { kind: "choice", prompt: "When the loop ends, which pointer is the new head?", options: ["prev", "cur", "nxt"], answer: 0, explain: "cur is NULL at the end; prev is the last node visited, the new first node.", hint: "Look at the code's last line.", proof: '[data-proof="code"]' },
+        { kind: "choice", prompt: "When the loop ends, which pointer is the new head?", context: "Iterative reversal: prev = NULL, cur = head. While cur != NULL: nxt = cur.next; cur.next = prev; prev = cur; cur = nxt.", options: ["prev", "cur", "nxt"], answer: 0, explain: "cur is NULL at the end; prev is the last node visited, the new first node.", hint: "Look at the code's last line.", proof: '[data-proof="code"]' },
         { kind: "choice", prompt: "Extra space used by iterative reversal?", options: ["O(1)", "O(n)"], answer: 0, explain: "Only three pointers (prev, cur, nxt), whatever the length.", hint: "Count the variables in the table.", proof: '[data-proof="vars"]' },
       ]}
     />
@@ -697,11 +697,11 @@ export function SlowFastDemo() {
           <TryOwn label="Your list (2 to 8 values, 0 to 99)" value={list.join(", ")} onValue={(t) => setList(toNums(t))} check={listCheck({ ...listLimits, minLen: 2, sample: "1, 2, 3, 4, 5" })} examples={mode === "middle" ? [{ value: "1, 2, 3, 4, 5" }, { value: "1, 2, 3, 4" }] : [{ value: "1, 2, 3, 4" }]} />
         </>
       }
-      predict={{ question: "1 → 2 → 3 → 4 → back to 2. Where do slow and fast meet?", options: ["At 4", "At 2", "They never meet"], answer: 0, explain: "slow 2, 3, 4 and fast 3, 2, 4 → they meet at 4." }}
+      predict={{ question: "1 → 2 → 3 → 4 → back to 2. Where do slow and fast meet?", context: "Floyd’s cycle check: slow and fast both start at head (1). Each step, slow moves 1 node and fast moves 2 nodes.", options: ["At 4", "At 2", "They never meet"], answer: 0, explain: "slow 2, 3, 4 and fast 3, 2, 4 → they meet at 4." }}
       challenges={[
-        { kind: "choice", prompt: "Middle of 1 → 2 → 3 → 4 → 5?", options: ["3", "2", "4"], answer: 0, explain: "slow 1, 2, 3 while fast 1, 3, 5 → middle = 3.", hint: "Read the slow trail.", proof: '[data-proof="trail"]' },
-        { kind: "choice", prompt: "Middle of the even list 1 → 2 → 3 → 4?", options: ["3 (the second middle)", "2", "2.5"], answer: 0, explain: "fast becomes NULL after slow reaches 3, so it returns 3.", hint: "Try the 1, 2, 3, 4 chip in Middle node.", proof: '[data-proof="answer"]' },
-        { kind: "choice", prompt: "With no cycle, how does Floyd's method stop?", options: ["fast reaches NULL first", "slow reaches NULL first", "It never stops"], answer: 0, explain: "fast moves two at a time, so it hits the end first and the method returns false.", hint: "Set the last node to NULL in Cycle check.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "Middle of 1 → 2 → 3 → 4 → 5?", context: "Middle node: slow and fast start at head. While fast != NULL and fast.next != NULL, slow moves 1 node and fast moves 2. Then slow is returned.", options: ["3", "2", "4"], answer: 0, explain: "slow 1, 2, 3 while fast 1, 3, 5 → middle = 3.", hint: "Read the slow trail.", proof: '[data-proof="trail"]' },
+        { kind: "choice", prompt: "Middle of the even list 1 → 2 → 3 → 4?", context: "Middle node: slow and fast start at head. While fast != NULL and fast.next != NULL, slow moves 1 node and fast moves 2. Then slow is returned.", options: ["3 (the second middle)", "2", "2.5"], answer: 0, explain: "fast becomes NULL after slow reaches 3, so it returns 3.", hint: "Try the 1, 2, 3, 4 chip in Middle node.", proof: '[data-proof="answer"]' },
+        { kind: "choice", prompt: "With no cycle, how does Floyd's method stop?", context: "Floyd’s method checks a linked list for a cycle: each step, slow moves 1 node and fast moves 2; if they meet, there is a cycle.", options: ["fast reaches NULL first", "slow reaches NULL first", "It never stops"], answer: 0, explain: "fast moves two at a time, so it hits the end first and the method returns false.", hint: "Set the last node to NULL in Cycle check.", proof: '[data-proof="answer"]' },
       ]}
     />
   );
@@ -783,11 +783,11 @@ export function MergeDemo() {
           <TryOwn label="l2, sorted (1 to 8 values)" value={b.join(", ")} onValue={(t) => setB(toNums(t))} check={listCheck({ ...listLimits, minLen: 1, sample: "3, 4, 7, 9", sorted: true })} examples={[{ value: "3, 4, 7, 9" }]} />
         </>
       }
-      predict={{ question: "l1 = 1 → 3 → 5 → 7, l2 = 3 → 4 → 7 → 9. First step compares 1 and 3. What moves?", options: ["l1 (1 is smaller)", "l2", "Both"], answer: 0, explain: "1 < 3, so 1 cannot be common: l1 = l1.next." }}
+      predict={{ question: "l1 = 1 → 3 → 5 → 7, l2 = 3 → 4 → 7 → 9. First step compares 1 and 3. What moves?", context: "Both lists are sorted. To find their common elements, l1 and l2 walk the two lists and the values at l1 and l2 are compared at each step.", options: ["l1 (1 is smaller)", "l2", "Both"], answer: 0, explain: "1 < 3, so 1 cannot be common: l1 = l1.next." }}
       challenges={[
         { kind: "choice", prompt: "Common elements of 1 → 3 → 5 → 7 and 3 → 4 → 7 → 9?", options: ["3 → 7", "3 → 4 → 7", "1 → 3 → 5 → 7 → 9"], answer: 0, explain: "Only 3 and 7 are in both lists.", hint: "Play to the end and read the result list.", proof: '[data-proof="result"]' },
-        { kind: "choice", prompt: "Why start the result with a dummy node?", options: ["To avoid a special case for the first result node", "To save memory", "To sort the lists"], answer: 0, explain: "tail starts at the dummy, so every result node, even the first, is attached with tail.next.", hint: "Look at the D box.", proof: '[data-proof="result"]' },
-        { kind: "choice", prompt: "What does the algorithm return?", options: ["dummy.next", "dummy", "tail"], answer: 0, explain: "The dummy is only a placeholder; the real result starts after it.", hint: "Read the last line of the code.", proof: '[data-proof="code"]' },
+        { kind: "choice", prompt: "Why start the result with a dummy node?", context: "Common elements of two sorted lists are copied into a new result list. It starts with a spare dummy node, and tail always points to its last node.", options: ["To avoid a special case for the first result node", "To save memory", "To sort the lists"], answer: 0, explain: "tail starts at the dummy, so every result node, even the first, is attached with tail.next.", hint: "Look at the D box.", proof: '[data-proof="result"]' },
+        { kind: "choice", prompt: "What does the algorithm return?", context: "Common elements of two sorted lists are copied into a new result list. It starts with a spare dummy node, and tail always points to its last node.", options: ["dummy.next", "dummy", "tail"], answer: 0, explain: "The dummy is only a placeholder; the real result starts after it.", hint: "Read the last line of the code.", proof: '[data-proof="code"]' },
       ]}
     />
   );

@@ -126,7 +126,7 @@ export const mrqwordsTopics: Topic[] = [
     quickCheck: [
       qc("mrqwords-qc1", "Which question word asks about duration?", ["How long", "When", "What time"], 0, "How long asks about duration: How long does the journey take?"),
       qc("mrqwords-qc2", "Choose the correct question.", ["Where does the Route 1 bus depart from?", "Where the bus departs?", "Where does the Route 1 bus departs from?"], 0, "Question word + do/does + subject + base verb?"),
-      qc("mrqwords-qc3", "How long does the Kompally bus take to reach college?", ["50 minutes", "1 hour 20 minutes", "8:20 a.m."], 0, "It departs at 7:30 a.m. and arrives at 8:20 a.m., so the journey takes 50 minutes."),
+      qc("mrqwords-qc3", "How long does the Kompally bus take to reach college?", ["50 minutes", "1 hour 20 minutes", "8:20 a.m."], 0, "The Kompally bus departs at 7:30 a.m. and arrives at 8:20 a.m., so the journey takes 50 minutes.", "College bus timetable: Route 1 – Secunderabad: departs 7:15 a.m., arrives at college 8:30 a.m. Route 2 – Kompally: departs 7:30 a.m., arrives 8:20 a.m. Route 3 – Uppal: departs 7:00 a.m., arrives 8:35 a.m."),
     ],
     examTip: "In the timetable question, ½ mark is for the question and ½ for the answer. Use five different question words, and after does put the base verb (does … depart, not departs).",
   },

@@ -175,7 +175,7 @@ export function CycleFourDemo() {
       challenges={[
         { kind: "choice", prompt: "What is the units digit of 7³⁹?", options: ["3", "7", "1", "9"], answer: 0, explain: "39 ÷ 4 leaves remainder 3, so the 3rd term of 7, 9, 3, 1: 3.", hint: "Where does the pointer stop on the 7-clock?", proof: '[data-proof="clock"]' },
         { kind: "choice", prompt: "8⁵⁵: 55 ÷ 4 leaves remainder 3. The units digit is…", options: ["2", "4", "6", "8"], answer: 0, explain: "Cycle of 8: 8, 4, 2, 6. The 3rd term is 2.", hint: "Try the 8⁵⁵ chip and read the 3rd position.", proof: '[data-proof="division"]' },
-        { kind: "choice", prompt: "If the exponent ÷ 4 leaves remainder 0, use…", options: ["the 4th (last) term", "the 1st term", "the digit 0"], answer: 0, explain: "Remainder 0 means the 4th term.", hint: "Try 7^4: the pointer goes all the way round.", proof: '[data-proof="clock"]' },
+        { kind: "choice", context: "For 2, 3, 7 and 8, the units digits of their powers repeat in a cycle of 4 terms (for 7: 7, 9, 3, 1). We divide the exponent (the power) by 4 and use the remainder to pick a term.", prompt: "If the exponent ÷ 4 leaves remainder 0, use…", options: ["the 4th (last) term", "the 1st term", "the digit 0"], answer: 0, explain: "Remainder 0 means the exponent is a full number of cycles, so use the 4th term (for 7⁴: 1).", hint: "Try 7^4: the pointer goes all the way round.", proof: '[data-proof="clock"]' },
       ]}
     />
   );
@@ -429,11 +429,11 @@ export function SumDemo() {
       examples={["23^37 + 64^28 + 85^19", "2^61 × 3^42 × 7^23", "17^4 × 23^5 × 9^7"]}
       title="Sum builder: 23³⁷ + 64²⁸ + 85¹⁹"
       caption="Each term reduces to its units digit using its cycle. Then the digits are added, and only the last digit is kept."
-      predict={{ question: "The units digits are 3, 6 and 5. The units digit of the sum is…", options: ["4", "14", "5"], answer: 0, explain: "3 + 6 + 5 = 14, and only the last digit 4 is kept." }}
+      predict={{ context: "We want the units digit of 23³⁷ + 64²⁸ + 85¹⁹.", question: "The units digits are 3, 6 and 5. The units digit of the sum is…", options: ["4", "14", "5"], answer: 0, explain: "3 + 6 + 5 = 14, and only the last digit 4 is kept." }}
       challenges={[
-        { kind: "choice", prompt: "64²⁸ depends only on 4²⁸. Its units digit is…", options: ["6", "4", "8"], answer: 0, explain: "Cycle of 4: 4, 6. An even power gives 6.", hint: "Is 28 odd or even?", proof: '[data-proof="term-1"]' },
-        { kind: "choice", prompt: "23³⁷: 37 ÷ 4 leaves remainder…", options: ["1", "3", "0"], answer: 0, explain: "37 = 4 × 9 + 1, so the 1st term of 3, 9, 7, 1: 3.", hint: "Look at the first card.", proof: '[data-proof="term-0"]' },
-        { kind: "choice", prompt: "3 + 6 + 5 = 14. The units digit of the sum is…", options: ["4", "14", "1"], answer: 0, explain: "Only the last digit is kept.", hint: "Which digit is in the ones place of 14?", proof: '[data-proof="combine"]' },
+        { kind: "choice", context: "We want the units digit of 23³⁷ + 64²⁸ + 85¹⁹.", prompt: "64²⁸ depends only on 4²⁸. Its units digit is…", options: ["6", "4", "8"], answer: 0, explain: "Cycle of 4: 4, 6. An even power gives 6.", hint: "Is 28 odd or even?", proof: '[data-proof="term-1"]' },
+        { kind: "choice", context: "We want the units digit of 23³⁷ + 64²⁸ + 85¹⁹.", prompt: "23³⁷: 37 ÷ 4 leaves remainder…", options: ["1", "3", "0"], answer: 0, explain: "37 = 4 × 9 + 1, so the 1st term of 3, 9, 7, 1: 3.", hint: "Look at the first card.", proof: '[data-proof="term-0"]' },
+        { kind: "choice", context: "We want the units digit of 23³⁷ + 64²⁸ + 85¹⁹.", prompt: "3 + 6 + 5 = 14. The units digit of the sum is…", options: ["4", "14", "1"], answer: 0, explain: "23³⁷, 64²⁸ and 85¹⁹ end in 3, 6 and 5; 3 + 6 + 5 = 14, and only the last digit 4 is kept.", hint: "Which digit is in the ones place of 14?", proof: '[data-proof="combine"]' },
       ]}
     />
   );

@@ -185,17 +185,19 @@ export const mcsetTopics: Topic[] = [
     quickCheck: [
       {
         id: "mcset-q1",
-        prompt: "What is n(A ∪ B ∪ C) for the sizes in the paper?",
+        prompt: "How many elements are in at least one of the sets, n(A ∪ B ∪ C)?",
         options: ["105", "75", "79", "4"],
         answer: 2,
-        explanation: "105 − 30 + 4 = 79.",
+        explanation: "Add the sets: 40 + 35 + 30 = 105. Subtract the pairs: 12 + 10 + 8 = 30. Add the triple back: 105 − 30 + 4 = 79.",
+        context: "n(A) = 40, n(B) = 35, n(C) = 30, n(A ∩ B) = 12, n(A ∩ C) = 10, n(B ∩ C) = 8 and n(A ∩ B ∩ C) = 4. n(X) means the number of elements in X.",
       },
       {
         id: "mcset-q2",
         prompt: "How many students are in exactly one club?",
         options: ["17", "12", "48", "31"],
         answer: 3,
-        explanation: "C only is 18 and R only is 13, so exactly one club is 31.",
+        explanation: "60 − 12 = 48 are in at least one club, so both = 35 + 30 − 48 = 17. C only is 35 − 17 = 18 and R only is 30 − 17 = 13, so exactly one club is 31.",
+        context: "A class has 60 students. 35 are in club C, 30 are in club R, and 12 are in neither club.",
       },
       {
         id: "mcset-q3",
@@ -203,6 +205,7 @@ export const mcsetTopics: Topic[] = [
         options: ["0", "2", "3", "4"],
         answer: 2,
         explanation: "(2 + 3) mod 5 = 0, the identity, so the inverse of 2 is 3.",
+        context: "In addition mod 5, you add and keep only the remainder after dividing by 5. The identity is 0. The inverse of a number is what you combine it with to get the identity.",
       },
     ],
   },

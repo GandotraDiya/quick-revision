@@ -23,7 +23,7 @@ export function ChmodDemo() {
           <>
             <Chips label="Try" options={["755", "644", "700"].map((v) => ({ value: v, label: `chmod ${v}` }))} value={digits.join("")} onChange={(v) => { setDigits(v.split("").map(Number)); setUsed(true); }} />
             <Readout>{`chmod ${digits.join("")}\n${digits.map((d, i) => `${WHO[i]}: ${d} = ${pad(toBase(d, 2), 3)} (${rwx(d)})`).join("\n")}`}</Readout>
-            <PredictHint spec={{ question: "In chmod 755, what does 7 give the owner?", options: ["read, write, execute", "read, execute"], answer: 0, explain: "7 = 111: read, write and execute." }} guess={guess} onGuess={setGuess} revealed={used} />
+            <PredictHint spec={{ question: "In chmod 755, what does 7 give the owner?", options: ["read, write, execute", "read, execute"], answer: 0, explain: "7 = 111 = 4 + 2 + 1: read, write and execute.", context: "On Linux, chmod sets who may read (r), write (w) or execute (x) a file. Each octal digit is 3 bits: r = 4, w = 2, x = 1. In chmod 755 the digits are for owner, group and others." }} guess={guess} onGuess={setGuess} revealed={used} />
           </>
         }
         footer={<PromptPanel label="Working" code={digits.map((d, i) => `${WHO[i]}: ${d} = ${pad(toBase(d, 2), 3)} → ${names(d)}`).join("\n") + `\nBinary ${digits.map((d) => pad(toBase(d, 2), 3)).join(" ")} = (${digits.join("")})₈`} highlights={[`(${digits.join("")})₈`]} />}
@@ -55,7 +55,7 @@ export function ChmodDemo() {
         items={[
           { kind: "choice", prompt: "One octal digit stands for exactly…", options: ["3 bits", "4 bits", "2 bits"], answer: 0, explain: "One octal digit stands for exactly 3 bits." },
           { kind: "choice", prompt: "Binary 110 101 in octal?", options: ["(65)₈", "(56)₈", "(53)₈"], answer: 0, explain: "110 = 6 and 101 = 5, so (65)₈." },
-          { kind: "choice", prompt: "5 = 101 gives…", options: ["read, execute", "write, execute"], answer: 0, explain: "5 = 101 (read, execute)." },
+          { kind: "choice", prompt: "In chmod, the digit 5 = 101 gives…", options: ["read, execute", "write, execute"], answer: 0, explain: "5 = 101 = 4 + 1: r (4) and x (1), so read and execute.", context: "On Linux, chmod sets who may read (r), write (w) or execute (x) a file. Each octal digit is 3 bits: r = 4, w = 2, x = 1. In chmod 755 the digits are for owner, group and others." },
         ]}
       />
     </>
@@ -86,7 +86,7 @@ export function ColourDemo() {
             </label>
             <Chips label="Try" options={["FF0000", "00FF00", "0000FF", "FFFF00"].map((v) => ({ value: v, label: `#${v}` }))} value={clean} onChange={(v) => { setHex(v); setUsed(true); }} />
             <Readout>{`0x7FFF = ${(fromBase("7FFF", 16) ?? 0)} = 0111 1111 1111 1111`}</Readout>
-            <PredictHint spec={{ question: "#FF0000: how much green is there?", options: ["None (00)", "Full (FF)"], answer: 0, explain: "00 = no green." }} guess={guess} onGuess={setGuess} revealed={used} />
+            <PredictHint spec={{ question: "#FF0000: how much green is there?", options: ["None (00)", "Full (FF)"], answer: 0, explain: "The middle pair is green, and it is 00 = no green.", context: "Web colours are written #RRGGBB: two hex digits for red, then two for green, then two for blue. 00 means none of that colour and FF means full." }} guess={guess} onGuess={setGuess} revealed={used} />
           </>
         }
         footer={<PromptPanel label="Working" code={parts.map((p, i) => `${names[i]}: ${p} = ${DIGITS.indexOf(p[0])} × 16 + ${DIGITS.indexOf(p[1])} = ${vals[i]} = ${pad(toBase(vals[i], 2), 8).replace(/(.{4})/, "$1 ")}`).join("\n")} highlights={vals.map(String)} />}
@@ -110,7 +110,7 @@ export function ColourDemo() {
         items={[
           { kind: "choice", prompt: "FF in decimal?", options: ["255", "256", "15"], answer: 0, explain: "FF = 15 × 16 + 15 = 255 (full red)." },
           { kind: "choice", prompt: "Why are memory addresses shown in hex?", options: ["One hex digit is exactly 4 bits, so long addresses become short", "Hex is easier to add"], answer: 0, explain: "Long addresses become short." },
-          { kind: "choice", prompt: "#FF0000 is…", options: ["pure red", "pure green", "white"], answer: 0, explain: "Full red, no green, no blue." },
+          { kind: "choice", prompt: "#FF0000 is…", options: ["pure red", "pure green", "white"], answer: 0, explain: "FF 00 00: full red, no green, no blue.", context: "Web colours are written #RRGGBB: two hex digits for red, then two for green, then two for blue. 00 means none of that colour and FF means full." },
         ]}
       />
     </>
@@ -179,7 +179,7 @@ export function BinToDecDemo() {
             <StepButtons steps={steps} />
             <Chips label="Number" options={["101011", "10011100", "111001"].map((v) => ({ value: v, label: v }))} value={bits} onChange={(v) => { setBits(v); steps.reset(); }} />
             <Readout>{`Running sum: ${shownSum}${steps.done ? `\n(${bits})₂ = (${value})₁₀` : ""}`}</Readout>
-            <PredictHint spec={{ question: "What is 101011 in decimal?", options: ["43", "53", "45"], answer: 0, explain: "32 + 0 + 8 + 0 + 2 + 1 = 43." }} guess={guess} onGuess={setGuess} revealed={steps.done && bits === "101011"} />
+            <PredictHint spec={{ question: "What is binary 101011 in decimal?", options: ["43", "53", "45"], answer: 0, explain: "32 + 0 + 8 + 0 + 2 + 1 = 43." }} guess={guess} onGuess={setGuess} revealed={steps.done && bits === "101011"} />
           </>
         }
         footer={<PromptPanel label="Working" code={sup(`Sum = ${products.slice(0, Math.max(1, steps.shown)).join(" + ")}${steps.done ? ` = ${value}\nCheck in Python: int("${bits}", 2) gives ${value}` : " + …"}`)} highlights={steps.done ? [String(value)] : []} />}
@@ -199,8 +199,8 @@ export function BinToDecDemo() {
         revealed={steps.shown > 0}
         items={[
           { kind: "choice", prompt: "Positions are counted from 0 at the…", options: ["rightmost bit", "leftmost bit"], answer: 0, explain: "Positions are counted from 0 at the rightmost bit." },
-          { kind: "choice", prompt: "Weight of position 5?", options: ["32", "16", "5"], answer: 0, explain: "2^5 = 32." },
-          { kind: "choice", prompt: "What does int(“101011”, 2) give?", options: ["43", "101011"], answer: 0, explain: "Check in Python: int(“101011”, 2) gives 43." },
+          { kind: "choice", prompt: "In binary, weight of position 5 (positions counted from 0 at the right)?", options: ["32", "16", "5"], answer: 0, explain: "2^5 = 32." },
+          { kind: "choice", prompt: "What does int(“101011”, 2) give?", options: ["43", "101011"], answer: 0, explain: "Read as binary, 101011 = 32 + 8 + 2 + 1 = 43, so int(“101011”, 2) gives 43.", context: "In Python, int(text, base) turns a text of digits into a number, reading the digits in the given base." },
         ]}
       />
     </>
@@ -226,7 +226,7 @@ export function DecToBinDemo() {
             <StepButtons steps={steps} />
             <NumberBox label="Decimal number" value={num} min={1} max={4095} onValue={(v) => { setNum(v); steps.reset(); }} />
             <Readout>{steps.done ? `Bottom to top: ${bits}\n(${num})₁₀ = (${bits})₂` : `Row ${steps.shown} of ${rows.length}`}</Readout>
-            <PredictHint spec={{ question: "Which way do you read the remainders?", options: ["Bottom to top", "Top to bottom"], answer: 0, explain: "Each remainder is the next bit from the LSB upwards." }} guess={guess} onGuess={setGuess} revealed={steps.done} />
+            <PredictHint spec={{ question: "Which way do you read the remainders?", options: ["Bottom to top", "Top to bottom"], answer: 0, explain: "Each remainder is the next bit from the LSB (rightmost bit) upwards, so the last remainder is the leftmost bit.", context: "To change a decimal number to binary, divide it by 2 again and again, and write down each remainder (0 or 1)." }} guess={guess} onGuess={setGuess} revealed={steps.done} />
           </>
         }
         footer={<PromptPanel label="Working" code={steps.done ? `Reading bottom to top: ${bits}\nVerification: ${bits.split("").map((b, i) => `${b} × ${2 ** (bits.length - 1 - i)}`).join(" + ")} = ${num}\nIn Python, bin(${num}) gives '0b${bits}'` : rows.slice(0, steps.shown).map((r) => `${r.n} ÷ 2 = ${r.q} remainder ${r.r}`).join("\n") || "Press Step."} highlights={steps.done ? [bits] : []} />}
@@ -247,9 +247,9 @@ export function DecToBinDemo() {
         conceptId="m-cv-d2b"
         revealed={steps.shown > 0}
         items={[
-          { kind: "choice", prompt: "When do you stop dividing?", options: ["When the quotient is 0", "When the remainder is 0"], answer: 0, explain: "Repeat until the quotient is 0." },
-          { kind: "choice", prompt: "156 in binary?", options: ["10011100", "00111001"], answer: 0, explain: "Read the remainders bottom to top." },
-          { kind: "choice", prompt: "The first remainder is the…", options: ["LSB", "MSB"], answer: 0, explain: "Each remainder is the next bit from the LSB upwards." },
+          { kind: "choice", prompt: "When do you stop dividing?", options: ["When the quotient is 0", "When the remainder is 0"], answer: 0, explain: "Keep dividing by 2 until the quotient is 0.", context: "To change a decimal number to binary, divide it by 2 again and again, and write down each remainder (0 or 1)." },
+          { kind: "choice", prompt: "Decimal 156 in binary?", options: ["10011100", "00111001"], answer: 0, explain: "Read the remainders bottom to top (last remainder first).", context: "To change a decimal number to binary, divide it by 2 again and again, and write down each remainder (0 or 1)." },
+          { kind: "choice", prompt: "The first remainder is the…", options: ["LSB", "MSB"], answer: 0, explain: "Each remainder is the next bit from the LSB (rightmost bit) upwards.", context: "To change a decimal number to binary, divide it by 2 again and again, and write down each remainder (0 or 1)." },
         ]}
       />
     </>
@@ -369,7 +369,7 @@ export function GroupingDemo() {
               </label>
             )}
             <Readout>{`Decimal check: ${value}`}</Readout>
-            <PredictHint spec={{ question: "1101011010 in groups of 4: how many leading zeros?", options: ["2", "1", "0"], answer: 0, explain: "10 bits → 12 bits: 0011 0101 1010." }} guess={guess} onGuess={setGuess} revealed={mode === "4"} />
+            <PredictHint spec={{ question: "Binary 1101011010 is split into groups of 4 from the right for hex. How many zeros must be added on the left?", options: ["2", "1", "0"], answer: 0, explain: "10 bits → 12 bits: 0011 0101 1010." }} guess={guess} onGuess={setGuess} revealed={mode === "4"} />
           </>
         }
         footer={
@@ -422,7 +422,7 @@ export function GroupingDemo() {
         conceptId="m-cv-group"
         revealed={used}
         items={[
-          { kind: "choice", prompt: "1101011010 in octal?", options: ["1532", "35A", "6532"], answer: 0, explain: "Groups of 3: 001 101 011 010 = 1, 5, 3, 2." },
+          { kind: "choice", prompt: "Binary 1101011010 in octal?", options: ["1532", "35A", "6532"], answer: 0, explain: "Groups of 3: 001 101 011 010 = 1, 5, 3, 2." },
           { kind: "choice", prompt: "(1750)₈ in hexadecimal?", options: ["3E8", "3F8", "1750"], answer: 0, explain: "001 111 101 000 → 0011 1110 1000 → 3, E, 8." },
           { kind: "choice", prompt: "A 32-bit value needs up to how many hex digits?", options: ["8", "11", "32"], answer: 0, explain: "Up to 11 octal digits but only 8 hex digits." },
         ]}
@@ -484,7 +484,7 @@ export function FractionDemo() {
             ) : (
               <Chips label="Number" options={["10110.101", "1101.011"].map((v) => ({ value: v, label: v }))} value={bits} onChange={setBits} />
             )}
-            <PredictHint spec={{ question: "0.375 × 2 = 0.75. What is the first bit after the point?", options: ["0", "1"], answer: 0, explain: "The integer part of 0.75 is 0." }} guess={guess} onGuess={setGuess} revealed={shownMul > 0} />
+            <PredictHint spec={{ question: "0.375 × 2 = 0.75. What is the first bit after the point?", options: ["0", "1"], answer: 0, explain: "The whole-number part of 0.75 is 0, so the first bit is 0.", context: "To change the fraction 0.375 to binary, multiply by 2 again and again. The whole-number part (0 or 1) of each result is the next bit after the point." }} guess={guess} onGuess={setGuess} revealed={shownMul > 0} />
           </>
         }
         footer={
@@ -532,7 +532,7 @@ export function FractionDemo() {
         items={[
           { kind: "choice", prompt: "(13.375)₁₀ in binary?", options: ["1101.011", "1101.101", "1011.011"], answer: 0, explain: "13 = 1101 and 0.375 = .011." },
           { kind: "choice", prompt: "(10110.101)₂ in decimal?", options: ["22.625", "22.5", "21.625"], answer: 0, explain: "22 + 0.625 = 22.625." },
-          { kind: "choice", prompt: "Fraction bits are read…", options: ["top to bottom", "bottom to top"], answer: 0, explain: "Integer parts read top to bottom." },
+          { kind: "choice", prompt: "Fraction bits are read…", options: ["top to bottom", "bottom to top"], answer: 0, explain: "The whole-number parts are read top to bottom (first result first).", context: "To change a decimal fraction to binary, multiply it by 2 again and again and write down the whole-number part (0 or 1) each time." },
         ]}
       />
     </>

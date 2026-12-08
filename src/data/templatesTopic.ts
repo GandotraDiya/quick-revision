@@ -258,6 +258,7 @@ export const templatesTopics: Topic[] = [
       },
       {
         id: "tp-q6",
+        context: "A teacher uses the template \"Create {{NUMBER}} MCQs on {{TOPIC}}\" to make quiz questions. The layout of the questions and options comes out different every time.",
         prompt: "The MCQ format changes every time. Which fix works?",
         options: ["Add a persona", "Add an example MCQ in the template", "Add {{NUMBER}}", "Remove the topic"],
         answer: 1,

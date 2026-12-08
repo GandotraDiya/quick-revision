@@ -262,10 +262,12 @@ export const pystringsTopics: Topic[] = [
       },
       {
         id: "pystrings-q6",
-        prompt: "The user types Python. What does the A1 program print?",
+        prompt: "The user types Python. What does this program print?",
+        context: 'Program: word = input(). left = "# " * 2. right = " #" * 2. print(left + word + right).',
+
         options: ["# # Python # #", "## Python ##", "Python", "# Python #"],
         answer: 0,
-        explanation: '"# " * 2 + "Python" + " #" * 2 gives # # Python # #.',
+        explanation: '"# " * 2 gives "# # " and " #" * 2 gives " # #", so left + "Python" + right gives # # Python # #.',
       },
     ],
   },

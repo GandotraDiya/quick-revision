@@ -92,7 +92,7 @@ export const mrinterjTopics: Topic[] = [
     quickCheck: [
       qc("mrinterj-qc1", "“____, I’ve spilled water on our notes too!”", ["Oops", "Bravo", "Hurray"], 0, "Oops shows a small mistake or accident."),
       qc("mrinterj-qc2", "Which interjection praises a good performance?", ["Bravo", "Alas", "Ouch"], 0, "Bravo: praise for a good performance."),
-      qc("mrinterj-qc3", "In Set 1 Q3, which two words are extra?", ["Alas and lately", "Wow and late", "Oops and never"], 0, "The two unused words are “Alas” and “lately”."),
+      qc("mrinterj-qc3", "In Set 1 Q3, which two words are extra?", ["Alas and lately", "Wow and late", "Oops and never"], 0, "The talk is happy, so Alas (sadness or regret) has no place. Blank (10) needs late (“too late” = at a late hour), so lately (recently) is left. The two unused words are “Alas” and “lately”.", "Set 1 Q3 is a happy talk between Riya and Arjun about winning a prize, with ten blanks. The box has twelve words, each used once: Ouch, Oops, Hurray, Bravo, Alas, carefully, quickly, always, never, finally, lately, late. Blank (10): “Let’s not reach home too ___ tonight, or our parents will worry.”"),
     ],
     examTip: "½ mark per blank. Match the feeling for interjections and the clue for adverbs, cross each word off as you use it, and check that exactly two words (Alas and lately) are left.",
   },

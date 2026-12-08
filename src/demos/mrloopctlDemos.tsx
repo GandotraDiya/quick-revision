@@ -125,7 +125,7 @@ export function LoopCtlDemo() {
           ) : null}
         </>
       }
-      predict={{ question: "With break when n == 4, how many lines are printed?", options: ["3", "4", "5", "1"], answer: 0, explain: "n = 1, 2, 3 are printed; at 4 break ends the loop before the print." }}
+      predict={{ context: "Program: for n in range(1, 6): → if n == 4: break → print(\"break demo:\", n). The if test comes before the print, inside the loop.", question: "With break when n == 4, how many lines are printed?", options: ["3", "4", "5", "1"], answer: 0, explain: "n = 1, 2, 3 are printed; at 4 break ends the loop before the print." }}
       challenges={[
         { kind: "choice", prompt: "for n in range(1, 6): if n == 3: continue; print(n). Which numbers are printed?", options: ["1 2 4 5", "1 2", "1 2 3", "3"], answer: 0, explain: "continue skips only n = 3; the loop goes on with 4 and 5." },
         { kind: "choice", prompt: "After break, where does control go?", options: ["The first statement after the loop", "The next value of the loop", "The start of the loop", "Nowhere: the program ends"], answer: 0, explain: "break ends the whole loop, so the program carries on after it." },
@@ -200,10 +200,10 @@ export function LoopTraceDemo() {
           </div>
         </>
       }
-      predict={{ question: "What does the exam program print?", options: ["1 3 5 ", "1 3 5 7 ", "1 3 5 7 9 ", "2 4 6 "], answer: 0, explain: "Evens are skipped and break stops the loop at 7 before it is printed." }}
+      predict={{ context: "Exam program: for i in range(1, 10): → if i % 2 == 0: continue → if i == 7: break → print(i, end=\" \"). These three steps run in this order inside the loop.", question: "What does the exam program print?", options: ["1 3 5 ", "1 3 5 7 ", "1 3 5 7 9 ", "2 4 6 "], answer: 0, explain: "Evens are skipped and break stops the loop at 7 before it is printed." }}
       challenges={[
-        { kind: "choice", prompt: "If the break test were i == 8 instead of 7, what is printed?", options: ["1 3 5 7 9 ", "1 3 5 7 ", "1 3 5 ", "Nothing"], answer: 0, explain: "8 is even, so continue skips it before the break test runs: break never happens." },
-        { kind: "choice", prompt: "Why is 7 not printed in the exam program?", options: ["break runs before print", "7 is even", "continue skips it", "range(1, 10) stops at 6"], answer: 0, explain: "The i == 7 test comes before print, and break ends the loop at once." },
+        { kind: "choice", context: "Exam program: for i in range(1, 10): → if i % 2 == 0: continue → if i == 7: break → print(i, end=\" \"). These three steps run in this order inside the loop.", prompt: "If the break test were i == 8 instead of 7, what is printed?", options: ["1 3 5 7 9 ", "1 3 5 7 ", "1 3 5 ", "Nothing"], answer: 0, explain: "8 is even, so continue skips it before the break test runs: break never happens." },
+        { kind: "choice", context: "Exam program: for i in range(1, 10): → if i % 2 == 0: continue → if i == 7: break → print(i, end=\" \"). These three steps run in this order inside the loop.", prompt: "Why is 7 not printed in the exam program?", options: ["break runs before print", "7 is even", "continue skips it", "range(1, 10) stops at 6"], answer: 0, explain: "The i == 7 test comes before print, and break ends the loop at once." },
         { kind: "choice", prompt: "What is pass?", options: ["A null statement used as a placeholder", "A statement that skips one pass", "A statement that ends the loop", "A function that prints nothing"], answer: 0, explain: "pass is used where a statement is syntactically required but no action is needed." },
       ]}
     />

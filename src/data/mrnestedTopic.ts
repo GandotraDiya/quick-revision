@@ -90,7 +90,7 @@ export const mrnestedTopics: Topic[] = [
     quickCheck: [
       qc("mrnested-qc1", "The outer loop runs 3 times and the inner loop runs 2 times for each outer pass. How many times does the inner body run?", ["5", "6", "3", "2"], 1, "The inner loop runs completely for every outer pass: 3 × 2 = 6."),
       qc("mrnested-qc2", "In the number pattern 1 / 1 2 / 1 2 3 …, which inner loop prints row i?", ["range(1, i + 1)", "range(1, i)", "range(i)", "range(1, 6)"], 0, "range(1, i + 1) gives 1 to i; it stops before i + 1."),
-      qc("mrnested-qc3", "In the right-aligned star pattern with n = 5, how many spaces come before the stars on row 2?", ["2", "3", "5", "1"], 1, "Row i has n − i spaces: 5 − 2 = 3."),
+      qc("mrnested-qc3", "In the right-aligned star pattern with n = 5, how many spaces come before the stars on row 2?", ["2", "3", "5", "1"], 1, "Row 2 has 2 stars. For it to end in the same column as row 5 (5 stars), it needs n − i = 5 − 2 = 3 spaces.", "A right-aligned star pattern with n = 5 rows: row 1 has 1 star and row 5 has 5 stars. Spaces before the stars push them right, so every row ends in the same column."),
     ],
     examTip: "For a pattern program, marks go to the outer loop for rows, the inner loop range(1, i+1), and print(end=\" \") with print() for the new line: write all three.",
   },

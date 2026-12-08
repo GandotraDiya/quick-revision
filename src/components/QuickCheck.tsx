@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { subjectOfTopic } from "../data/catalog";
 import { practiceKey, recordAttempt, useAttempts } from "../lib/attempts";
 import type { QuickCheckItem, TopicId } from "../types";
+import { ContextBox } from "./ContextBox";
 
-function CheckItem({ item, number, topicId }: { item: QuickCheckItem; number: number; topicId: TopicId }) {
+function CheckItem({ item, number, topicId, sharedContext = false }: { item: QuickCheckItem; number: number; topicId: TopicId; sharedContext?: boolean }) {
   const subjectId = subjectOfTopic(topicId).id;
   const questionKey = practiceKey(subjectId, topicId, item.id);
   // An answer saved in the database (on any device) locks the question with that answer.
@@ -16,6 +17,7 @@ function CheckItem({ item, number, topicId }: { item: QuickCheckItem; number: nu
   if (savedOnly && picked == null) {
     return (
       <li className="check-card">
+        {item.context && !sharedContext ? <ContextBox text={item.context} /> : null}
         <p className="check-prompt">
           <span className="q-code">{number}</span> {item.prompt}
         </p>
@@ -34,6 +36,7 @@ function CheckItem({ item, number, topicId }: { item: QuickCheckItem; number: nu
 
   return (
     <li className="check-card">
+      {item.context && !sharedContext ? <ContextBox text={item.context} /> : null}
       <p className="check-prompt">
         <span className="q-code">{number}</span> {item.prompt}
       </p>
@@ -94,6 +97,17 @@ function CheckItem({ item, number, topicId }: { item: QuickCheckItem; number: nu
   );
 }
 
+/** Runs of neighbouring questions with the same context, so linked questions show it once. */
+function groupByContext(items: QuickCheckItem[]) {
+  const groups: { context: string | undefined; items: { item: QuickCheckItem; number: number }[] }[] = [];
+  items.forEach((item, index) => {
+    const last = groups[groups.length - 1];
+    if (last && item.context && last.context === item.context) last.items.push({ item, number: index + 1 });
+    else groups.push({ context: item.context, items: [{ item, number: index + 1 }] });
+  });
+  return groups;
+}
+
 function indexOf(item: QuickCheckItem, chosen: string): number | null {
   const index = item.options.indexOf(chosen);
   return index >= 0 ? index : null;
@@ -108,9 +122,21 @@ export function QuickCheck({ items, topicId }: { items: QuickCheckItem[]; topicI
         Practice check — not the university paper. Skip it and use the question bank whenever you want. Each question allows one attempt.
       </p>
       <ol className="check-list">
-        {items.map((item, index) => (
-          <CheckItem key={item.id} item={item} number={index + 1} topicId={topicId} />
-        ))}
+        {groupByContext(items).map((group) =>
+          group.context && group.items.length > 1 ? (
+            // Linked questions on the same situation share one context box.
+            <li key={group.items[0].item.id} className="check-group">
+              <ContextBox text={group.context} />
+              <ol className="check-list">
+                {group.items.map(({ item, number }) => (
+                  <CheckItem key={item.id} item={item} number={number} topicId={topicId} sharedContext />
+                ))}
+              </ol>
+            </li>
+          ) : (
+            group.items.map(({ item, number }) => <CheckItem key={item.id} item={item} number={number} topicId={topicId} />)
+          ),
+        )}
       </ol>
     </section>
   );

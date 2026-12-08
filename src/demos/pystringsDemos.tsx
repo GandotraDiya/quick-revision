@@ -267,9 +267,10 @@ const OWN_EXAMPLES = [
 
 const CONCAT_PREDICT: PredictSpec = {
   question: 'You remove the " " piece. What prints?',
+  context: 'The program is print("Good" + " " + "Morning").',
   options: ["Good Morning", "GoodMorning"],
   answer: 1,
-  explain: "No space is added automatically; a space must be included inside the quotes if needed.",
+  explain: 'Without " " the program is print("Good" + "Morning"). No space is added automatically; a space must be included inside the quotes if needed.',
 };
 
 const checkPiece = (text: string) => {
@@ -647,6 +648,7 @@ const repeatSource = (count: number, word: string) =>
 
 const REPEAT_PREDICT: PredictSpec = {
   question: "The repeat count is 3 and the word is Code. What prints?",
+  context: 'Program: left = "# " * count, right = " #" * count, then print(left + word + right).',
   options: ["# # # Code # # #", "### Code ###", "# Code #"],
   answer: 0,
   explain: '"# " * 3 gives "# # # " and " #" * 3 gives " # # #".',
@@ -750,10 +752,11 @@ export function RepeatDemo() {
           },
           {
             kind: "choice",
-            prompt: "The user types Python. What does the A1 program print?",
+            prompt: "The user types Python. What does this program print?",
+            context: 'Program: word = input(). left = "# " * 2. right = " #" * 2. print(left + word + right).',
             options: ["# # Python # #", "## Python ##"],
             answer: 0,
-            explain: "If the user types Python, the output is # # Python # #.",
+            explain: 'left is "# # " and right is " # #", so left + "Python" + right gives # # Python # #.',
             hint: "Each piece is a # with a space. Type Python as your word and look at the Output.",
             proof: '[data-proof="out"]',
           },
@@ -986,6 +989,7 @@ const BUILD_START = ["Ravi", "Kumar", "27"];
 
 const BUILD_PREDICT: PredictSpec = {
   question: "Does Python add the dots and the @ between the pieces by itself?",
+  context: 'Program: first = input(), last = input(), roll = input(). full_name = first + " " + last. email = first + "." + last + "." + roll + "@joy.edu".',
   options: ["Yes", "No, every space, dot and @ is written inside quotes"],
   answer: 1,
   explain: "Python does not add any space or symbol between the joined strings.",
@@ -1083,6 +1087,7 @@ export function BuildDemo() {
           {
             kind: "spot",
             prompt: "Which piece adds the space in the full name?",
+            context: 'Program: first = input(), last = input(), roll = input(). full_name = first + " " + last. email = first + "." + last + "." + roll + "@joy.edu".',
             parts: ["first", '" "', "last"],
             targets: [1],
             explain: 'The " " adds the space between the two names.',
@@ -1090,6 +1095,7 @@ export function BuildDemo() {
           {
             kind: "choice",
             prompt: "Why can roll be joined without str()?",
+            context: 'Program: first = input(), last = input(), roll = input(). full_name = first + " " + last. email = first + "." + last + "." + roll + "@joy.edu".',
             options: ["input() already returns strings", "Numbers can always be joined"],
             answer: 0,
             explain: "Since input() already returns strings, the roll number can be joined directly without conversion.",
@@ -1099,6 +1105,7 @@ export function BuildDemo() {
           {
             kind: "choice",
             prompt: "Ravi, Kumar and 27 give which email?",
+            context: 'Program: first = input(), last = input(), roll = input(). full_name = first + " " + last. email = first + "." + last + "." + roll + "@joy.edu".',
             options: ["Ravi.Kumar.27@joy.edu", "RaviKumar27@joy.edu"],
             answer: 0,
             explain: 'first + "." + last + "." + roll + "@joy.edu".',

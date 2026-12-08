@@ -36,7 +36,7 @@ export const webChallenges: Record<string, Challenge[]> = {
   "min-max": [
     { kind: "choice", prompt: "Which rule keeps an image inside its container?", options: ["img { max-width: 100%; }", "img { min-width: 100%; }", "img { min-width: 160px; }"], answer: 0, explain: "max-width: 100% keeps an image inside its container because it cannot get wider than it.", hint: "You need a ceiling, not a floor." },
     { kind: "choice", prompt: "`.card { width: 100%; min-width: 160px; max-width: 280px; }` sits in a 500px container. How wide is the card?", options: ["280px", "500px", "160px"], answer: 0, explain: "max-width is a ceiling. The width tries to go larger, so the ceiling wins at 280px.", hint: "100% of 500px is too big for one of the limits." },
-    { kind: "choice", prompt: "The same card sits in a 100px container. How wide is it?", options: ["160px", "100px", "280px"], answer: 0, explain: "min-width is a floor. The container tries to go smaller, so the floor wins at 160px.", hint: "The element cannot get narrower than one of the values." },
+    { kind: "choice", prompt: "`.card { width: 100%; min-width: 160px; max-width: 280px; }` sits in a 100px container. How wide is the card?", options: ["160px", "100px", "280px"], answer: 0, explain: "min-width is a floor. The container tries to go smaller, so the floor wins at 160px.", hint: "The element cannot get narrower than one of the values." },
   ],
   "overflow": [
     { kind: "choice", prompt: "Which value shows scrollbars only when the content is too big?", options: ["overflow: auto;", "overflow: scroll;", "overflow: hidden;"], answer: 0, explain: "auto shows scrollbars only when needed. scroll always shows them.", hint: "One value decides automatically." },
@@ -140,7 +140,7 @@ export const webChallenges: Record<string, Challenge[]> = {
   ],
   "template-areas": [
     { kind: "choice", prompt: "In `grid-template-areas: \"header header\" \"sidebar main\" \"footer footer\";`, how many rows are there?", options: ["3", "2", "6"], answer: 0, explain: "Each string is one row, and there are three strings.", hint: "Count the quoted strings." },
-    { kind: "choice", prompt: "In the string \"header header\", what does repeating the name do?", options: ["Makes the header cell span both columns", "Creates two separate headers", "Causes an error"], answer: 0, explain: "Repeated names make a cell span.", hint: "The same name across columns joins them." },
+    { kind: "choice", prompt: "In the string \"header header\", what does repeating the name do?", options: ["Makes the header cell span both columns", "Creates two separate headers", "Causes an error"], answer: 0, explain: "Repeated names make a cell span. \"header header\" puts header in both columns of the first row, so it spans both.", context: "A grid with two columns uses `grid-template-areas: \"header header\" \"sidebar main\" \"footer footer\";` to name its cells.", hint: "The same name across columns joins them." },
     { kind: "choice", prompt: "Which code places `.header` in the area named header?", options: [".header { grid-area: header; }", ".header { grid-template-areas: header; }", ".header { grid-template-columns: header; }"], answer: 0, explain: "An item is placed with grid-area set to one of the area names.", hint: "The item uses a shorter property than the container." },
   ],
   "grid-props": [
@@ -166,7 +166,7 @@ export const webChallenges: Record<string, Challenge[]> = {
   ],
   "wa-genai": [
     { kind: "choice", prompt: "A GenAI tool gives you code for a page. What should you do first?", options: ["Review, test and validate it before using it", "Copy it straight into the project", "Delete your own semantic HTML"], answer: 0, explain: "Generated code must be reviewed, tested and validated before it is used. Do not copy blindly.", hint: "AI code can have mistakes." },
-    { kind: "choice", prompt: "Which tool is named in the key as a GenAI tool?", options: ["GitHub Copilot", "Flexbox", "Tailwind CSS"], answer: 0, explain: "The key names ChatGPT, GitHub Copilot, Google Gemini and Cursor.", hint: "It helps you write code inside the editor." },
+    { kind: "choice", prompt: "Which of these is a GenAI tool?", options: ["GitHub Copilot", "Flexbox", "Tailwind CSS"], answer: 0, explain: "GitHub Copilot is a GenAI tool. Flexbox is a CSS layout and Tailwind CSS is a CSS framework. The notes name ChatGPT, GitHub Copilot, Google Gemini and Cursor.", hint: "It helps you write code inside the editor." },
     { kind: "choice", prompt: "Which is a debugging job GenAI can help with?", options: ["Finding responsive issues and bad CSS", "Granting geolocation permission", "Buying a domain name"], answer: 0, explain: "Debugging help includes syntax, console messages, bad CSS, layout, JavaScript and responsive issues.", hint: "Think of errors in the page code." }
   ],
   "wa-margin": [
@@ -205,8 +205,8 @@ export const webChallenges: Record<string, Challenge[]> = {
     { kind: "choice", prompt: "What does div p select?", options: ["Any p inside the div, at any depth", "Only direct child p elements", "The p right after the div"], answer: 0, explain: "A space is the descendant combinator. It matches at any level inside.", hint: "Space means anywhere inside." }
   ],
   "wa-specificity": [
-    { kind: "choice", prompt: "A paragraph matches p { color: green; }, .text { color: blue; } and #message { color: red; }. What color is it?", options: ["red", "blue", "green"], answer: 0, explain: "#message is 1-0-0, the highest specificity, so the text is red.", hint: "ID beats class, class beats type." },
-    { kind: "choice", prompt: "Now add p { color: purple !important; }. What color is the text?", options: ["purple", "red", "blue"], answer: 0, explain: "!important raises the declaration above the normal colors, so the text is purple.", hint: "One rule has a special flag." },
+    { kind: "choice", prompt: "A paragraph matches p { color: green; }, .text { color: blue; } and #message { color: red; }. What color is it?", options: ["red", "blue", "green"], answer: 0, explain: "#message is an ID (1-0-0), the highest specificity, so the text is red.", hint: "ID beats class, class beats type.", context: "The paragraph is <p id=\"message\" class=\"text\">. The CSS is: p { color: green; } .text { color: blue; } #message { color: red; }" },
+    { kind: "choice", prompt: "Now add p { color: purple !important; }. What color is the text?", options: ["purple", "red", "blue"], answer: 0, explain: "Without it, #message would make the text red. !important raises the purple declaration above the normal colors, so the text is purple.", hint: "One rule has a special flag.", context: "The paragraph is <p id=\"message\" class=\"text\">. The CSS is: p { color: green; } .text { color: blue; } #message { color: red; }" },
     { kind: "choice", prompt: "What is the specificity of .text?", options: ["0-1-0", "1-0-0", "0-0-1"], answer: 0, explain: "A class is medium priority, so .text is 0-1-0.", hint: "The middle number counts classes." }
   ],
   "wa-minmax": [
@@ -221,7 +221,7 @@ export const webChallenges: Record<string, Challenge[]> = {
   ],
   "wa-boxsizing": [
     { kind: "choice", prompt: "width: 200px, padding: 10px, border: 5px, box-sizing: content-box. What is the total width?", options: ["230px", "200px", "170px"], answer: 0, explain: "content-box adds the extras: 200 + 10 + 10 + 5 + 5 = 230px.", hint: "Add padding and border on both sides." },
-    { kind: "choice", prompt: "Same box with box-sizing: border-box. What is the content width?", options: ["170px", "200px", "230px"], answer: 0, explain: "border-box stays 200px total, so content is 200 − 20 − 10 = 170px.", hint: "Subtract the padding and border." },
+    { kind: "choice", prompt: "width: 200px, padding: 10px, border: 5px, box-sizing: border-box. What is the content width?", options: ["170px", "200px", "230px"], answer: 0, explain: "border-box stays 200px total, so content is 200 − 20 − 10 = 170px.", hint: "Subtract the padding and border." },
     { kind: "choice", prompt: "Which value makes the declared width include padding and border?", options: ["border-box", "content-box", "padding-box only"], answer: 0, explain: "border-box includes padding and border. content-box does not.", hint: "The name goes all the way to the border." }
   ],
   "wa-display": [

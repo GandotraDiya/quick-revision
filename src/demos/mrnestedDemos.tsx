@@ -140,7 +140,7 @@ export function NestRunsDemo() {
           </div>
         </>
       }
-      predict={{ question: "What does the last line of output show?", options: ["3 6 ", "2 4 ", "3 2 ", "6 "], answer: 0, explain: "The last outer pass is i = 3: 3 × 1 = 3 and 3 × 2 = 6, each followed by a space." }}
+      predict={{ context: "Program: for i in range(1, 4): → for j in range(1, 3): print(i * j, end=\" \") → after the inner loop, print() moves to a new line.", question: "What does the last line of output show?", options: ["3 6 ", "2 4 ", "3 2 ", "6 "], answer: 0, explain: "The last outer pass is i = 3: j takes 1 and 2, so 3 × 1 = 3 and 3 × 2 = 6, each followed by a space (end=\" \")." }}
       challenges={[
         { kind: "choice", prompt: "for i in range(1, 4): for j in range(1, 3): print(i, j). How many lines are printed?", options: ["6", "5", "12", "3"], answer: 0, explain: "range(1, 4) gives 3 values and range(1, 3) gives 2, so 3 × 2 = 6 prints, each on its own line." },
         { kind: "choice", prompt: "Where must print() go so that each i gets its own row?", options: ["After the inner loop, inside the outer loop", "Inside the inner loop", "After the outer loop", "Before the outer loop"], answer: 0, explain: "It must run once per outer pass, after the inner loop has printed the whole row." },
@@ -272,11 +272,11 @@ export function NestPatternDemo() {
           </div>
         </>
       }
-      predict={{ question: "With n = 5, how many spaces come before the stars on row 2?", options: ["3", "2", "4", "1"], answer: 0, explain: "Row i has n − i spaces: 5 − 2 = 3." }}
+      predict={{ context: "A right-aligned star pattern with n = 5 rows: row 1 has 1 star and row 5 has 5 stars. Spaces before the stars push them right, so every row ends in the same column.", question: "With n = 5, how many spaces come before the stars on row 2?", options: ["3", "2", "4", "1"], answer: 0, explain: "Row i has n − i spaces: 5 − 2 = 3." }}
       challenges={[
         { kind: "choice", prompt: "Which inner loop prints the numbers 1 to i on row i?", options: ["for j in range(1, i + 1)", "for j in range(1, i)", "for j in range(i)", "for j in range(1, 6)"], answer: 0, explain: "range(1, i + 1) stops before i + 1, so it gives 1 to i." },
-        { kind: "choice", prompt: "In the right-aligned pattern with n = 5, what is printed on row 5?", options: ["0 spaces and 5 stars", "5 spaces and 0 stars", "1 space and 4 stars", "4 spaces and 1 star"], answer: 0, explain: "Row i has n − i spaces and i stars: 5 − 5 = 0 spaces, 5 stars." },
-        { kind: "choice", prompt: "Why do the space and star prints use end=\"\"?", options: ["So everything on a row stays on one line", "So each star is on a new line", "To stop the loop", "To print a space after each star"], answer: 0, explain: "end=\"\" stops print() from moving to a new line; print() at the end of the row does that." },
+        { kind: "choice", context: "Right-aligned star pattern, n = 5: row i has i stars, pushed right by spaces so every row ends in the same column. One inner loop prints the spaces with print(\" \", end=\"\"), a second prints the stars with print(\"*\", end=\"\"), then print() ends the row.", prompt: "In the right-aligned pattern with n = 5, what is printed on row 5?", options: ["0 spaces and 5 stars", "5 spaces and 0 stars", "1 space and 4 stars", "4 spaces and 1 star"], answer: 0, explain: "Row i has n − i spaces and i stars: 5 − 5 = 0 spaces, 5 stars." },
+        { kind: "choice", context: "Right-aligned star pattern, n = 5: row i has i stars, pushed right by spaces so every row ends in the same column. One inner loop prints the spaces with print(\" \", end=\"\"), a second prints the stars with print(\"*\", end=\"\"), then print() ends the row.", prompt: "Why do the space and star prints use end=\"\"?", options: ["So everything on a row stays on one line", "So each star is on a new line", "To stop the loop", "To print a space after each star"], answer: 0, explain: "end=\"\" stops print() from moving to a new line; print() at the end of the row does that." },
       ]}
     />
   );

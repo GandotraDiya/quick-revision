@@ -301,6 +301,7 @@ export const aimodelsTopics: Topic[] = [
       },
       {
         id: "am-q2",
+        context: "Llama is an open-source AI model. A hospital wants AI help with its patient records.",
         prompt: "Why might a hospital choose Llama?",
         options: ["It has official company support", "It can run locally, so patient records stay private", "It needs no setup at all", "It only runs on the provider's servers"],
         answer: 1,

@@ -244,7 +244,7 @@ export const dstacksTopics: Topic[] = [
     quickCheck: [
       qc("dstacks-qc1", "Which data structure is used to check balanced brackets?", ["Queue", "Stack", "Heap", "BST"], 1, "Every closing bracket must match the most recent unmatched opening bracket, and that is exactly the top of a stack."),
       qc("dstacks-qc2", "Evaluating the postfix expression 4 2 − gives:", ["−2", "2", "8", "6"], 1, "Push 4, push 2; at − pop b = 2, then a = 4, and push a − b = 4 − 2 = 2. The first value popped is the right operand."),
-      qc("dstacks-qc3", "In a queue implemented with two stacks, elements are moved from s1 to s2 when:", ["s1 is empty", "s2 is empty during dequeue", "Every enqueue", "Never"], 1, "Moving s1 into s2 reverses the order, so the oldest element comes to the top of s2. This is only needed when s2 has nothing left to dequeue."),
+      qc("dstacks-qc3", "In a queue implemented with two stacks, elements are moved from s1 to s2 when:", ["s1 is empty", "s2 is empty during dequeue", "Every enqueue", "Never"], 1, "Moving s1 into s2 reverses the order, so the oldest element comes to the top of s2. This is only needed when s2 has nothing left to dequeue.", "Enqueue pushes the new element onto stack s1. Dequeue pops from stack s2."),
     ],
   },
 ];

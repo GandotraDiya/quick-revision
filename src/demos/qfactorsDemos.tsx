@@ -121,7 +121,7 @@ export function FactorTreeDemo() {
         items={[
           { kind: "choice", prompt: "1260 = ?", options: ["2² × 3² × 5 × 7", "2 × 3² × 5 × 7", "2² × 3 × 5 × 7"], answer: 0, explain: "1260 = 2 × 630 = 2 × 2 × 315 = 2² × 3² × 35 = 2² × 3² × 5 × 7.", hint: "Count the green 2s and 3s in the tree.", proof: '[data-proof="tree"]' },
           { kind: "choice", prompt: "How many distinct prime factors does 630 have?", options: ["4", "5", "6"], answer: 0, explain: "630 = 2 × 3² × 5 × 7: the primes 2, 3, 5 and 7.", hint: "Try the 630 chip and count different primes, not repeats.", proof: '[data-proof="answer"]' },
-          { kind: "choice", prompt: "When does the tree stop growing?", options: ["When every branch ends in a prime", "After 4 splits", "When it reaches 1"], answer: 0, explain: "A prime cannot be split further.", hint: "Look at the last row: what kind of numbers are both nodes?", proof: '[data-proof="tree"]' },
+          { kind: "choice", context: "A factor tree splits a number into two factors (1260 → 2 × 630), then keeps splitting each branch the same way (630 → 2 × 315, …).", prompt: "When does the tree stop growing?", options: ["When every branch ends in a prime", "After 4 splits", "When it reaches 1"], answer: 0, explain: "A prime has no factors except 1 and itself, so it cannot be split into two smaller factors. The tree stops when every branch ends in a prime.", hint: "Look at the last row: what kind of numbers are both nodes?", proof: '[data-proof="tree"]' },
         ]}
       />
     </>
@@ -361,7 +361,7 @@ export function FactorCountDemo() {
       predict={{ question: "360 = 2³ × 3² × 5. How many factors?", options: ["24", "6", "12"], answer: 0, explain: "(3 + 1)(2 + 1)(1 + 1) = 4 × 3 × 2 = 24." }}
       challenges={[
         { kind: "choice", prompt: "Number of factors of 360?", options: ["24", "18", "6"], answer: 0, explain: "(3 + 1)(2 + 1)(1 + 1) = 4 × 3 × 2 = 24.", hint: "Add 1 to each power, then multiply.", proof: '[data-proof="formula"]' },
-        { kind: "choice", prompt: "Why do we add 1 to each power?", options: ["The power can also be 0", "To include the number itself"], answer: 0, explain: "2 can appear 0, 1, 2 or 3 times: 4 choices for a power of 3.", hint: "Look at the row labels: they start at 2⁰.", proof: '[data-proof="grid"]' },
+        { kind: "choice", context: "360 = 2³ × 3² × 5. Its number of factors is (3 + 1)(2 + 1)(1 + 1) = 24: add 1 to each power, then multiply.", prompt: "Why do we add 1 to each power?", options: ["The power can also be 0", "To include the number itself"], answer: 0, explain: "A factor of 360 can use 2 zero, 1, 2 or 3 times (2⁰ = 1 counts): 4 choices for the power 3.", hint: "Look at the row labels: they start at 2⁰.", proof: '[data-proof="grid"]' },
         { kind: "choice", prompt: "1200 = 2⁴ × 3 × 5². Total factors?", options: ["30", "24", "40"], answer: 0, explain: "(4 + 1)(1 + 1)(2 + 1) = 30.", hint: "Try the 1200 chip.", proof: '[data-proof="formula"]' },
       ]}
     />
@@ -378,9 +378,9 @@ export function OddEvenDemo() {
       caption="1200 = 2⁴ × 3 × 5². Same menu, one rule changed: an odd factor may only pick 2⁰, so it is the single 2⁰ row (1 × 2 × 3 = 6). An even factor picks 2¹ to 2⁴, the other 4 rows (4 × 2 × 3 = 24). Switch the highlight between Odd and Even."
       predict={{ question: "1200 = 2⁴ × 3 × 5². How many odd factors?", options: ["6", "24", "30"], answer: 0, explain: "Power of 2 = 0 only: 1 × (1 + 1)(2 + 1) = 6." }}
       challenges={[
-        { kind: "choice", prompt: "Why can an odd factor not contain 2?", options: ["Any number containing 2 is even", "2 is not a factor of 1200"], answer: 0, explain: "Even factors must contain at least one 2, and odd factors contain no 2.", hint: "Which row holds the odd factors?", proof: '[data-proof="odd-row"]' },
-        { kind: "choice", prompt: "Even factors of 1200?", options: ["24", "6", "30"], answer: 0, explain: "The power of 2 is 1 to 4 (4 choices): 4 × 2 × 3 = 24.", hint: "Count the rows that are not 2⁰.", proof: '[data-proof="grid"]' },
-        { kind: "choice", prompt: "Check: odd + even = ?", options: ["30", "24", "36"], answer: 0, explain: "24 + 6 = 30 = (4 + 1)(1 + 1)(2 + 1).", hint: "Add the two counts below the grid.", proof: '[data-proof="formula"]' },
+        { kind: "choice", context: "1200 = 2⁴ × 3 × 5². A factor of 1200 picks a power of 2 (0 to 4), of 3 (0 or 1) and of 5 (0 to 2).", prompt: "Why can an odd factor not contain 2?", options: ["Any number containing 2 is even", "2 is not a factor of 1200"], answer: 0, explain: "Even factors must contain at least one 2, and odd factors contain no 2.", hint: "Which row holds the odd factors?", proof: '[data-proof="odd-row"]' },
+        { kind: "choice", context: "1200 = 2⁴ × 3 × 5². A factor of 1200 picks a power of 2 (0 to 4), of 3 (0 or 1) and of 5 (0 to 2).", prompt: "Even factors of 1200?", options: ["24", "6", "30"], answer: 0, explain: "The power of 2 is 1 to 4 (4 choices): 4 × 2 × 3 = 24.", hint: "Count the rows that are not 2⁰.", proof: '[data-proof="grid"]' },
+        { kind: "choice", context: "1200 = 2⁴ × 3 × 5². A factor of 1200 picks a power of 2 (0 to 4), of 3 (0 or 1) and of 5 (0 to 2).", prompt: "Check: (number of odd factors of 1200) + (number of even factors) = ?", options: ["30", "24", "36"], answer: 0, explain: "6 odd factors (power of 2 is 0) + 24 even factors = 30, the total (4 + 1)(1 + 1)(2 + 1).", hint: "Add the two counts below the grid.", proof: '[data-proof="formula"]' },
       ]}
     />
   );
@@ -589,7 +589,7 @@ export function SquareFactorsDemo() {
         controls={
           <>
             <TryOwn label="Your number" value={String(n)} onValue={(v) => { setN(toInt(v)); replay.replay(); }} check={wholeCheck(2, 1000000)} maxLength={9} inputMode="numeric" examples={[{ value: "3600" }, { value: "1200" }, { value: "360" }]} />
-            <PredictHint spec={{ question: "For 2⁴, which powers of 2 can a square factor use?", options: ["0, 2 and 4", "1, 2, 3, 4", "only 4"], answer: 0, explain: "Only even exponents give a perfect square." }} guess={guess} onGuess={setGuess} revealed={steps.moved || n !== 3600} />
+            <PredictHint spec={{ context: "3600 = 2⁴ × 3² × 5². We count the factors of 3600 that are perfect squares (like 4, 9 or 36).", question: "For 2⁴, which powers of 2 can a square factor use?", options: ["0, 2 and 4", "1, 2, 3, 4", "only 4"], answer: 0, explain: "Only even exponents give a perfect square." }} guess={guess} onGuess={setGuess} revealed={steps.moved || n !== 3600} />
           </>
         }
         footer={<PromptPanel label="Working" code={lines.join("\n") + `\nFinal answer: ${count} factors of ${fmt(n)} are perfect squares.`} highlights={at >= 2 ? [`= ${count}.`] : []} />}

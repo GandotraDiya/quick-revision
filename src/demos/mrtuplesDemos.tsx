@@ -44,7 +44,7 @@ export function MrListVsTupleDemo() {
       isDefault={change === "item"}
       headline={change === "item" ? "x[0] = 9" : "x.append(4)"}
       controls={<MrModes label="Try to change" value={change} onChange={setChange} options={[{ value: "item", label: "[0] = 9" }, { value: "append", label: ".append(4)" }]} />}
-      predict={{ question: "What happens at t[0] = 9?", options: ["TypeError: 'tuple' object does not support item assignment", "t becomes (9, 2, 3)", "Nothing", "t becomes a list"], answer: 0, explain: "A tuple is immutable." }}
+      predict={{ context: "t = (1, 2, 3)", question: "What happens at t[0] = 9?", options: ["TypeError: 'tuple' object does not support item assignment", "t becomes (9, 2, 3)", "Nothing", "t becomes a list"], answer: 0, explain: "A tuple is immutable." }}
       challenges={[
         { kind: "choice", prompt: "Which works on a tuple?", options: ["len(t)", "t.append(5)", "t.sort()", "t[1] = 0"], answer: 0, explain: "Tuples are sequences, so len, indexing, slicing and in all work; changing does not." },
         { kind: "choice", prompt: "Which is a good use for a tuple?", options: ["A date such as (2026, 12, 7)", "A shopping list you keep adding to", "Marks that will be updated", "A queue of tasks"], answer: 0, explain: "Fixed data that should not change suits a tuple." },
@@ -192,7 +192,7 @@ export function MrTupleProgramDemo() {
           <TryOwn label="x" value={xs} onValue={setX} inputMode="numeric" maxLength={3} check={intCheck(-99, 99, "x")} examples={[{ value: "8" }, { value: "7", label: "7 (missing)" }]} />
         </div>
       }
-      predict={{ question: "For (4, 8, 15, 8, 23) and x = 8, what is the index printed?", options: ["1", "3", "2", "8"], answer: 0, explain: "index returns the first position of 8, which is 1." }}
+      predict={{ context: "A program reads numbers into a tuple t and a number x. If x in t, it prints \"Index of\", x, \":\", t.index(x).", question: "For (4, 8, 15, 8, 23) and x = 8, what is the index printed?", options: ["1", "3", "2", "8"], answer: 0, explain: "index returns the first position of 8, which is 1." }}
       challenges={[
         { kind: "choice", prompt: "What does t[::-1] give for (4, 8, 15, 8, 23)?", options: ["(23, 8, 15, 8, 4)", "[23, 8, 15, 8, 4]", "(4, 8, 15, 8, 23)", "Error: tuples are immutable"], answer: 0, explain: "Slicing makes a new tuple; it does not change t." },
         { kind: "choice", prompt: "Why check if x in t: before t.index(x)?", options: ["index() raises an error when x is missing", "in is faster than index", "count needs it", "To sort the tuple"], answer: 0, explain: "Without the check the program would stop with an error." },

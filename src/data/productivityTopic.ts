@@ -349,10 +349,11 @@ export const productivityTopics: Topic[] = [
       },
       {
         id: "pr-q7",
+        context: "A student has one week to prepare a seminar talk: Day 1 find current facts, Days 2–3 background research, Days 4–5 build the slides, Days 6–7 practise the talk aloud.",
         prompt: "In the seminar week, which capability fits Days 4–5 (building slides)?",
         options: ["Deep research", "Voice I/O", "Screen sharing", "Search/browsing"],
         answer: 2,
-        explanation: "The student shares the slide window and asks which slides are too crowded.",
+        explanation: "To build the slides, the student shares the slide window so the AI can see it, and asks which slides are too crowded.",
       },
     ],
   },

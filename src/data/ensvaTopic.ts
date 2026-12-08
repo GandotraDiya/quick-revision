@@ -270,10 +270,11 @@ export const ensvaTopics: Topic[] = [
       },
       {
         id: "ensva-q7",
-        prompt: "In the A3 rewrite, how many verbs change?",
+        context: "Rewrite this paragraph, changing “The student” to “The students”: The student wakes up at six. He goes to the library and reads for an hour. He has breakfast at eight and then attends classes. In the evening, he plays cricket and writes his notes.",
+        prompt: "In this rewrite, how many verbs change?",
         options: ["4", "7", "11"],
         answer: 1,
-        explanation: "7 verbs and 4 pronouns changed.",
+        explanation: "The 7 verbs wakes, goes, reads, has, attends, plays, writes become wake, go, read, have, attend, play, write. The 4 pronouns (he ×3, his) also change, but they are not verbs.",
       },
     ],
   },

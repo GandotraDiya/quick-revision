@@ -222,9 +222,9 @@ export function RearrangeDemo() {
       script={REARRANGE_SCRIPT}
       end={{ who: "meera", great: "Both sentences rebuilt — capital letter at the start, full stop at the end!", keep: "Subject, (helping verb), verb, object, time. Try the practice." }}
       challenges={[
-        { kind: "choice", prompt: "In (a), which comes right after the subject?", options: ["have (helping verb)", "completed (main verb)"], answer: 0, explain: "Subject + helping verb + main verb + object." },
-        { kind: "choice", prompt: "Each rearranged sentence…", options: ["starts with a capital letter and ends with a full stop", "starts with the time phrase"], answer: 0, explain: "Each sentence starts with a capital letter and ends with a full stop." },
-        { kind: "choice", prompt: "What is the object in (b)?", options: ["the report", "the coordinator", "every Friday"], answer: 0, explain: "The coordinator (subject) reviews (verb) the report (object)." },
+        { kind: "choice", context: "Each set of word groups is rearranged into one sentence. (a) completed / the students / have / their assignments (b) every Friday / the coordinator / the report / reviews", prompt: "In (a), which comes right after the subject?", options: ["have (helping verb)", "completed (main verb)"], answer: 0, explain: "Subject + helping verb + main verb + object." },
+        { kind: "choice", context: "Each set of word groups is rearranged into one sentence. (a) completed / the students / have / their assignments (b) every Friday / the coordinator / the report / reviews", prompt: "Each rearranged sentence…", options: ["starts with a capital letter and ends with a full stop", "starts with the time phrase"], answer: 0, explain: "Each sentence starts with a capital letter and ends with a full stop." },
+        { kind: "choice", context: "Each set of word groups is rearranged into one sentence. (a) completed / the students / have / their assignments (b) every Friday / the coordinator / the report / reviews", prompt: "What is the object in (b)?", options: ["the report", "the coordinator", "every Friday"], answer: 0, explain: "The coordinator (subject) reviews (verb) the report (object)." },
       ]}
     />
   );
@@ -279,7 +279,7 @@ export function ParagraphOrderDemo() {
       challenges={[
         { kind: "choice", prompt: "Which sequence word comes after Next?", options: ["After that", "First", "Finally"], answer: 0, explain: "First → Next → After that → Finally." },
         { kind: "choice", prompt: "The opening sentence…", options: ["introduces the person or topic and has no sequence word", "starts with First"], answer: 0, explain: "Find the opening sentence: it introduces the person or topic and has no sequence word." },
-        { kind: "choice", prompt: "Why can’t (D) come before (B)?", options: ["she must come after the name Meera is introduced", "(D) is too long"], answer: 0, explain: "Pronouns come after the name is introduced." },
+        { kind: "choice", context: "Two of the jumbled sentences: (B) Meera was asked to prepare a report on campus recycling. (D) First, she met the facilities manager to collect data.", prompt: "Why can’t (D) come before (B)?", options: ["she must come after the name Meera is introduced", "(D) is too long"], answer: 0, explain: "(D) uses the pronoun she, and a pronoun comes only after the name (Meera, in B) is introduced." },
       ]}
     />
   );
@@ -361,7 +361,7 @@ export function CombineDemo() {
       challenges={[
         { kind: "choice", prompt: "Which conjunction shows a result?", options: ["so", "because", "although"], answer: 0, explain: "so shows result: Ravi studied hard, so he passed with distinction." },
         { kind: "choice", prompt: "Where does the comma go with so?", options: ["Before so", "After so"], answer: 0, explain: "Check punctuation: a comma before so." },
-        { kind: "choice", prompt: "Why “Anil writes well and is a good speaker” (no “he”)?", options: ["The repeated subject is removed", "and cannot take he"], answer: 0, explain: "Remove repeated words so the sentence is not wordy." },
+        { kind: "choice", context: "“Anil writes well. He is a good speaker.” is joined into “Anil writes well and is a good speaker.”", prompt: "Why is there no “he” in the joined sentence?", options: ["The repeated subject is removed", "and cannot take he"], answer: 0, explain: "He means Anil, who is already the subject, so the repeated subject is removed and the sentence is not wordy." },
       ]}
     />
   );

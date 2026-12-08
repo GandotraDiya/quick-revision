@@ -130,10 +130,10 @@ export function MrArgKindsDemo() {
           <TryOwn label="Name in the first two calls" value={name} onValue={setName} maxLength={12} check={(t) => (/^[A-Za-z][A-Za-z ]{0,11}$/.test(t) ? null : "Use letters only, like Ravi.")} examples={[{ value: "Ravi" }, { value: "Meena" }]} />
         </>
       }
-      predict={{ question: "What does greet(msg=\"Welcome\", name=\"Anita\") print?", options: ["Welcome, Anita", "Anita, Welcome", "Hello, Anita", "Error"], answer: 0, explain: "Keyword arguments go to the named slots, whatever their order." }}
+      predict={{ context: "def greet(name, msg=\"Hello\"): print(msg + \",\", name)", question: "What does greet(msg=\"Welcome\", name=\"Anita\") print?", options: ["Welcome, Anita", "Anita, Welcome", "Hello, Anita", "Error"], answer: 0, explain: "Keyword arguments go to the named slots, whatever their order." }}
       challenges={[
-        { kind: "choice", prompt: "What does greet(\"Ravi\", \"Hi\") print?", options: ["Hi, Ravi", "Hello, Ravi", "Ravi, Hi", "Hi Ravi"], answer: 0, explain: "Two positional values: name = \"Ravi\", msg = \"Hi\"." },
-        { kind: "choice", prompt: "Which call uses the default for msg?", options: ["greet(\"Ravi\")", "greet(\"Ravi\", \"Hi\")", "greet(msg=\"Hi\", name=\"Ravi\")", "None of them"], answer: 0, explain: "Only greet(\"Ravi\") leaves msg out." },
+        { kind: "choice", context: "def greet(name, msg=\"Hello\"): print(msg + \",\", name)", prompt: "What does greet(\"Ravi\", \"Hi\") print?", options: ["Hi, Ravi", "Hello, Ravi", "Ravi, Hi", "Hi Ravi"], answer: 0, explain: "Two positional values: name = \"Ravi\", msg = \"Hi\"." },
+        { kind: "choice", context: "def greet(name, msg=\"Hello\"): print(msg + \",\", name)", prompt: "Which call uses the default for msg?", options: ["greet(\"Ravi\")", "greet(\"Ravi\", \"Hi\")", "greet(msg=\"Hi\", name=\"Ravi\")", "None of them"], answer: 0, explain: "Only greet(\"Ravi\") leaves msg out." },
         { kind: "choice", prompt: "Why is def f(a=1, b): an error?", options: ["A non-default argument follows a default argument", "a=1 is not allowed", "b needs a type", "Functions need three parameters"], answer: 0, explain: "With positional values filled left to right, Python could not tell which parameter one value belongs to." },
       ]}
     />
@@ -180,11 +180,11 @@ export function MrInterestDemo() {
       headline={`principal = ${p}`}
       render={(f) => <Slots state={f.state} />}
       controls={<TryOwn label="principal" value={text} onValue={setText} inputMode="numeric" maxLength={6} check={intCheck(1, 999999, "the principal")} examples={[{ value: "10000", label: "10000 (exam)" }, { value: "2500" }]} />}
-      predict={{ question: "What does print(calc_interest(10000)) show?", options: ["500.0", "500", "1600.0", "50000.0"], answer: 0, explain: "rate = 5 and years = 1 are defaults: 10000 × 5 × 1 / 100 = 500.0." }}
+      predict={{ context: "def calc_interest(principal, rate=5, years=1): return principal * rate * years / 100. Calls: (a) calc_interest(10000), (b) calc_interest(10000, 8, 2), (c) calc_interest(years=2, principal=10000, rate=8).", question: "What does print(calc_interest(10000)) show?", options: ["500.0", "500", "1600.0", "50000.0"], answer: 0, explain: "rate = 5 and years = 1 are defaults: 10000 × 5 × 1 / 100 = 500.0." }}
       challenges={[
-        { kind: "choice", prompt: "Why do calls (b) and (c) give the same answer?", options: ["Both set principal = 10000, rate = 8, years = 2", "Keywords are ignored", "Defaults are used in both", "They don't"], answer: 0, explain: "The keyword call sends each value to its named slot, so the slots match call (b)." },
-        { kind: "choice", prompt: "What does calc_interest(10000, 8) return?", options: ["800.0", "1600.0", "500.0", "80.0"], answer: 0, explain: "years takes its default 1: 10000 × 8 × 1 / 100 = 800.0." },
-        { kind: "choice", prompt: "Why does the output end in .0?", options: ["/ always gives a float", "principal is a float", "print adds .0", "rate is 5"], answer: 0, explain: "True division / returns a float even for whole results." },
+        { kind: "choice", context: "def calc_interest(principal, rate=5, years=1): return principal * rate * years / 100. Calls: (a) calc_interest(10000), (b) calc_interest(10000, 8, 2), (c) calc_interest(years=2, principal=10000, rate=8).", prompt: "Why do calls (b) and (c) give the same answer?", options: ["Both set principal = 10000, rate = 8, years = 2", "Keywords are ignored", "Defaults are used in both", "They don't"], answer: 0, explain: "The keyword call sends each value to its named slot, so the slots match call (b)." },
+        { kind: "choice", context: "def calc_interest(principal, rate=5, years=1): return principal * rate * years / 100. Calls: (a) calc_interest(10000), (b) calc_interest(10000, 8, 2), (c) calc_interest(years=2, principal=10000, rate=8).", prompt: "What does calc_interest(10000, 8) return?", options: ["800.0", "1600.0", "500.0", "80.0"], answer: 0, explain: "years takes its default 1: 10000 × 8 × 1 / 100 = 800.0." },
+        { kind: "choice", context: "def calc_interest(principal, rate=5, years=1): return principal * rate * years / 100. Calls: (a) calc_interest(10000), (b) calc_interest(10000, 8, 2), (c) calc_interest(years=2, principal=10000, rate=8).", prompt: "Why does the output end in .0?", options: ["/ always gives a float", "principal is a float", "print adds .0", "rate is 5"], answer: 0, explain: "True division / returns a float even for whole results." },
       ]}
     />
   );

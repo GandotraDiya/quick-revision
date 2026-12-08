@@ -80,6 +80,7 @@ const CHAT_GROUPS: ChipGroup[] = [
 const PROMPT_ORDER = ["Role", "Task", "Details", "Format", "Tone"];
 
 const WHAT_PREDICT: PredictSpec = {
+  context: "You type a prompt into a Generative AI chatbot, such as \"Write a poem on the monsoon in four lines\", and press Generate.",
   question: "You press Generate. What comes back?",
   options: ['A label, like "poem" or "not poem"', "Brand-new writing made from your prompt", "A poem copied from a website"],
   answer: 1,
@@ -219,6 +220,7 @@ function highlight(text: string, list: string[], on: boolean) {
 }
 
 const TRAD_PREDICT: PredictSpec = {
+  context: "An email spam filter checks each new email in your inbox, such as \"Your account is blocked. Reply with your OTP to unlock it immediately.\"",
   question: "The filter finishes scanning. What will it give back?",
   options: ["A reply email", "One label: spam or not spam", "A summary of the email"],
   answer: 1,
@@ -407,6 +409,7 @@ function VideoPlayer({ run }: { run: number }) {
 }
 
 const CONTENT_PREDICT: PredictSpec = {
+  context: "You ask an image tool such as Midjourney to make a poster for the college tech fest TechNova 2026. Your first prompt only asks for a \"bright, futuristic\" style.",
   question: "You add more details to the poster prompt. What happens?",
   options: ["Nothing changes", "The poster follows the details more closely", "The tool makes a video instead"],
   answer: 1,
@@ -588,10 +591,11 @@ const CLAIMS = [
 ];
 
 const HALLU_PREDICT: PredictSpec = {
+  context: "A chatbot gives three claims: (1) Solar and wind are renewable sources of energy. (2) Reference: \"Sunlight Over India\" by A. Rao (2018). (3) Solar panels turn sunlight into electricity. You check each one in a textbook and on official websites.",
   question: "The chatbot sounds sure about all three claims. How many will pass the check?",
   options: ["All three", "Two of three", "None of them"],
   answer: 1,
-  explain: "Two claims check out. The book was made up: it sounds real but does not exist.",
+  explain: "Claims 1 and 3 are found in the textbook and on an official website. The book \"Sunlight Over India\" is not found in any trusted source: it sounds real but was made up.",
 };
 
 export function HallucinationDemo() {
@@ -753,6 +757,7 @@ function Lane({ title, steps, elapsed, started, clock }: { title: string; steps:
 }
 
 const FLOW_PREDICT: PredictSpec = {
+  context: "A college fest needs a poster, a one-minute promo video and a voiceover. Traditional workflow: a designer, a video editor and a voice artist each make one part. Gen AI workflow: you write prompts, tools generate the parts, and a human reviews them.",
   question: "After the first drafts, you request one change. Which workflow loses more time?",
   options: ["Traditional", "Gen AI", "Both lose the same"],
   answer: 0,
@@ -857,6 +862,7 @@ export function DisruptionDemo() {
         items={[
           {
             kind: "match",
+            context: "A college fest needs a poster, a one-minute promo video and a voiceover. Traditional workflow: a designer, a video editor and a voice artist each make one part. Gen AI workflow: you write prompts, tools generate the parts, and a human reviews them.",
             prompt: "In the traditional workflow, who makes each part?",
             options: [
               { id: "voice", label: "Voice artist" },
@@ -921,6 +927,7 @@ function classify(input: string): { label: string | null; note: string } {
 }
 
 const VS_PREDICT: PredictSpec = {
+  context: "A traditional AI machine is given this bank payment: \"Payment ₹49,999 · 3:12 AM · new device · new city\". It is built for one fixed task.",
   question: "You press Run. What will the traditional machine give back?",
   options: ["A new paragraph", "A label or a score", "A poster"],
   answer: 1,
@@ -1082,6 +1089,7 @@ function PrivateText({ masked, text, onMask, disabled }: { masked: boolean; text
 }
 
 const SAFE_PREDICT: PredictSpec = {
+  context: "A student types this prompt into a chatbot: \"I am Ravi Kumar, phone 98765 43210, Aadhaar 1234 5678 9012. Help me outline an assignment on renewable energy in India.\"",
   question: "Before you send this prompt, what should you do?",
   options: ["Send it as it is", "Remove the name, phone and Aadhaar numbers", "Add your password too"],
   answer: 1,
@@ -1186,6 +1194,7 @@ export function ResponsibleUseDemo() {
           },
           {
             kind: "choice",
+            context: "A student asks a chatbot for help with an assignment on renewable energy in India. The chatbot says: \"Installed solar capacity is 40 GW.\"",
             prompt: "The chatbot gives a capacity figure. What do you do next?",
             options: ["Copy it into the assignment", "Cross-check it with an official website or textbook"],
             answer: 1,
@@ -1370,6 +1379,7 @@ type SituationKey = keyof typeof SITUATIONS;
 type ModelKey = keyof typeof MODELS;
 
 const OPEN_PREDICT: PredictSpec = {
+  context: "A college wants an AI chatbot for its students. It can pick Llama, an open-source model, or GPT-4, a closed-source model made by a company.",
   question: "If the college picks GPT-4, where does a student's question go?",
   options: ["Stays on the college server", "Goes to the provider's server", "Is not sent anywhere"],
   answer: 1,

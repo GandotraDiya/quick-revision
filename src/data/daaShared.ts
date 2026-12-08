@@ -25,7 +25,9 @@ export function mcqStatement(question: string, options: string[]) {
  * A Quick Check MCQ. `answer` is the index of the correct option as written in the question bank (a = 0).
  * The options are shown in a fixed shuffled order (the same every visit), and the answer index follows them.
  */
-export function qc(id: string, prompt: string, options: string[], answer: number, explanation: string): QuickCheckItem {
+export function qc(id: string, prompt: string, options: string[], answer: number, explanation: string, context?: string): QuickCheckItem {
   const order = displayOrder(`${id}|${prompt}`, options.length);
-  return { id, prompt, options: order.map((index) => options[index]), answer: order.indexOf(answer), explanation };
+  const item: QuickCheckItem = { id, prompt, options: order.map((index) => options[index]), answer: order.indexOf(answer), explanation };
+  if (context) item.context = context;
+  return item;
 }

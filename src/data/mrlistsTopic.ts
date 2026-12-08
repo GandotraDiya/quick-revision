@@ -96,9 +96,9 @@ export const mrlistsTopics: Topic[] = [
       { label: "Assign", text: "a[1:3] = [99] → [10, 99, 40, 50, 60, 70].", conceptId: "mr-list-slice" },
     ],
     quickCheck: [
-      qc("mrlists-qc1", "a = [10, 20, 30, 40, 50, 60, 70]. What is a[-2]?", ["60", "20", "70", "50"], 0, "a[−1] is the last item (70), so a[−2] is the second last, 60."),
-      qc("mrlists-qc2", "For the same list, what does print(a[2:5]) show?", ["[30, 40, 50]", "[20, 30, 40, 50]", "[30, 40, 50, 60]", "[20, 30, 40]"], 0, "Indexes 2, 3, 4: the slice stops before index 5."),
-      qc("mrlists-qc3", "For the same list, what does print(a[-2:-6:-2]) show?", ["[60, 40]", "[60, 40, 20]", "[20, 40]", "[]"], 0, "Start at 60 and move left 2 at a time, stopping before index −6 (20)."),
+      qc("mrlists-qc1", "a = [10, 20, 30, 40, 50, 60, 70]. What is a[-2]?", ["60", "20", "70", "50"], 0, "a[−1] is the last item (70), so a[−2] is the second last, 60.", "a = [10, 20, 30, 40, 50, 60, 70]"),
+      qc("mrlists-qc2", "For the same list, what does print(a[2:5]) show?", ["[30, 40, 50]", "[20, 30, 40, 50]", "[30, 40, 50, 60]", "[20, 30, 40]"], 0, "Indexes 2, 3, 4: the slice stops before index 5.", "a = [10, 20, 30, 40, 50, 60, 70]"),
+      qc("mrlists-qc3", "For the same list, what does print(a[-2:-6:-2]) show?", ["[60, 40]", "[60, 40, 20]", "[20, 40]", "[]"], 0, "Start at 60 and move left 2 at a time, stopping before index −6 (20).", "a = [10, 20, 30, 40, 50, 60, 70]"),
     ],
     examTip: "In a slicing question each output is worth 1 mark: write every output exactly, with square brackets and commas, e.g. [30, 40, 50].",
   },

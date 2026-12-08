@@ -291,7 +291,7 @@ export function RequestEmailDemo() {
       end={{ who: "meera", great: "Clear subject, specific questions, a reason and a polite close — enquiry sent!", keep: "Name exactly what you need and why it matters. Try the practice." }}
       challenges={[
         { kind: "choice", prompt: "A request email needs…", options: ["a reason why the information is important", "no introduction"], answer: 0, explain: "Introduction, specific questions, a reason and a polite closing." },
-        { kind: "choice", prompt: "In the A1 marks, “relevant details and reason” carries…", options: ["2 marks", "1 mark"], answer: 0, explain: "Subject and format (1), introduction and purpose (1), relevant details and reason (2), polite closing, grammar and mechanics (1)." },
+        { kind: "choice", prompt: "When a request email is marked out of 5, “relevant details and reason” carries…", options: ["2 marks", "1 mark"], answer: 0, explain: "Subject and format (1), introduction and purpose (1), relevant details and reason (2), polite closing, grammar and mechanics (1)." },
         { kind: "choice", prompt: "An enquiry email should let the reader…", options: ["know exactly what you need after one reading", "guess what you need"], answer: 0, explain: "The reader should know exactly what you need after one reading." },
       ]}
     />
@@ -406,7 +406,7 @@ export function ToneDemo() {
       challenges={[
         { kind: "choice", prompt: "The urgent subject line should include…", options: ["the word Urgent and the problem", "only the word Help"], answer: 0, explain: "Write a Subject that includes the word Urgent and the problem." },
         { kind: "choice", prompt: "Why list the steps you already tried?", options: ["So the helpdesk does not repeat them", "To make it longer"], answer: 0, explain: "List the steps you already tried, so the helpdesk does not repeat them." },
-        { kind: "choice", prompt: "Which part shows the impact?", options: ["Our client demo is scheduled for tomorrow at 11 a.m.", "Dear IT Support Team,"], answer: 0, explain: "Explain the impact (the client demo, team members blocked)." },
+        { kind: "choice", context: "Sneha writes an urgent email to the IT helpdesk: her team’s shared project server has been unreachable since morning, one day before a client demo.", prompt: "Which line in her email shows the impact?", options: ["Our client demo is scheduled for tomorrow at 11 a.m.", "Dear IT Support Team,"], answer: 0, explain: "The impact is how the problem hurts the work: the client demo is tomorrow and team members are blocked. “Dear IT Support Team,” is only the greeting." },
       ]}
     />
   );
@@ -498,8 +498,8 @@ export function EmailCounterDemo() {
       end={{ who: "ravi", great: "Dates, reason, a solid work plan and a polite request — leave email sent!", keep: "Show how your work will be handled while you are away. Try the practice." }}
       challenges={[
         { kind: "choice", prompt: "A leave email must show responsibility by…", options: ["explaining how work will be managed", "using the word Urgent"], answer: 0, explain: "It must give the dates and reason clearly and show responsibility by explaining how work will be managed." },
-        { kind: "choice", prompt: "Which subject line fits the A3 email?", options: ["Request for Leave on 20 and 21 October 2026", "Leave"], answer: 0, explain: "Write a Subject with the leave dates." },
-        { kind: "choice", prompt: "“Reason and work plan” carries…", options: ["2 marks", "1 mark"], answer: 0, explain: "Format and subject (1), clear purpose and dates (1), reason and work plan (2), polite request, grammar and mechanics (1)." },
+        { kind: "choice", context: "Kiran emails his team manager, Mr. Iyer, asking for leave on 20 and 21 October 2026 for his sister’s wedding in Warangal.", prompt: "Which subject line fits Kiran’s leave email?", options: ["Request for Leave on 20 and 21 October 2026", "Leave"], answer: 0, explain: "Write a Subject with the purpose and the leave dates (20 and 21 October 2026); “Leave” alone is vague." },
+        { kind: "choice", prompt: "When a leave email is marked out of 5, “reason and work plan” carries…", options: ["2 marks", "1 mark"], answer: 0, explain: "Format and subject (1), clear purpose and dates (1), reason and work plan (2), polite request, grammar and mechanics (1)." },
       ]}
     />
   );

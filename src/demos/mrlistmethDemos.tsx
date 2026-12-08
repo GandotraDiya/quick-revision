@@ -54,7 +54,7 @@ export function MrAppendExtendDemo() {
           <TryOwn label="List to add" value={text} onValue={setText} check={intsCheck({ min: -99, max: 99, maxLen: 4, sample: "3, 4" })} examples={[{ value: "3, 4" }, { value: "5, 6, 7" }]} />
         </>
       }
-      predict={{ question: "What does print(a) show after a.append([3, 4])?", options: ["[1, 2, [3, 4]]", "[1, 2, 3, 4]", "[[1, 2], [3, 4]]", "[1, 2, 3]"], answer: 0, explain: "append adds the whole list as one item at the end." }}
+      predict={{ context: "a = [1, 2]", question: "What does print(a) show after a.append([3, 4])?", options: ["[1, 2, [3, 4]]", "[1, 2, 3, 4]", "[[1, 2], [3, 4]]", "[1, 2, 3]"], answer: 0, explain: "append adds the whole list as one item at the end." }}
       challenges={[
         { kind: "choice", prompt: "b = [1, 2]; b.extend([3, 4]). What is len(b)?", options: ["4", "3", "2", "6"], answer: 0, explain: "extend adds each of the two items." },
         { kind: "choice", prompt: "Which call gives [1, 2, 5]?", options: ["[1, 2].append(5) or [1, 2].extend([5])", "Only append(5)", "Only extend(5)", "append([5])"], answer: 0, explain: "append(5) adds one item 5; extend([5]) adds the one item of [5]." },
@@ -255,9 +255,9 @@ export function MrFruitsDemo() {
           </div>
         </div>
       }
-      predict={{ question: "What is the final list in the exam program?", options: ["['kiwi', 'cherry', 'apple']", "['apple', 'cherry', 'kiwi']", "['kiwi', 'cherry', 'apple', 'mango']", "['mango', 'kiwi', 'cherry', 'apple']"], answer: 0, explain: "mango was popped, banana removed; reverse alphabetical gives kiwi, cherry, apple." }}
+      predict={{ context: "fruits = [\"apple\", \"banana\", \"cherry\"]. Then: (a) fruits.append(\"mango\") (b) fruits.insert(1, \"kiwi\") (c) fruits.remove(\"banana\") (d) last = fruits.pop(), then print(last, fruits) (e) fruits.sort(reverse=True)", question: "What is the final list in the exam program?", options: ["['kiwi', 'cherry', 'apple']", "['apple', 'cherry', 'kiwi']", "['kiwi', 'cherry', 'apple', 'mango']", "['mango', 'kiwi', 'cherry', 'apple']"], answer: 0, explain: "mango was popped, banana removed; reverse alphabetical gives kiwi, cherry, apple." }}
       challenges={[
-        { kind: "choice", prompt: "What does print(last, fruits) show in part (d)?", options: ["mango ['apple', 'kiwi', 'cherry']", "['apple', 'kiwi', 'cherry'] mango", "cherry ['apple', 'kiwi', 'mango']", "None ['apple', 'kiwi', 'cherry']"], answer: 0, explain: "pop() removes and returns the last item, mango." },
+        { kind: "choice", context: "fruits = [\"apple\", \"banana\", \"cherry\"]. Then: (a) fruits.append(\"mango\") (b) fruits.insert(1, \"kiwi\") (c) fruits.remove(\"banana\") (d) last = fruits.pop(), then print(last, fruits) (e) fruits.sort(reverse=True)", prompt: "What does print(last, fruits) show in part (d)?", options: ["mango ['apple', 'kiwi', 'cherry']", "['apple', 'kiwi', 'cherry'] mango", "cherry ['apple', 'kiwi', 'mango']", "None ['apple', 'kiwi', 'cherry']"], answer: 0, explain: "pop() removes and returns the last item, mango." },
         { kind: "choice", prompt: "Which statement sorts in descending order?", options: ["fruits.sort(reverse=True)", "fruits.sort(desc)", "fruits.reverse()", "sorted(fruits)"], answer: 0, explain: "reverse=True sorts from largest to smallest; reverse() only flips the current order." },
         { kind: "choice", prompt: "What happens with fruits.remove(\"grape\") if grape is not in the list?", options: ["ValueError: list.remove(x): x not in list", "Nothing", "The last item is removed", "grape is added"], answer: 0, explain: "remove needs the value to be in the list." },
       ]}

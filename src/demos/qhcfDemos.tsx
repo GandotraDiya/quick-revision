@@ -307,7 +307,7 @@ export function OtherNumberDemo() {
         revealed={steps.moved || !isDefault}
         items={[
           { kind: "choice", prompt: "HCF 12, LCM 360, one number 60. The other?", options: ["72", "6", "300"], answer: 0, explain: "60 × b = 12 × 360 = 4320, so b = 4320 / 60 = 72.", hint: "Divide both sides of the scale by 60.", proof: '[data-proof="found"]' },
-          { kind: "choice", prompt: "Why check the HCF and LCM after finding 72?", options: ["To confirm 60 and 72 really have HCF 12 and LCM 360", "Because the formula is only approximate"], answer: 0, explain: "60 = 2² × 3 × 5 and 72 = 2³ × 3²: HCF = 12, LCM = 360.", hint: "Look at the two green check boxes.", proof: '[data-proof="verify"]' },
+          { kind: "choice", context: "Two numbers have HCF 12 and LCM 360. One of them is 60. Using HCF × LCM = a × b, we get 60 × b = 4320, so b = 72.", prompt: "Why check the HCF and LCM after finding 72?", options: ["To confirm 60 and 72 really have HCF 12 and LCM 360", "Because the formula is only approximate"], answer: 0, explain: "60 = 2² × 3 × 5 and 72 = 2³ × 3²: HCF = 12, LCM = 360.", hint: "Look at the two green check boxes.", proof: '[data-proof="verify"]' },
           { kind: "choice", prompt: "84 and 120 have HCF 12. Their LCM is…", options: ["840", "10,080", "120"], answer: 0, explain: "84 × 120 = 10,080 = 12 × LCM → LCM = 840.", hint: "Choose Missing: LCM and try 12, 84, 120.", proof: '[data-proof="scale"]' },
         ]}
       />
@@ -406,9 +406,9 @@ export function BellsDemo() {
         conceptId="q-hc-bells"
         revealed={steps.moved || !isDefault}
         items={[
-          { kind: "choice", prompt: "Why use the LCM for the bells?", options: ["They meet at a multiple of all three intervals", "The HCF is too small"], answer: 0, explain: "The first common multiple is the LCM.", hint: "Where do all three rows have a mark?", proof: '[data-proof="timeline"]' },
-          { kind: "choice", prompt: "LCM of 15, 20 and 24?", options: ["120", "7200", "60"], answer: 0, explain: "2³ × 3 × 5 = 120.", hint: "Highest power of each prime: 2³, 3, 5.", proof: '[data-proof="answer"]' },
-          { kind: "choice", prompt: "They ring together at 9:00 a.m. Next time?", options: ["11:00 a.m.", "10:00 a.m.", "9:59 a.m."], answer: 0, explain: "120 minutes = 2 hours.", hint: "Read the green end of the axis.", proof: '[data-proof="answer"]' },
+          { kind: "choice", context: "Three bells ring every 15, 20 and 24 minutes. They all ring together at 9:00 a.m.", prompt: "Why use the LCM for the bells?", options: ["They meet at a multiple of all three intervals", "The HCF is too small"], answer: 0, explain: "The first common multiple is the LCM.", hint: "Where do all three rows have a mark?", proof: '[data-proof="timeline"]' },
+          { kind: "choice", context: "Three bells ring every 15, 20 and 24 minutes. They all ring together at 9:00 a.m.", prompt: "LCM of 15, 20 and 24?", options: ["120", "7200", "60"], answer: 0, explain: "2³ × 3 × 5 = 120.", hint: "Highest power of each prime: 2³, 3, 5.", proof: '[data-proof="answer"]' },
+          { kind: "choice", context: "Three bells ring every 15, 20 and 24 minutes. They all ring together at 9:00 a.m.", prompt: "They ring together at 9:00 a.m. Next time?", options: ["11:00 a.m.", "10:00 a.m.", "9:59 a.m."], answer: 0, explain: "The bells next ring together after LCM(15, 20, 24) = 120 minutes = 2 hours, at 11:00 a.m.", hint: "Read the green end of the axis.", proof: '[data-proof="answer"]' },
         ]}
       />
     </>
@@ -458,7 +458,7 @@ export function TilesDemo() {
             <Slider label="Tile side" unit=" cm" value={s} min={small} max={Math.min(W, H)} step={10} onChange={setSide} />
             <button type="button" className="button button-primary ai-run" onClick={() => { setSide(best); replay.replay(); }}>Largest tile that fits</button>
             <TryOwn label="Floor (cm)" value={`${H} × ${W}`} onValue={(v) => { const [x, y] = v.split(/[x×,\s]+/i).filter(Boolean).map(Number); setFloor([x, y]); setSide(gcd(x, y)); replay.replay(); }} check={floorCheck} maxLength={13} examples={[{ value: "360 × 480" }, { value: "240 × 360" }, { value: "300 × 450" }]} />
-            <PredictHint spec={{ question: "Will a 100 cm tile cover 360 × 480 exactly?", options: ["No, 100 does not divide 360 or 480", "Yes"], answer: 0, explain: "Only common factors of 360 and 480 fit." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
+            <PredictHint spec={{ context: "A floor is 360 cm × 480 cm. We cover it with equal square tiles, with no gaps and no cut tiles.", question: "Will a 100 cm tile cover 360 × 480 exactly?", options: ["No, 100 does not divide 360 or 480", "Yes"], answer: 0, explain: "Only common factors of 360 and 480 fit." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
           </>
         }
         footer={<PromptPanel label="Working" code={lines.join("\n") + `\nFinal answer: each tile is ${best} cm × ${best} cm, and ${(H / best) * (W / best)} tiles are needed.`} highlights={[lines[at]]} />}
@@ -499,9 +499,9 @@ export function TilesDemo() {
         conceptId="q-hc-tiles"
         revealed={steps.moved || !isDefault}
         items={[
-          { kind: "choice", prompt: "Why is the tile side the HCF?", options: ["It must divide both lengths exactly, and be as large as possible", "It must be a multiple of both lengths"], answer: 0, explain: "The largest common divisor of 360 and 480 is 120.", hint: "Try 100 cm on the slider: where are the gaps?", proof: '[data-proof="floor"]' },
-          { kind: "choice", prompt: "HCF(360, 480)?", options: ["120", "60", "1440"], answer: 0, explain: "2³ × 3 × 5 = 120.", hint: "Press Largest tile that fits.", proof: '[data-proof="answer"]' },
-          { kind: "choice", prompt: "How many 120 cm tiles?", options: ["12", "7", "16"], answer: 0, explain: "360 / 120 = 3 and 480 / 120 = 4: 3 × 4 = 12.", hint: "Count rows × columns.", proof: '[data-proof="answer"]' },
+          { kind: "choice", context: "A floor is 360 cm × 480 cm. We cover it with equal square tiles, with no gaps and no cut tiles.", prompt: "Why is the tile side the HCF?", options: ["It must divide both lengths exactly, and be as large as possible", "It must be a multiple of both lengths"], answer: 0, explain: "The largest common divisor of 360 and 480 is 120.", hint: "Try 100 cm on the slider: where are the gaps?", proof: '[data-proof="floor"]' },
+          { kind: "choice", context: "A floor is 360 cm × 480 cm. We cover it with equal square tiles, with no gaps and no cut tiles.", prompt: "HCF(360, 480)?", options: ["120", "60", "1440"], answer: 0, explain: "2³ × 3 × 5 = 120.", hint: "Press Largest tile that fits.", proof: '[data-proof="answer"]' },
+          { kind: "choice", context: "A floor is 360 cm × 480 cm. We cover it with equal square tiles, with no gaps and no cut tiles.", prompt: "How many 120 cm tiles?", options: ["12", "7", "16"], answer: 0, explain: "360 / 120 = 3 and 480 / 120 = 4: 3 × 4 = 12.", hint: "Count rows × columns.", proof: '[data-proof="answer"]' },
         ]}
       />
     </>
@@ -634,7 +634,7 @@ export function FractionsDemo() {
         items={[
           { kind: "choice", prompt: "HCF of 2/9, 4/15, 8/21?", options: ["2/315", "2/3", "8/315"], answer: 0, explain: "HCF(2, 4, 8) / LCM(9, 15, 21) = 2 / 315.", hint: "HCF on top, LCM below.", proof: '[data-proof="hcf"]' },
           { kind: "choice", prompt: "LCM of 2/9, 4/15, 8/21?", options: ["8/3", "8/315", "2/3"], answer: 0, explain: "LCM(2, 4, 8) / HCF(9, 15, 21) = 8 / 3.", hint: "LCM on top, HCF below.", proof: '[data-proof="lcm"]' },
-          { kind: "choice", prompt: "Ribbons 0.6, 1.5, 2.4 m: greatest equal piece?", options: ["0.3 m", "0.6 m", "12 m"], answer: 0, explain: "3/5, 3/2, 12/5 → HCF(3, 3, 12) / LCM(5, 2, 5) = 3/10 = 0.3 m.", hint: "Try the ribbons chip.", proof: '[data-proof="hcf"]' },
+          { kind: "choice", context: "Three ribbons are 0.6 m, 1.5 m and 2.4 m long. We cut all three into pieces of the same length, with nothing left over.", prompt: "Ribbons 0.6, 1.5, 2.4 m: greatest equal piece?", options: ["0.3 m", "0.6 m", "12 m"], answer: 0, explain: "3/5, 3/2, 12/5 → HCF(3, 3, 12) / LCM(5, 2, 5) = 3/10 = 0.3 m.", hint: "Try the ribbons chip.", proof: '[data-proof="hcf"]' },
         ]}
       />
     </>
@@ -728,7 +728,7 @@ export function CommonMultiplesDemo() {
         revealed={steps.moved || !isDefault}
         items={[
           { kind: "choice", prompt: "Every common multiple of 4 and 6 is a multiple of…", options: ["12", "24", "2"], answer: 0, explain: "LCM(4, 6) = 2² × 3 = 12.", hint: "Look at the first amber chip.", proof: '[data-proof="rows"]' },
-          { kind: "choice", prompt: "Which number shows Riya's claim is false?", options: ["12", "24", "48"], answer: 0, explain: "12 is a multiple of 4 and 6, but not of 24.", hint: "Find a common multiple that is amber, not green.", proof: '[data-proof="rows"]' },
+          { kind: "choice", context: "Riya says: since 4 × 6 = 24, every common multiple of 4 and 6 must be a multiple of 24.", prompt: "Which number shows Riya's claim is false?", options: ["12", "24", "48"], answer: 0, explain: "12 is a multiple of 4 and 6, but not of 24.", hint: "Find a common multiple that is amber, not green.", proof: '[data-proof="rows"]' },
           { kind: "choice", prompt: "When is the LCM equal to the product a × b?", options: ["When a and b are co-prime", "Always", "When a and b are even"], answer: 0, explain: "Try 8, 9: co-prime, LCM = 72 = 8 × 9.", hint: "Try the 8, 9 chip.", proof: '[data-proof="answer"]' },
         ]}
       />
@@ -782,7 +782,7 @@ export function SameRemainderDemo() {
         controls={
           <>
             <TryOwn label="Numbers r remainder" value={text} onValue={(t) => { setText(t); replay.replay(); }} check={remCheck} maxLength={24} examples={[{ value: "245, 1029 r 5" }, { value: "245, 1029 r 0", label: "245, 1029 r 0" }]} />
-            <PredictHint spec={{ question: "Which numbers does the divisor go into exactly?", options: ["240 and 1024", "245 and 1029", "250 and 1034"], answer: 0, explain: "Subtract the remainder 5 from each number." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
+            <PredictHint spec={{ context: "Find the largest number that divides 245 and 1029 and leaves remainder 5 each time.", question: "Which numbers does the divisor go into exactly?", options: ["240 and 1024", "245 and 1029", "250 and 1034"], answer: 0, explain: "Subtract the remainder 5 from each number." }} guess={guess} onGuess={setGuess} revealed={steps.moved || !isDefault} />
           </>
         }
         footer={<PromptPanel label="Working" code={lines.join("\n") + `\nFinal answer: ${H}.`} highlights={[lines[at]]} />}
@@ -830,9 +830,9 @@ export function SameRemainderDemo() {
         conceptId="q-hc-remainder"
         revealed={steps.moved || !isDefault}
         items={[
-          { kind: "choice", prompt: "First step for remainder 5?", options: ["Subtract 5 from each number", "Add 5 to each number", "Divide each by 5"], answer: 0, explain: "The divisor goes exactly into 245 − 5 and 1029 − 5.", hint: "Look at the two top boxes.", proof: '[data-proof="reduced"]' },
-          { kind: "choice", prompt: "HCF(240, 1024)?", options: ["16", "8", "32"], answer: 0, explain: "240 = 2⁴ × 3 × 5, 1024 = 2¹⁰ → 2⁴ = 16.", hint: "Lowest power of the only common prime, 2.", proof: '[data-proof="hcf"]' },
-          { kind: "choice", prompt: "1029 = 16 × ? + 5", options: ["64", "63", "65"], answer: 0, explain: "16 × 64 = 1024, and 1024 + 5 = 1029.", hint: "Read the second bar's label.", proof: '[data-proof="bars"]' },
+          { kind: "choice", context: "Find the largest number that divides 245 and 1029 and leaves remainder 5 each time.", prompt: "First step for remainder 5?", options: ["Subtract 5 from each number", "Add 5 to each number", "Divide each by 5"], answer: 0, explain: "The divisor goes exactly into 245 − 5 and 1029 − 5.", hint: "Look at the two top boxes.", proof: '[data-proof="reduced"]' },
+          { kind: "choice", context: "Find the largest number that divides 245 and 1029 and leaves remainder 5 each time.", prompt: "HCF(240, 1024)?", options: ["16", "8", "32"], answer: 0, explain: "240 = 2⁴ × 3 × 5, 1024 = 2¹⁰ → 2⁴ = 16.", hint: "Lowest power of the only common prime, 2.", proof: '[data-proof="hcf"]' },
+          { kind: "choice", context: "Find the largest number that divides 245 and 1029 and leaves remainder 5 each time.", prompt: "1029 = 16 × ? + 5", options: ["64", "63", "65"], answer: 0, explain: "16 × 64 = 1024, and 1024 + 5 = 1029.", hint: "Read the second bar's label.", proof: '[data-proof="bars"]' },
         ]}
       />
     </>

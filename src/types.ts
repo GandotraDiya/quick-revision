@@ -203,6 +203,8 @@ export type QuickCheckItem = {
   options: string[];
   answer: number;
   explanation: string;
+  /** A short "Context" box shown above the question: a term or situation it needs (1–3 lines). */
+  context?: string;
 };
 
 export type RevisionItem = {

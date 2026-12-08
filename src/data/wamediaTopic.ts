@@ -124,7 +124,7 @@ export const wamediaTopics: Topic[] = [
       },
       {
         id: "wamedia-q3",
-        prompt: "In the key, a desktop breakpoint starts at…",
+        prompt: "A page uses three screen sizes: mobile, tablet and desktop. The desktop breakpoint starts at…",
         options: ["600px", "767px", "768px", "1024px"],
         answer: 3,
         explanation: "Desktop is 1024px and above. Tablet is 768px to 1023px. Mobile is up to 767px.",

@@ -207,7 +207,7 @@ export function KnownPowerDemo() {
       challenges={[
         { kind: "choice", prompt: "5¹⁰ = 5⁶ × 5⁴. Since 5⁶ ≡ 1 (mod 7), 5¹⁰ ≡ …", options: ["5⁴", "5⁶", "1"], answer: 0, explain: "1 × 5⁴ = 5⁴.", hint: "Multiplying by something ≡ 1 changes nothing.", proof: '[data-proof="cycle"]' },
         { kind: "choice", prompt: "625 = 7 × 89 + ?", options: ["2", "5", "6"], answer: 0, explain: "7 × 89 = 623, and 625 − 623 = 2.", hint: "Work out 7 × 89 first.", proof: '[data-proof="answer"]' },
-        { kind: "choice", prompt: "Where does the hand stop for 5⁶ on the 7-place clock?", options: ["1", "6", "0"], answer: 0, explain: "5⁶ ≡ 1 (mod 7): the cycle 5, 4, 6, 2, 3, 1 ends at 1.", hint: "Step through the six hops.", proof: '[data-proof="clock"]' },
+        { kind: "choice", context: "A clock has 7 places, 0 to 6, for the remainders on division by 7. For 5¹, 5², 5³, … the hand points at each power's remainder when divided by 7.", prompt: "Where does the hand stop for 5⁶ on the 7-place clock?", options: ["1", "6", "0"], answer: 0, explain: "The remainders of 5¹ to 5⁶ on division by 7 are 5, 4, 6, 2, 3, 1, so 5⁶ ≡ 1 (mod 7) and the hand stops at 1.", hint: "Step through the six hops.", proof: '[data-proof="clock"]' },
       ]}
     />
   );
@@ -226,7 +226,7 @@ export function RemainderCycleDemo() {
       challenges={[
         { kind: "choice", prompt: "What is the cycle length of the remainders of 3ⁿ (mod 7)?", options: ["6", "4", "7"], answer: 0, explain: "3, 2, 6, 4, 5, 1, and then it repeats.", hint: "Count the hops before the hand lands on 3 again.", proof: '[data-proof="cycle"]' },
         { kind: "choice", prompt: "100 ÷ 6 = ?", options: ["16 remainder 4", "16 remainder 2", "17 remainder 0"], answer: 0, explain: "6 × 16 = 96, and 100 − 96 = 4.", hint: "6 × 16 = 96.", proof: '[data-proof="cycle"]' },
-        { kind: "choice", prompt: "So 3¹⁰⁰ mod 7 = ?", options: ["4", "3", "5"], answer: 0, explain: "3¹⁰⁰ ≡ 3⁴ ≡ 4 (mod 7).", hint: "Read the 4th chip in the cycle.", proof: '[data-proof="answer"]' },
+        { kind: "choice", context: "The remainders of 3¹, 3², 3³, … on division by 7 go 3, 2, 6, 4, 5, 1 and then repeat. 100 ÷ 6 leaves remainder 4.", prompt: "So 3¹⁰⁰ mod 7 = ?", options: ["4", "3", "5"], answer: 0, explain: "Remainder 4 means the 4th term of 3, 2, 6, 4, 5, 1, so 3¹⁰⁰ ≡ 3⁴ ≡ 4 (mod 7).", hint: "Read the 4th chip in the cycle.", proof: '[data-proof="answer"]' },
       ]}
     />
   );
@@ -456,7 +456,7 @@ export function TwoCyclesDemo() {
         items={[
           { kind: "choice", prompt: "The units digit of a power is its remainder on division by…", options: ["10", "8", "4"], answer: 0, explain: "A power cycle repeats the remainder on division by 10.", hint: "Which divisor gives the last digit?", proof: '[data-proof="mod-10"]' },
           { kind: "choice", prompt: "Remainder cycle of 3 (mod 8): 3, 1. 45 is odd, so 3⁴⁵ ≡ …", options: ["3", "1", "5"], answer: 0, explain: "Odd powers land on the 1st place: 3.", hint: "Look at the blue clock.", proof: '[data-proof="mod-m"]' },
-          { kind: "choice", prompt: "Why do the two cycles have different lengths?", options: ["They use different divisors", "The exponents differ", "3 is prime"], answer: 0, explain: "A remainder cycle’s length depends on the divisor.", hint: "The base and power are the same on both clocks.", proof: '[data-proof="mod-m"]' },
+          { kind: "choice", context: "Powers of 3 divided by 10 leave 3, 9, 7, 1 (cycle of 4). The same powers of 3 divided by 8 leave 3, 1 (cycle of 2).", prompt: "Why do the two cycles have different lengths?", options: ["They use different divisors", "The exponents differ", "3 is prime"], answer: 0, explain: "The base 3 and its powers are the same; only the divisor changes (10 or 8), and a remainder cycle’s length depends on the divisor.", hint: "The base and power are the same on both clocks.", proof: '[data-proof="mod-m"]' },
         ]}
       />
     </>

@@ -63,7 +63,10 @@ export function App() {
     if (isPublicRoute(route)) {
       if (auth.status === "ready" && (route.page === "signin" || route.page === "signup")) {
         // Admins start on their dashboard after signing in, unless they were sent here from a specific page.
-        const target = route.next === "/" && isAdminRole(auth.profile?.role) ? paths.admin() : route.next;
+        // Students never go to an admin address (an old link left in the browser): they go to the courses.
+        const admin = isAdminRole(auth.profile?.role);
+        const toAdmin = /^\/admin(\/|\?|$)/.test(route.next);
+        const target = route.next === "/" && admin ? paths.admin() : toAdmin && !admin ? paths.home() : route.next;
         navigate(target, { replace: true });
       }
       return;

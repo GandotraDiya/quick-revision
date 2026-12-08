@@ -19,20 +19,12 @@ import { adminHref, adminPaths, Icon, INACTIVE_DAYS, Notice, showFromSlug, Skele
  */
 export default function AdminPage() {
   const auth = useAuth();
-  if (!isAdminRole(auth.profile?.role)) {
-    return (
-      <main id="main" tabIndex={-1} className="page page-narrow">
-        <p className="eyebrow">Admin</p>
-        <h1>You don't have access to this page.</h1>
-        <p className="actions">
-          <Link to={paths.home()} className="button button-primary">
-            Go to subjects
-          </Link>
-        </p>
-      </main>
-    );
-  }
-  return <Dashboard />;
+  const allowed = isAdminRole(auth.profile?.role);
+  // Students who open an admin address go straight to their courses instead of a "no access" page.
+  useEffect(() => {
+    if (!allowed) navigate(paths.home(), { replace: true });
+  }, [allowed]);
+  return allowed ? <Dashboard /> : null;
 }
 
 /* ===================================================================== pages */

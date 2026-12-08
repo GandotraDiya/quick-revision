@@ -3,7 +3,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { DragCheck, type DragOption, type DragSlot } from "../components/DragCheck";
 import { subjectOfTopic } from "../data/catalog";
 import { challengeKey, recordAttempt, useAttempts, type SavedAttempt } from "../lib/attempts";
-import { revisedKey, saveChallenges, useChallenges } from "../progress";
+import { markHasChallenge, revisedKey, saveChallenges, useChallenges } from "../progress";
 import type { TopicId } from "../types";
 import { Celebrate } from "./shared/Picture";
 import { highlightPy, isPythonLabel } from "./shared/syntax";
@@ -455,7 +455,7 @@ function useProof(selector: string | undefined) {
   const ref = useRef<HTMLDivElement>(null);
   const show = () => {
     if (!selector) return;
-    const card = ref.current?.closest(".ai-unit");
+    const card = ref.current?.closest(".ai-unit, .web-unit");
     const found = card ? Array.from(card.querySelectorAll<HTMLElement>(selector)) : [];
     found.forEach((el) => {
       el.classList.remove("is-proof");
@@ -678,6 +678,8 @@ export function PracticeDock({
   items: Challenge[];
 }) {
   const saved = useChallenges()[revisedKey(topicId, conceptId)];
+  // Lets the concept page know this stage has a challenge, so "Clear stage" waits until it is finished.
+  useEffect(() => markHasChallenge(revisedKey(topicId, conceptId)), [topicId, conceptId]);
   // One attempt only: a finished attempt from an earlier visit is shown again, locked.
   const restored = saved?.results && saved.results.length === items.length ? saved : null;
   // The database is the source of truth: answers saved on any device lock the question here too.
@@ -708,7 +710,7 @@ export function PracticeDock({
 
   // "Tried" means the student used the demo itself: a click or input in the card, outside this strip and the prediction.
   useEffect(() => {
-    const card = ref.current?.closest(".ai-unit");
+    const card = ref.current?.closest(".ai-unit, .web-unit");
     if (!card) return;
     const onUse = (event: Event) => {
       if (!(event.target as HTMLElement).closest(".ai-try, .ai-predict")) setTried(true);

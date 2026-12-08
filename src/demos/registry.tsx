@@ -1,3 +1,4 @@
+import { withWebChallenges } from "./webUnit";
 import { MrHaveNegDemo, MrHaveUseDemo } from "./mrhaveDemos";
 import { MrConjCommaDemo, MrConjJoinDemo, MrConjMoreDemo, MrConjSimpleDemo } from "./mrconjDemos";
 import { MrIntChatDemo, MrIntFeelDemo } from "./mrinterjDemos";
@@ -721,3 +722,6 @@ for (const key of Object.keys(demos)) {
   const subject = subjectOfKey(key);
   if (subject) demos[key] = asUnit(demos[key], subject);
 }
+
+// Web Technologies demos keep their own look and get the "Try a challenge" strip below them.
+withWebChallenges(demos);

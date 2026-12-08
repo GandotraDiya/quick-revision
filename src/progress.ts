@@ -73,6 +73,24 @@ export function useChallenges(): Readonly<Record<string, ChallengeResult>> {
 }
 
 /** Saves the first complete attempt only. Later calls never overwrite it, so the score is the real one. */
+/* Stages whose concept page shows a "Try a challenge" strip (registered when the strip appears). */
+let withChallenge: ReadonlySet<string> = new Set();
+
+export function markHasChallenge(key: string) {
+  if (withChallenge.has(key)) return;
+  withChallenge = new Set(withChallenge).add(key);
+  listeners.forEach((listener) => listener());
+}
+
+export function useHasChallenge(key: string): boolean {
+  return useSyncExternalStore(subscribe, () => withChallenge.has(key));
+}
+
+/** Every question of the stage's challenge has been answered. */
+export function challengeFinished(result: ChallengeResult | undefined): boolean {
+  return Boolean(result?.results && result.results.length === result.total && result.results.every((value) => value != null));
+}
+
 export function saveChallenges(topicId: TopicId, conceptId: string, score: number, total: number, results: (boolean | null)[], picks: (number | null)[]) {
   const key = revisedKey(topicId, conceptId);
   const first = challenges[key];

@@ -3030,3 +3030,17 @@ button:not(.sp-dot), [role="button"], .ai-predict > summary, .button-small { min
 .subj-page .topic-open { color: color-mix(in srgb, var(--hue) 80%, var(--ink)); }
 .subj-page .score-pill, .cat-page .score-pill { background: color-mix(in srgb, var(--hue) 12%, var(--surface)); color: color-mix(in srgb, var(--hue) 80%, var(--ink)); }
 @media (prefers-reduced-motion: reduce) { .subj-page .topic-card:hover { transform: none; } }
+
+/* ---------- Web Technologies: the demo and its "Try a challenge" strip form one card, like the other subjects ---------- */
+.web-unit {
+  margin-top: 32px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); overflow: hidden;
+}
+.web-unit > .demo { margin-top: 0; border: 0; border-radius: 0; }
+
+/* "Clear stage" before the concept's challenge is finished: looks unavailable, and a click explains why. */
+.revised-bar .button.is-locked { opacity: 0.6; cursor: not-allowed; }
+.clear-nudge {
+  flex-basis: 100%; margin: 0; padding: 8px 12px; border-radius: 8px;
+  border-left: 3px solid var(--look); background: var(--look-soft); color: var(--ink); font-size: 0.9rem;
+}

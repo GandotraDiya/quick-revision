@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { questionById } from "../data/catalog";
 import { demos } from "../demos/registry";
-import { revisedKey, toggleRevised, useRevised } from "../progress";
+import { challengeFinished, revisedKey, toggleRevised, useChallenges, useHasChallenge, useRevised } from "../progress";
 import { Link, paths } from "../router";
 import type { Concept, Topic } from "../types";
 import { CodeBlock } from "./CodeBlock";
@@ -12,7 +13,17 @@ export function ConceptBlock({ topic, concept }: { topic: Topic; concept: Concep
   const revised = useRevised();
   const Demo = demos[concept.demo];
   const index = topic.concepts.findIndex((item) => item.id === concept.id);
-  const done = revised.has(revisedKey(topic.id, concept.id));
+  const key = revisedKey(topic.id, concept.id);
+  const done = revised.has(key);
+  // A stage with a challenge can only be cleared once all its challenge questions are answered.
+  const hasChallenge = useHasChallenge(key);
+  const finished = challengeFinished(useChallenges()[key]);
+  const locked = !done && hasChallenge && !finished;
+  // Shown when a locked "Clear stage" is clicked, so the student knows what is missing.
+  const [nudge, setNudge] = useState(false);
+  useEffect(() => {
+    if (!locked) setNudge(false);
+  }, [locked]);
   const also = concept.alsoShowQuestionIds ?? [];
 
   return (
@@ -92,15 +103,23 @@ export function ConceptBlock({ topic, concept }: { topic: Topic; concept: Concep
       <div className="revised-bar">
         <button
           type="button"
-          className={done ? "button button-done" : "button"}
+          className={done ? "button button-done" : locked ? "button is-locked" : "button"}
           aria-pressed={done}
-          onClick={() => toggleRevised(topic.id, concept.id)}
+          aria-disabled={locked}
+          aria-describedby={locked && nudge ? "clear-nudge" : undefined}
+          onClick={() => {
+            if (locked) setNudge(true);
+            else toggleRevised(topic.id, concept.id);
+          }}
         >
           <span aria-hidden="true">{done ? "✓" : "○"}</span> {done ? "Stage cleared" : "Clear stage"}
         </button>
-        <span className="muted">
-          {done ? "This stage is cleared. It counts toward the subject score." : "Clear this stage once you can answer its questions without looking."}
-        </span>
+        {done ? <span className="muted">This stage is cleared. It counts toward the subject score.</span> : null}
+        {locked && nudge ? (
+          <p id="clear-nudge" className="clear-nudge" role="alert">
+            Complete all the questions in “Try a challenge” above to clear this stage.
+          </p>
+        ) : null}
       </div>
     </article>
   );

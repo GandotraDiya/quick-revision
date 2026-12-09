@@ -187,9 +187,11 @@ export async function studentSignIn(niatIdInput: string, password: string): Prom
   const niatId = normaliseNiatId(niatIdInput);
   if (!isNiatId(niatId)) return { ok: false, error: NIAT_NOT_REGISTERED };
   const NOT_RUNNING = "The sign-in service isn't running. Please try again in a few minutes.";
+  // TEMPORARY: with ?debug=1 in the site's address, the sign-in function says which step failed.
+  const debug = new URLSearchParams(window.location.search).get("debug") === "1";
   let response: Response;
   try {
-    response = await fetch("/api/student-login", {
+    response = await fetch(debug ? "/api/student-login?debug=1" : "/api/student-login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ niat_id: niatId }),
@@ -198,14 +200,20 @@ export async function studentSignIn(niatIdInput: string, password: string): Prom
     // The request never got an answer: offline, or the service is down.
     return { ok: false, error: navigator.onLine ? NOT_RUNNING : authMessage(error as Error) };
   }
-  let body: { ok?: boolean; error?: string } | null = null;
+  const text = await response.text().catch(() => "");
+  let body: { ok?: boolean; error?: string; debug?: unknown } | null = null;
   try {
-    body = (await response.json()) as { ok?: boolean; error?: string };
+    body = JSON.parse(text) as { ok?: boolean; error?: string; debug?: unknown };
   } catch {
     // No JSON answer: something other than the sign-in function replied (it isn't running).
   }
-  if (!body) return { ok: false, error: NOT_RUNNING };
-  if (!response.ok || !body.ok) return { ok: false, error: body.error || "Sign-in isn't working right now. Please try again in a few minutes." };
+  if (!body) {
+    return { ok: false, error: debug ? `${NOT_RUNNING} [debug: HTTP ${response.status}, not JSON: ${text.slice(0, 200)}]` : NOT_RUNNING };
+  }
+  if (!response.ok || !body.ok) {
+    const message = body.error || "Sign-in isn't working right now. Please try again in a few minutes.";
+    return { ok: false, error: debug && body.debug ? `${message} [debug: ${JSON.stringify(body.debug)}]` : message };
+  }
   try {
     // The password is the NIAT ID, so it gets the same tidy-up: no spaces, upper case.
     const { error } = await supabase.auth.signInWithPassword({ email: studentEmail(niatId), password: normaliseNiatId(password) });

@@ -93,7 +93,9 @@ function studentLoginDevApi(env: Record<string, string>): Plugin {
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(chunk as Buffer);
           const method = req.method ?? "GET";
-          const request = new Request(`http://localhost/api/student-login`, {
+          // Keep the query string (for ?debug=1), as on Vercel.
+          const query = (req.url ?? "").split("?")[1];
+          const request = new Request(`http://localhost/api/student-login${query ? `?${query}` : ""}`, {
             method,
             headers: { "content-type": "application/json", "x-forwarded-for": req.socket.remoteAddress ?? "local" },
             body: method === "POST" ? Buffer.concat(chunks).toString("utf8") : undefined,
@@ -107,7 +109,15 @@ function studentLoginDevApi(env: Record<string, string>): Plugin {
           const logged: string[] = [];
           const original = console.error;
           console.error = (...args: unknown[]) => {
-            logged.push(args.map(String).join(" "));
+            logged.push(
+              args
+                .map((arg) => {
+                  if (!arg || typeof arg !== "object") return String(arg);
+                  const { message, code } = arg as { message?: unknown; code?: unknown };
+                  return [message, code && `(${code})`].filter(Boolean).join(" ") || JSON.stringify(arg);
+                })
+                .join(" "),
+            );
             original(...args);
           };
           let response: Response;
@@ -117,7 +127,8 @@ function studentLoginDevApi(env: Record<string, string>): Plugin {
             console.error = original;
           }
           let text = await response.text();
-          if (response.status >= 500 && logged.length) {
+          // With ?debug=1 the function's own answer is kept, so local shows exactly what Vercel would.
+          if (response.status >= 500 && logged.length && !/(^|&)debug=1(&|$)/.test(query ?? "")) {
             text = JSON.stringify({ ok: false, error: `Local test: ${logged.join(" | ")}` });
           }
           res.statusCode = response.status;

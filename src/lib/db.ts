@@ -20,6 +20,7 @@ export type Profile = {
   full_name: string;
   email: string;
   roll_no: string;
+  /** Empty ("") for a student with no university; the database stores null. */
   university: string;
   /** Old accounts only: new sign-ups give a batch year instead. */
   college: string | null;

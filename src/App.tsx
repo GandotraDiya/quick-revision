@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
-import { LoadingPage, ProfileErrorPage, ProfilePage, ResetPasswordPage, SignInPage, SignUpPage } from "./components/AuthPages";
+import { LoadingPage, NoProfilePage, ProfileErrorPage, ResetPasswordPage, SignInPage } from "./components/AuthPages";
 import { Catalog } from "./components/Catalog";
 import { Header } from "./components/Header";
 import { QuestionBank } from "./components/QuestionBank";
@@ -53,6 +53,11 @@ export function App() {
   // browser starts on their own home page, not on the page the last person left.
   const wasSignedIn = useRef(false);
   useEffect(() => {
+    // Sign-up is gone: old /signup links open the sign-in page.
+    if (route.page === "signup") {
+      navigate(paths.signin(route.next), { replace: true });
+      return;
+    }
     if (auth.status === "loading") return;
     const signedOutNow = wasSignedIn.current && auth.status === "signedOut";
     wasSignedIn.current = auth.status === "ready";
@@ -61,7 +66,7 @@ export function App() {
       return;
     }
     if (isPublicRoute(route)) {
-      if (auth.status === "ready" && (route.page === "signin" || route.page === "signup")) {
+      if (auth.status === "ready" && route.page === "signin") {
         // Admins start on their dashboard after signing in, unless they were sent here from a specific page.
         // Students never go to an admin address (an old link left in the browser): they go to the courses.
         const admin = isAdminRole(auth.profile?.role);
@@ -104,8 +109,6 @@ export function App() {
       title = `Question bank · ${topicById[route.topicId].title}`;
     } else if (route.page === "signin") {
       title = "Sign in";
-    } else if (route.page === "signup") {
-      title = "Create your account";
     } else if (route.page === "reset") {
       title = "Reset password";
     } else if (route.page === "admin") {
@@ -139,13 +142,12 @@ export function App() {
 
   const topic = route.page === "topic" || route.page === "questions" ? topicById[route.topicId] : null;
 
-  // Sign-in, sign-up and reset pages, and everything shown before the student is fully signed in.
+  // Sign-in and reset pages, and everything shown before the student is fully signed in.
   let gate: ReactElement | null = null;
-  if (auth.status === "needsProfile" && route.page !== "reset") gate = <ProfilePage />;
+  if (auth.status === "needsProfile" && route.page !== "reset") gate = <NoProfilePage />;
   // Signed in, but the profile couldn't be loaded: say so, even on the sign-in page.
   else if (auth.status === "error" && route.page !== "reset") gate = <ProfileErrorPage />;
-  else if (route.page === "signin") gate = <SignInPage key="signin" next={route.next} />;
-  else if (route.page === "signup") gate = <SignUpPage key="signup" next={route.next} />;
+  else if (route.page === "signin" || route.page === "signup") gate = <SignInPage key="signin" />;
   else if (route.page === "reset") gate = <ResetPasswordPage />;
   else if (auth.status === "error") gate = <ProfileErrorPage />;
   else if (auth.status !== "ready" || !attemptsReady) gate = <LoadingPage />;

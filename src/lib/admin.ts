@@ -75,7 +75,12 @@ export async function loadAdminData(from: string, to: string): Promise<AdminData
         .range(a, b),
     ),
   ]);
-  return { profiles, sessions, attempts };
+  return { profiles: withUniversity(profiles), sessions, attempts };
+}
+
+/** A student may have no university (null in the database): the dashboards treat it as "". */
+export function withUniversity(profiles: Profile[]): Profile[] {
+  return profiles.map((profile) => (profile.university == null ? { ...profile, university: "" } : profile));
 }
 
 /* ------------------------------------------------------------------ helpers */
@@ -203,8 +208,9 @@ export type PlaceRow = { university: string; batch: string; students: number; ac
 export function byPlace(f: Filtered): PlaceRow[] {
   const groups = new Map<string, { university: string; batch: string; ids: Set<string> }>();
   f.students.forEach((profile) => {
-    const key = `${profile.university}\u0000${profile.batch ?? ""}`;
-    if (!groups.has(key)) groups.set(key, { university: profile.university, batch: profile.batch ?? "", ids: new Set() });
+    const university = profile.university || "No university";
+    const key = `${university}\u0000${profile.batch ?? ""}`;
+    if (!groups.has(key)) groups.set(key, { university, batch: profile.batch ?? "", ids: new Set() });
     groups.get(key)!.ids.add(profile.id);
   });
   return [...groups.values()]

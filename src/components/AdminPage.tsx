@@ -8,6 +8,7 @@ import { Link, navigate, paths, useLocation } from "../router";
 import { applyTheme, readTheme, type ThemeName } from "../theme";
 import { dayKey, daysBetween, DEFAULT_RANGE_KEY, DateRangePicker, presetRange, rangeFromParams, writeRange, type DateRange } from "./DateRangePicker";
 import { managePaths, PeoplePage, UniversitiesPage } from "./admin/Manage";
+import { RosterPage } from "./admin/Roster";
 import { OverviewPage } from "./admin/Overview";
 import { StudentPage, StudentsPage } from "./admin/Students";
 import { SubjectPage, SubjectsPage, TopicPage } from "./admin/Subjects";
@@ -33,7 +34,7 @@ export default function AdminPage() {
  * Every view has its own address under /admin, so the browser's Back button, bookmarks and new tabs work:
  *   /admin, /admin/subjects, /admin/subjects/<subject>, /admin/subjects/<subject>/<topic>,
  *   /admin/students, /admin/students/<id>
- *   /admin/universities, /admin/people (super admin only)
+ *   /admin/universities, /admin/roster, /admin/people (super admin only)
  */
 type AdminView =
   | { page: "overview" }
@@ -43,6 +44,7 @@ type AdminView =
   | { page: "students" }
   | { page: "student"; studentId: string }
   | { page: "universities" }
+  | { page: "roster" }
   | { page: "people" }
   | { page: "missing" };
 
@@ -59,11 +61,12 @@ function parseView(pathname: string): AdminView {
     if (parts.length === 2) return { page: "student", studentId: parts[1] };
   }
   if (parts.length === 1 && parts[0] === "universities") return { page: "universities" };
+  if (parts.length === 1 && parts[0] === "roster") return { page: "roster" };
   if (parts.length === 1 && parts[0] === "people") return { page: "people" };
   return { page: "missing" };
 }
 
-type Section = "overview" | "subjects" | "students" | "universities" | "people";
+type Section = "overview" | "subjects" | "students" | "universities" | "roster" | "people";
 
 const NAV: { id: Section; label: string; icon: IconName; to: () => string }[] = [
   { id: "overview", label: "Overview", icon: "home", to: adminPaths.overview },
@@ -74,6 +77,7 @@ const NAV: { id: Section; label: string; icon: IconName; to: () => string }[] = 
 /** Super admin only. */
 const MANAGE_NAV: { id: Section; label: string; icon: IconName; to: () => string }[] = [
   { id: "universities", label: "Universities", icon: "building", to: managePaths.universities },
+  { id: "roster", label: "Student roster", icon: "file", to: managePaths.roster },
   { id: "people", label: "Students & admins", icon: "shield", to: () => managePaths.people() },
 ];
 
@@ -81,7 +85,7 @@ function sectionOf(view: AdminView): Section | null {
   if (view.page === "overview") return "overview";
   if (view.page === "subjects" || view.page === "subject" || view.page === "topic") return "subjects";
   if (view.page === "students" || view.page === "student") return "students";
-  if (view.page === "universities" || view.page === "people") return view.page;
+  if (view.page === "universities" || view.page === "roster" || view.page === "people") return view.page;
   return null;
 }
 
@@ -98,7 +102,7 @@ function Dashboard() {
   const [pathname, search = ""] = location.split("?");
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const view = useMemo(() => parseView(pathname), [pathname]);
-  const managing = view.page === "universities" || view.page === "people";
+  const managing = view.page === "universities" || view.page === "roster" || view.page === "people";
   const range = useMemo(() => rangeFromParams(params), [params]);
   const show = view.page === "students" ? showFromSlug(params.get("show")) : "All";
 
@@ -182,6 +186,8 @@ function Dashboard() {
   } else if (managing) {
     page = view.page === "universities" ? (
       <UniversitiesPage />
+    ) : view.page === "roster" ? (
+      <RosterPage />
     ) : (
       <PeoplePage params={params} />
     );
@@ -443,7 +449,7 @@ function FilterBar({
   // batches come from the students who signed up, narrowed by the chosen university.
   const universityNames = useUniversityNames();
   const students = useMemo(() => (data?.profiles ?? []).filter((profile) => profile.role === "student"), [data]);
-  const universities = unique([...universityNames, ...students.map((profile) => profile.university)]);
+  const universities = unique([...universityNames, ...students.map((profile) => profile.university)]).filter(Boolean);
   const batches = unique(students.filter((profile) => !draft.university || profile.university === draft.university).map((profile) => profile.batch ?? "")).filter(Boolean);
   const active = [draft.university, draft.batch, draft.subject].filter(Boolean).length;
 

@@ -1,3 +1,7 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/supabase/auth/v1/:path*", "destination": "https://jduahpkjyeacboftkxwr.supabase.co/auth/v1/:path*" },
+    { "source": "/supabase/rest/v1/:path*", "destination": "https://jduahpkjyeacboftkxwr.supabase.co/rest/v1/:path*" },
+    { "source": "/((?!api/|supabase/).*)", "destination": "/index.html" }
+  ]
 }

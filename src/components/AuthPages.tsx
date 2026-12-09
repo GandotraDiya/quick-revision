@@ -1,17 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import {
-  readPendingProfile,
-  retryProfile,
-  saveProfile,
-  sendPasswordReset,
-  signIn,
-  signOut,
-  signUp,
-  updatePassword,
-  useAuth,
-} from "../lib/auth";
-import { UNIVERSITIES, type ProfileInput } from "../lib/db";
-import { useUniversityNames } from "../lib/universities";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { retryProfile, sendPasswordReset, signIn, signOut, studentSignIn, updatePassword, useAuth } from "../lib/auth";
 import { supabaseConfigured } from "../lib/supabase";
 import { Link, navigate, paths } from "../router";
 import { applyTheme, readTheme, type ThemeName } from "../theme";
@@ -82,7 +70,7 @@ function BrandArt() {
 }
 
 /**
- * Every sign-in, sign-up and account page: a bright decorative panel on the left (hidden on phones) and a white
+ * Every sign-in and account page: a bright decorative panel on the left (hidden on phones) and a white
  * form panel on the right with the logo on top, the fields, and a small footer.
  */
 function AuthShell({ eyebrow, title, lede, wide, children }: { eyebrow?: string; title: string; lede?: ReactNode; wide?: boolean; children: ReactNode }) {
@@ -222,8 +210,12 @@ function NotConfigured() {
 
 /* --------------------------------------------------------------------- sign in */
 
-export function SignInPage({ next }: { next: string }) {
-  const [email, setEmail] = useState("");
+/**
+ * One form for everyone. Students type their NIAT ID (their password is the NIAT ID too); admins and super
+ * admins type their email instead, which the "@" gives away.
+ */
+export function SignInPage() {
+  const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -238,44 +230,59 @@ export function SignInPage({ next }: { next: string }) {
     );
   }
 
+  const isEmail = login.includes("@");
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     setSent(null);
-    if (!EMAIL.test(email.trim())) return setError("Please enter a valid email address.");
     if (forgot) {
+      if (!EMAIL.test(login.trim())) return setError("Please enter your email address.");
       setBusy(true);
-      const result = await sendPasswordReset(email);
+      const result = await sendPasswordReset(login);
       setBusy(false);
-      if (result.ok) setSent(`If ${email.trim()} has an account, a reset link is on its way. Check your inbox (and spam).`);
+      if (result.ok) setSent(`If ${login.trim()} has an account, a reset link is on its way. Check your inbox (and spam).`);
       else setError(result.error);
       return;
     }
+    if (!login.trim()) return setError("Please enter your NIAT ID.");
+    if (isEmail && !EMAIL.test(login.trim())) return setError("Please enter a valid email address.");
     if (!password) return setError("Please enter your password.");
     setBusy(true);
-    const result = await signIn(email, password);
+    const result = isEmail ? await signIn(login, password) : await studentSignIn(login, password);
     setBusy(false);
     // On success the app redirects to the page the student wanted.
     if (!result.ok) setError(result.error);
   }
 
+  function switchMode(next: boolean) {
+    setForgot(next);
+    setError(null);
+    setSent(null);
+  }
+
   return (
     <AuthShell
       title={forgot ? "Reset your password" : "Welcome back"}
-      lede={forgot ? "Enter your email and we'll send you a link to choose a new password." : "Sign in to continue your revision."}
+      lede={
+        forgot
+          ? "For admins: enter your email and we'll send you a link to choose a new password. Students: your password is your NIAT ID."
+          : undefined
+      }
     >
       <form className="auth-form" onSubmit={submit} noValidate>
-        <Field label="Email">
+        <Field label={forgot ? "Email" : "NIAT ID"} hint={forgot ? undefined : "Admins: sign in with your email."}>
           {(props) => (
             <input
               {...props}
               className="auth-input"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              type="text"
+              autoComplete="username"
+              autoCapitalize={isEmail || forgot ? "none" : "characters"}
+              spellCheck={false}
+              placeholder={forgot ? "you@example.com" : "e.g. N26AP03A001"}
+              value={login}
+              onChange={(event) => setLogin(event.target.value)}
               required
             />
           )}
@@ -288,15 +295,7 @@ export function SignInPage({ next }: { next: string }) {
         <FormMessage error={error} success={sent} />
         <div className={forgot ? "auth-actions is-single" : "auth-actions"}>
           {forgot ? null : (
-            <button
-              type="button"
-              className="auth-forgot"
-              onClick={() => {
-                setForgot(true);
-                setError(null);
-                setSent(null);
-              }}
-            >
+            <button type="button" className="auth-forgot" onClick={() => switchMode(true)}>
               Forgot password?
             </button>
           )}
@@ -305,244 +304,26 @@ export function SignInPage({ next }: { next: string }) {
           </button>
         </div>
       </form>
-      <p className="auth-switch">
-        {forgot ? (
-          <button
-            type="button"
-            className="auth-link"
-            onClick={() => {
-              setForgot(false);
-              setError(null);
-              setSent(null);
-            }}
-          >
+      {forgot ? (
+        <p className="auth-switch">
+          <button type="button" className="auth-link" onClick={() => switchMode(false)}>
             ← Back to sign in
           </button>
-        ) : (
-          <>
-            New to Quick Revision?{" "}
-            <Link to={paths.signup(next)} className="auth-link">
-              Create an account
-            </Link>
-          </>
-        )}
-      </p>
+        </p>
+      ) : null}
     </AuthShell>
   );
 }
 
-/* ----------------------------------------------------------- profile fields */
+/* ------------------------------------------------------- account not on the roster */
 
-type ProfileErrors = Partial<Record<keyof ProfileInput | "password", string>>;
-
-function validateProfile(input: ProfileInput): ProfileErrors {
-  const errors: ProfileErrors = {};
-  if (!input.full_name.trim()) errors.full_name = "Please enter your full name.";
-  if (!EMAIL.test(input.email.trim())) errors.email = "Please enter a valid email address.";
-  if (!input.roll_no.trim()) errors.roll_no = "Please enter your NIAT ID.";
-  if (!input.university) errors.university = "Please choose your university.";
-  if (!/^(19|20)\d{2}$/.test(input.batch.trim())) errors.batch = "Enter your batch year, e.g. 2025.";
-  return errors;
-}
-
-function ProfileFields({
-  value,
-  onChange,
-  errors,
-  emailLocked,
-}: {
-  value: ProfileInput;
-  onChange: (value: ProfileInput) => void;
-  errors: ProfileErrors;
-  emailLocked?: boolean;
-}) {
-  const update = (key: keyof ProfileInput) => (event: { target: { value: string } }) => onChange({ ...value, [key]: event.target.value });
-  const universities = useUniversityNames();
-  // The list loads from the database: if the default isn't in it, pick the first one that is.
-  useEffect(() => {
-    if (universities.length && !universities.includes(value.university)) onChange({ ...value, university: universities[0] });
-  }, [universities, value, onChange]);
+/** Signed in, but there is no profile: an account that wasn't made from the student roster. */
+export function NoProfilePage() {
   return (
-    <>
-      <Field label="Full name" error={errors.full_name}>
-        {(props) => <input {...props} className="auth-input" autoComplete="name" placeholder="e.g. Priya Sharma" value={value.full_name} onChange={update("full_name")} maxLength={120} required />}
-      </Field>
-      <Field label="Email" error={errors.email} hint={emailLocked ? "The email you signed in with." : undefined}>
-        {(props) => (
-          <input
-            {...props}
-            className="auth-input"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            value={value.email}
-            onChange={update("email")}
-            readOnly={emailLocked}
-            required
-          />
-        )}
-      </Field>
-      <Field label="NIAT ID" error={errors.roll_no}>
-        {(props) => <input {...props} className="auth-input" autoComplete="off" placeholder="Your NIAT ID" value={value.roll_no} onChange={update("roll_no")} maxLength={40} required />}
-      </Field>
-      <Field label="University" error={errors.university}>
-        {(props) => (
-          <select {...props} className="auth-input" value={value.university} onChange={update("university")} required>
-            {universities.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <Field label="Batch" error={errors.batch}>
-        {(props) => (
-          <input
-            {...props}
-            className="auth-input"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="e.g. 2025"
-            value={value.batch}
-            onChange={(event) => onChange({ ...value, batch: event.target.value.replace(/\D/g, "").slice(0, 4) })}
-            maxLength={4}
-            required
-          />
-        )}
-      </Field>
-    </>
-  );
-}
-
-const emptyProfile = (): ProfileInput => ({ full_name: "", email: "", roll_no: "", university: UNIVERSITIES[0], batch: "", section: "" });
-
-/* --------------------------------------------------------------------- sign up */
-
-export function SignUpPage({ next }: { next: string }) {
-  const [value, setValue] = useState<ProfileInput>(emptyProfile);
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<ProfileErrors>({});
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [confirmFor, setConfirmFor] = useState<string | null>(null);
-
-  if (!supabaseConfigured) {
-    return (
-      <AuthShell title="Create your account">
-        <NotConfigured />
-      </AuthShell>
-    );
-  }
-
-  if (confirmFor) {
-    return (
-      <AuthShell eyebrow="Almost done" title="Check your email">
-        <p className="auth-success" role="status">
-          We sent a confirmation link to <strong>{confirmFor}</strong>. Open it, then sign in. Your profile is saved the first time you sign in.
-        </p>
-        <p className="actions">
-          <Link to={paths.signin(next)} className="button button-primary">
-            Go to sign in
-          </Link>
-        </p>
-      </AuthShell>
-    );
-  }
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError(null);
-    const found = validateProfile(value);
-    if (password.length < MIN_PASSWORD) found.password = `Use at least ${MIN_PASSWORD} characters.`;
-    setErrors(found);
-    if (Object.keys(found).length) {
-      setError("Please fix the highlighted fields.");
-      return;
-    }
-    setBusy(true);
-    const result = await signUp(value, password);
-    setBusy(false);
-    if (!result.ok) setError(result.error);
-    else if (result.needsConfirm) setConfirmFor(value.email.trim().toLowerCase());
-    // Otherwise the student is signed in: the app saves the profile and opens the page they wanted.
-  }
-
-  return (
-    <AuthShell wide title="Create your account">
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <div className="auth-grid">
-          <ProfileFields value={value} onChange={setValue} errors={errors} />
-          <Field label="Password" error={errors.password}>
-            {(props) => <PasswordInput fieldProps={props} autoComplete="new-password" placeholder={`Min. ${MIN_PASSWORD} characters`} value={password} onChange={setPassword} />}
-          </Field>
-        </div>
-        <FormMessage error={error} />
-        <button type="submit" className="button button-primary auth-submit" disabled={busy}>
-          {busy ? "Creating account…" : "Create account"}
-        </button>
-      </form>
-      <p className="auth-switch">
-        Already have an account?{" "}
-        <Link to={paths.signin(next)} className="auth-link">
-          Sign in
-        </Link>
-      </p>
-    </AuthShell>
-  );
-}
-
-/* ------------------------------------------------------- one-time profile form */
-
-/** Shown once when a signed-in student has no profile row yet. */
-export function ProfilePage() {
-  const auth = useAuth();
-  const [value, setValue] = useState<ProfileInput>(() => {
-    const pending = readPendingProfile();
-    const email = auth.user?.email ?? "";
-    const base = pending && pending.email.toLowerCase() === email.toLowerCase() ? pending : emptyProfile();
-    const metaName = (auth.user?.user_metadata?.full_name as string | undefined) ?? "";
-    return { ...base, email, full_name: base.full_name || metaName };
-  });
-  const [errors, setErrors] = useState<ProfileErrors>(() =>
-    auth.profileError && /NIAT ID/.test(auth.profileError) ? { roll_no: "Check your NIAT ID." } : {},
-  );
-  const [error, setError] = useState<string | null>(auth.profileError);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError(null);
-    const found = validateProfile(value);
-    setErrors(found);
-    if (Object.keys(found).length) {
-      setError("Please fix the highlighted fields.");
-      return;
-    }
-    setBusy(true);
-    const result = await saveProfile(value);
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.error);
-      if (/NIAT ID/.test(result.error)) setErrors({ roll_no: "Check your NIAT ID." });
-    }
-  }
-
-  return (
-    <AuthShell wide eyebrow="One last step" title="Complete your profile" lede="We need a few details before you start. You only do this once.">
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <div className="auth-grid">
-          <ProfileFields value={value} onChange={setValue} errors={errors} emailLocked />
-        </div>
-        <FormMessage error={error} />
-        <button type="submit" className="button button-primary auth-submit" disabled={busy}>
-          {busy ? "Saving…" : "Save and continue"}
-        </button>
-      </form>
-      <p className="auth-switch">
-        Not you?{" "}
-        <button type="button" className="auth-link" onClick={() => void signOut()}>
+    <AuthShell title="Your account isn't set up">
+      <p className="auth-lede">This account has no student details yet. Students sign in with their NIAT ID. If you need help, please contact your coordinator.</p>
+      <p className="actions">
+        <button type="button" className="button button-primary" onClick={() => void signOut()}>
           Sign out
         </button>
       </p>

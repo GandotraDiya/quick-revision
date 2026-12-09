@@ -1,4 +1,4 @@
--- Quick Revision: sign-up, universities, roles, engagement tracking, MCQ attempts and the admin dashboard views.
+-- Quick Revision: NIAT ID sign-in roster, universities, roles, engagement tracking, MCQ attempts and the admin dashboard views.
 --
 -- Roles: 'student'; 'admin' sees every university's students on the dashboard but manages nothing;
 -- 'super_admin' sees everything and manages universities, students and admins from the dashboard.
@@ -14,7 +14,7 @@ create table if not exists public.profiles (
   full_name   text not null check (char_length(btrim(full_name)) between 1 and 120),
   email       text not null,
   roll_no     text not null check (char_length(btrim(roll_no)) between 1 and 40),
-  university  text not null,
+  university  text,
   college     text,
   batch       text,
   section     text,
@@ -27,13 +27,15 @@ create table if not exists public.profiles (
 -- add the column and let college be empty. "NIAT ID" on the site is stored in roll_no.
 alter table public.profiles add column if not exists batch text;
 alter table public.profiles alter column college drop not null;
+-- A student may have no university (the roster's university is optional).
+alter table public.profiles alter column university drop not null;
 
 -- Projects made before super admins existed only allowed 'student' and 'admin'.
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check check (role in ('student', 'admin', 'super_admin'));
 
 /* -------------------------------------------------------------- universities */
--- The list on the sign-up page. The super admin adds, renames and removes them on the dashboard.
+-- The universities students belong to. The super admin adds, renames and removes them on the dashboard.
 -- profiles.university points here, so a rename moves everyone with it and a university in use
 -- can't be deleted.
 
@@ -54,6 +56,54 @@ begin
   end if;
 end;
 $$;
+
+/* -------------------------------------------------------------------- roster */
+-- The super admin's student list: who may sign in with a NIAT ID. Students don't sign up any more.
+-- The first time a student signs in, the server function api/student-login.ts creates their sign-in
+-- ("<niat id>@students.quickrevision.app", password = the NIAT ID) and their profiles row from this
+-- row, and saves the sign-in's id in user_id.
+
+create table if not exists public.roster (
+  id          uuid primary key default gen_random_uuid(),
+  niat_id     text not null unique check (niat_id = upper(btrim(niat_id)) and niat_id ~ '^[A-Z0-9-]{3,40}$'),
+  full_name   text not null check (char_length(btrim(full_name)) between 1 and 120),
+  university  text references public.universities (name) on update cascade on delete restrict,
+  college     text,
+  section     text,
+  batch       text,
+  user_id     uuid unique references auth.users (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create or replace function public.touch_roster()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+-- University is optional (for rosters made before that changed).
+alter table public.roster alter column university drop not null;
+
+drop trigger if exists touch_roster on public.roster;
+create trigger touch_roster before update on public.roster
+  for each row execute function public.touch_roster();
+
+-- Students who signed up with their email before the roster existed: put them on it, linked to their
+-- account, so they keep all their progress when they sign in with their NIAT ID.
+insert into public.roster (niat_id, full_name, university, college, section, batch, user_id)
+select distinct on (upper(btrim(p.roll_no)))
+  upper(btrim(p.roll_no)), p.full_name, p.university, p.college, p.section, p.batch, p.id
+from public.profiles p
+where p.role = 'student'
+  and upper(btrim(p.roll_no)) ~ '^[A-Z0-9-]{3,40}$'
+  and not exists (select 1 from public.roster r where r.user_id = p.id)
+order by upper(btrim(p.roll_no)), p.created_at
+on conflict (niat_id) do nothing;
 
 -- Role checks for the policies below. SECURITY DEFINER so they can read profiles without the
 -- profiles policy calling itself.
@@ -193,14 +243,29 @@ create policy "universities insert" on public.universities for insert to authent
 create policy "universities update" on public.universities for update to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
 create policy "universities delete" on public.universities for delete to authenticated using (public.is_super_admin());
 
--- profiles: students see and edit only their own row, and can only create it as a student. Admins see
--- everyone; only a super admin adds and edits other people.
+-- roster: admins read it; only a super admin changes it. Signed-out visitors can't read it at all (the
+-- sign-in function reads it on the server).
+alter table public.roster enable row level security;
+drop policy if exists "roster read"   on public.roster;
+drop policy if exists "roster insert" on public.roster;
+drop policy if exists "roster update" on public.roster;
+drop policy if exists "roster delete" on public.roster;
+create policy "roster read"   on public.roster for select to authenticated using (public.is_admin());
+create policy "roster insert" on public.roster for insert to authenticated with check (public.is_super_admin());
+create policy "roster update" on public.roster for update to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
+create policy "roster delete" on public.roster for delete to authenticated using (public.is_super_admin());
+grant select, insert, update, delete on public.roster to authenticated;
+revoke all on public.roster from anon;
+
+-- profiles: students see and edit only their own row. Their row is made by the sign-in function from the
+-- roster, so students can't create one themselves any more. Admins see everyone; only a super admin adds
+-- and edits other people.
 drop policy if exists "profiles read"   on public.profiles;
 drop policy if exists "profiles insert" on public.profiles;
 drop policy if exists "profiles update" on public.profiles;
 create policy "profiles read"   on public.profiles for select to authenticated using (public.can_view(id));
 create policy "profiles insert" on public.profiles for insert to authenticated
-  with check ((id = auth.uid() and role = 'student') or public.is_super_admin());
+  with check (public.is_super_admin());
 create policy "profiles update" on public.profiles for update to authenticated
   using (id = auth.uid() or public.is_super_admin()) with check (id = auth.uid() or public.is_super_admin());
 
@@ -311,6 +376,6 @@ grant select on public.student_summary, public.topic_summary to authenticated;
 notify pgrst, 'reload schema';
 
 /* ---------------------------------------------------- make a super admin */
--- After you have signed up on the site, run this once with your own email. From then on you add
--- universities, students and admins from the dashboard (Admin → Manage).
+-- Run this once with the email of an account you made in Supabase → Authentication → Users (with a
+-- profiles row). From then on you add universities, the student roster and admins from the dashboard.
 -- update public.profiles set role = 'super_admin' where email = 'you@example.com';

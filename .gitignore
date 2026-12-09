@@ -7,3 +7,7 @@ dist
 
 # Holds admin passwords; run it in Supabase, never commit it.
 supabase-create-admins.sql
+# Holds student names; run it in Supabase, never commit it.
+supabase-existing-students.sql
+# Holds student names: upload it on the Student roster page, never commit it.
+roster-61-students.csv

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEven
 import { formatNumber } from "../../lib/admin";
 import { useAuth } from "../../lib/auth";
 import { ROLE_LABEL, type Profile, type Role, type University } from "../../lib/db";
+import { isStudentEmail } from "../../lib/niat";
 import {
   addUniversity,
   createPerson,
@@ -27,6 +28,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const managePaths = {
   universities: () => adminHref("/universities"),
+  roster: () => adminHref("/roster"),
   people: (role?: "students" | "admins") => adminHref("/people", role ? { role } : {}),
 };
 
@@ -58,7 +60,7 @@ function useManageData() {
   return { universities, people, error, reload };
 }
 
-function LoadError({ error, onRetry }: { error: string; onRetry: () => void }) {
+export function LoadError({ error, onRetry }: { error: string; onRetry: () => void }) {
   return (
     <Notice tone="bad">
       <strong>This couldn't be loaded.</strong> {error}{" "}
@@ -70,9 +72,9 @@ function LoadError({ error, onRetry }: { error: string; onRetry: () => void }) {
 }
 
 /** A short success or error line under a form or above a table. */
-type Flash = { tone: "ok" | "bad"; text: string } | null;
+export type Flash = { tone: "ok" | "bad"; text: string } | null;
 
-function FlashLine({ flash, onClose }: { flash: Flash; onClose: () => void }) {
+export function FlashLine({ flash, onClose }: { flash: Flash; onClose: () => void }) {
   if (!flash) return null;
   return (
     <div className={`adm-flash is-${flash.tone}`} role={flash.tone === "bad" ? "alert" : "status"}>
@@ -117,7 +119,7 @@ export function UniversitiesPage() {
     setBusy(false);
     if (!result.ok) return setFlash({ tone: "bad", text: result.error });
     setName("");
-    setFlash({ tone: "ok", text: `${value} was added. Students can choose it when they sign up.` });
+    setFlash({ tone: "ok", text: `${value} was added. You can now add its students to the Student roster.` });
     reload();
   }
 
@@ -151,7 +153,7 @@ export function UniversitiesPage() {
 
   return (
     <>
-      <PageHead title="Universities" sub="The list students choose from when they sign up. Admins see the students of every university." />
+      <PageHead title="Universities" sub="Every student on the roster belongs to one of these. Admins see the students of every university." />
       {error ? <LoadError error={error} onRetry={reload} /> : null}
       {!rows ? (
         error ? null : <Skeleton kpis={0} />
@@ -264,7 +266,7 @@ export function UniversitiesPage() {
           onConfirm={() => void onDelete(removing)}
           onClose={() => setRemoving(null)}
         >
-          It disappears from the sign-up page. No student or admin belongs to it.
+          No student or admin account belongs to it. If students on the roster still use it, it can't be deleted.
         </Confirm>
       ) : null}
     </>
@@ -319,10 +321,10 @@ export function PeoplePage({ params }: { params: URLSearchParams }) {
     <>
       <PageHead
         title="Students & admins"
-        sub="Add accounts, change details and roles, or remove an account. Admins see every university but can't manage accounts."
+        sub="Student accounts are made when students first sign in with a NIAT ID from the Student roster. Add admins here, change details and roles, or remove an account."
         aside={
           <button type="button" className="adm-btn adm-btn-primary" onClick={() => setForm({ mode: "add" })} disabled={!universities?.length}>
-            <Icon name="plus" /> Add person
+            <Icon name="plus" /> Add admin
           </button>
         }
       />
@@ -368,7 +370,7 @@ export function PeoplePage({ params }: { params: URLSearchParams }) {
           </div>
           <FlashLine flash={flash} onClose={() => setFlash(null)} />
           {rows.length === 0 ? (
-            <Empty>{all.length ? "Nobody matches these filters." : "No accounts yet. Select Add person to create the first one."}</Empty>
+            <Empty>{all.length ? "Nobody matches these filters." : "No accounts yet. Students appear here after their first sign-in."}</Empty>
           ) : (
             <div className="adm-table-wrap adm-table-tall">
               <table className="adm-table">
@@ -405,7 +407,7 @@ export function PeoplePage({ params }: { params: URLSearchParams }) {
                           <span className={`adm-role is-${person.role}`}>{ROLE_LABEL[person.role]}</span>
                         </td>
                         <td className="adm-nowrap">{person.roll_no}</td>
-                        <td>{person.university}</td>
+                        <td>{person.university || "—"}</td>
                         <td>{person.batch || "—"}</td>
                         <td className="adm-nowrap">{joined(person.created_at)}</td>
                         <td className="adm-actions-col">
@@ -413,9 +415,11 @@ export function PeoplePage({ params }: { params: URLSearchParams }) {
                             <button type="button" className="adm-btn adm-btn-ghost adm-btn-small" onClick={() => setForm({ mode: "edit", person })} aria-label={`Edit ${person.full_name}`}>
                               <Icon name="edit" /> Edit
                             </button>
-                            <button type="button" className="adm-btn adm-btn-ghost adm-btn-small adm-icon-btn" title="Email a password reset link" aria-label={`Email ${person.full_name} a password reset link`} onClick={() => void onReset(person)}>
-                              <Icon name="key" />
-                            </button>
+                            {isStudentEmail(person.email) ? null : (
+                              <button type="button" className="adm-btn adm-btn-ghost adm-btn-small adm-icon-btn" title="Email a password reset link" aria-label={`Email ${person.full_name} a password reset link`} onClick={() => void onReset(person)}>
+                                <Icon name="key" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="adm-btn adm-btn-ghost adm-btn-small adm-icon-btn is-danger"
@@ -443,7 +447,7 @@ export function PeoplePage({ params }: { params: URLSearchParams }) {
           person={form.mode === "edit" ? form.person : null}
           self={form.mode === "edit" && form.person.id === auth.user?.id}
           universities={universities.map((u) => u.name)}
-          defaultRole={tab === "admins" ? "admin" : "student"}
+          defaultRole="admin"
           defaultUniversity={university}
           onClose={() => setForm(null)}
           onSaved={(text) => {
@@ -508,7 +512,7 @@ function PersonForm({
     if (!value.full_name.trim()) next.full_name = "Enter their full name.";
     if (adding && !EMAIL.test(value.email.trim())) next.email = "Enter a valid email address.";
     if (!value.roll_no.trim()) next.roll_no = student ? "Enter their NIAT ID." : "Enter their staff ID.";
-    if (!value.university) next.university = "Choose a university.";
+    if (!value.university && !student) next.university = "Choose a university.";
     if (student && !/^(19|20)\d{2}$/.test(value.batch.trim())) next.batch = "Enter the batch year, e.g. 2025.";
     if (adding && password.length < MIN_PASSWORD) next.password = `Use at least ${MIN_PASSWORD} characters.`;
     return next;
@@ -557,11 +561,11 @@ function PersonForm({
   };
 
   return (
-    <Modal title={adding ? "Add a person" : `Edit ${person.full_name}`} onClose={onClose}>
+    <Modal title={adding ? "Add an admin" : `Edit ${person.full_name}`} onClose={onClose}>
       <form className="adm-form" onSubmit={onSubmit} noValidate>
         <fieldset className="adm-seg" disabled={self}>
           <legend className="adm-field-label">Role</legend>
-          {(["student", "admin", "super_admin"] as Role[]).map((role) => (
+          {((adding ? ["admin", "super_admin"] : ["student", "admin", "super_admin"]) as Role[]).map((role) => (
             <label key={role} className={value.role === role ? "is-on" : undefined}>
               <input type="radio" name="role" value={role} checked={value.role === role} onChange={() => setValue((current) => ({ ...current, role }))} />
               {ROLE_LABEL[role]}
@@ -572,7 +576,7 @@ function PersonForm({
           {self
             ? "You can't change your own role."
             : value.role === "student"
-              ? "Studies on the site. Their progress shows on the dashboard."
+              ? "Studies on the site. Their name, NIAT ID, university and batch come from the Student roster and are refreshed each time they sign in."
               : value.role === "admin"
                 ? "Sees the dashboard for every university, but can't manage universities or accounts."
                 : "Sees every university and manages universities, students and admins."}
@@ -588,6 +592,7 @@ function PersonForm({
           {field("roll_no", student ? "NIAT ID" : "Staff ID", (props) => <input {...props} className="adm-input" value={value.roll_no} onChange={set("roll_no")} maxLength={40} />)}
           {field("university", "University", (props) => (
             <select {...props} className="adm-input adm-select" value={value.university} onChange={set("university")} disabled={self}>
+              {student ? <option value="">No university</option> : null}
               {universities.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -647,7 +652,7 @@ function PersonForm({
 
 /* ---------------------------------------------------------------- dialogs */
 
-function Modal({ title, onClose, children, small }: { title: string; onClose: () => void; children: ReactNode; small?: boolean }) {
+export function Modal({ title, onClose, children, small }: { title: string; onClose: () => void; children: ReactNode; small?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -681,7 +686,7 @@ function Modal({ title, onClose, children, small }: { title: string; onClose: ()
   );
 }
 
-function Confirm({ title, action, busy, onConfirm, onClose, children }: { title: string; action: string; busy: boolean; onConfirm: () => void; onClose: () => void; children: ReactNode }) {
+export function Confirm({ title, action, busy, onConfirm, onClose, children }: { title: string; action: string; busy: boolean; onConfirm: () => void; onClose: () => void; children: ReactNode }) {
   return (
     <Modal title={title} onClose={onClose} small>
       <p className="adm-form-note">{children}</p>

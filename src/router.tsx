@@ -119,6 +119,7 @@ export type Route =
   | { page: "topic"; subjectId: SubjectId; topicId: TopicId; section: Section }
   | { page: "questions"; subjectId: SubjectId; topicId: TopicId; focus: string | null }
   | { page: "signin"; next: string }
+  /** Old address: sign-up was removed, so it redirects to sign-in. */
   | { page: "signup"; next: string }
   | { page: "reset" }
   | { page: "admin" }
@@ -150,7 +151,6 @@ export const paths = {
   questions: (id: TopicId, focus?: string) =>
     `${topicBase(id)}/questions${focus ? `?q=${encodeURIComponent(focus)}` : ""}`,
   signin: (next?: string) => `/signin${next && next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`,
-  signup: (next?: string) => `/signup${next && next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`,
   reset: () => "/reset-password",
   admin: () => "/admin",
 };

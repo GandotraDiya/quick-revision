@@ -1,6 +1,7 @@
 import type { AuthError, PostgrestError, User } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
-import type { Profile, ProfileInput } from "./db";
+import type { Profile } from "./db";
+import { isNiatId, normaliseNiatId, studentEmail } from "./niat";
 import { supabase, supabaseConfigured, UNIQUE_VIOLATION } from "./supabase";
 
 /**
@@ -9,7 +10,7 @@ import { supabase, supabaseConfigured, UNIQUE_VIOLATION } from "./supabase";
  * - unconfigured: the two VITE_SUPABASE_* env variables are missing.
  * - loading: checking the saved session or loading the profile.
  * - signedOut: no session.
- * - needsProfile: signed in, but there is no profiles row yet (the profile form is shown once).
+ * - needsProfile: signed in, but there is no profiles row (an account that isn't on the roster).
  * - ready: signed in with a profile.
  * - error: the profile could not be loaded (for example, no internet).
  */
@@ -59,36 +60,6 @@ export function onAuthChange(listener: (value: AuthState) => void) {
   return subscribe(() => listener(state));
 }
 
-/* ------------------------------------------------------------ pending profile */
-
-/**
- * The sign-up form's profile details, kept in this browser until the profile row is saved. The row can only
- * be inserted once the student has a session, which (if email confirmation is on) is after they confirm and
- * sign in, so the details wait here.
- */
-const PENDING_KEY = "qr.pendingProfile";
-
-export function readPendingProfile(): ProfileInput | null {
-  try {
-    const raw = window.localStorage.getItem(PENDING_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as Partial<ProfileInput>;
-    // Saved by an older version of the form, before batch was asked.
-    return { ...saved, batch: saved.batch ?? "", section: saved.section ?? "" } as ProfileInput;
-  } catch {
-    return null;
-  }
-}
-
-function writePendingProfile(value: ProfileInput | null) {
-  try {
-    if (value) window.localStorage.setItem(PENDING_KEY, JSON.stringify(value));
-    else window.localStorage.removeItem(PENDING_KEY);
-  } catch {
-    // Storage unavailable: the student fills in the profile form after signing in instead.
-  }
-}
-
 /* ------------------------------------------------------------- friendly errors */
 
 const OFFLINE = "Can't reach the server. Check your internet connection and try again.";
@@ -132,27 +103,6 @@ async function fetchProfile(userId: string) {
   return supabase!.from("profiles").select("*").eq("id", userId).maybeSingle<Profile>();
 }
 
-async function insertProfile(user: User, input: ProfileInput): Promise<{ profile: Profile | null; error: string | null }> {
-  const row = {
-    id: user.id,
-    full_name: input.full_name.trim(),
-    email: (user.email ?? input.email).trim().toLowerCase(),
-    roll_no: input.roll_no.trim(),
-    university: input.university,
-    batch: input.batch.trim(),
-    section: input.section.trim() || null,
-    role: "student" as const,
-  };
-  const { data, error } = await supabase!.from("profiles").insert(row).select("*").single<Profile>();
-  if (!error) return { profile: data, error: null };
-  // The row already exists (a second tab saved it first): load it instead of failing.
-  if (error.code === UNIQUE_VIOLATION && /pkey/i.test(`${error.message} ${error.details ?? ""}`)) {
-    const existing = await fetchProfile(user.id);
-    if (existing.data) return { profile: existing.data, error: null };
-  }
-  return { profile: null, error: profileMessage(error) };
-}
-
 async function loadProfile(user: User) {
   if (loadingFor === user.id) return;
   loadingFor = user.id;
@@ -167,18 +117,7 @@ async function loadProfile(user: User) {
       set({ status: "ready", user, profile: data, profileError: null });
       return;
     }
-    // No profile yet. If this browser holds the sign-up details for this email, save them now.
-    const pending = readPendingProfile();
-    if (pending && user.email && pending.email.trim().toLowerCase() === user.email.toLowerCase()) {
-      const saved = await insertProfile(user, pending);
-      if (saved.profile) {
-        writePendingProfile(null);
-        set({ status: "ready", user, profile: saved.profile, profileError: null });
-        return;
-      }
-      set({ status: "needsProfile", user, profile: null, profileError: saved.error });
-      return;
-    }
+    // No profile: an account made outside the roster (students no longer fill in a profile themselves).
     set({ status: "needsProfile", user, profile: null, profileError: null });
   } finally {
     loadingFor = null;
@@ -237,47 +176,42 @@ export async function signIn(email: string, password: string): Promise<Result> {
   }
 }
 
-/**
- * Creates the account. The profile details are kept first, so the profile row is saved as soon as there is
- * a session: straight away, or after the student confirms their email and signs in.
- */
-export async function signUp(input: ProfileInput, password: string): Promise<Result & { needsConfirm?: boolean }> {
-  if (!supabase) return { ok: false, error: "Sign-up isn't set up yet." };
-  const email = input.email.trim().toLowerCase();
-  writePendingProfile({ ...input, email });
-  try {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/signin`, data: { full_name: input.full_name.trim() } },
-    });
-    if (error) {
-      writePendingProfile(null);
-      return { ok: false, error: authMessage(error) };
-    }
-    // With email confirmation on, an existing email comes back as a user with no identities.
-    if (data.user && data.user.identities && data.user.identities.length === 0) {
-      writePendingProfile(null);
-      return { ok: false, error: "This email is already registered, please sign in." };
-    }
-    if (!data.session) return { ok: true, needsConfirm: true };
-    return { ok: true };
-  } catch (error) {
-    writePendingProfile(null);
-    return { ok: false, error: authMessage(error as Error) };
-  }
-}
+export const NIAT_NOT_REGISTERED = "This NIAT ID is not registered. Please contact your coordinator.";
 
-/** Saves the profile row for the signed-in student (the one-time profile form). */
-export async function saveProfile(input: ProfileInput): Promise<Result> {
-  const user = state.user;
-  if (!supabase || !user) return { ok: false, error: "Please sign in again." };
+/**
+ * Student sign-in with a NIAT ID. The server function checks the roster and, the first time, creates the
+ * student's sign-in and profile; then the browser signs in with the student email and the typed password.
+ */
+export async function studentSignIn(niatIdInput: string, password: string): Promise<Result> {
+  if (!supabase) return { ok: false, error: "Sign-in isn't set up yet." };
+  const niatId = normaliseNiatId(niatIdInput);
+  if (!isNiatId(niatId)) return { ok: false, error: NIAT_NOT_REGISTERED };
+  const NOT_RUNNING = "The sign-in service isn't running. Please try again in a few minutes.";
+  let response: Response;
   try {
-    const saved = await insertProfile(user, input);
-    if (!saved.profile) return { ok: false, error: saved.error ?? "Your profile couldn't be saved." };
-    writePendingProfile(null);
-    set({ status: "ready", profile: saved.profile, profileError: null });
-    return { ok: true };
+    response = await fetch("/api/student-login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ niat_id: niatId }),
+    });
+  } catch (error) {
+    // The request never got an answer: offline, or the service is down.
+    return { ok: false, error: navigator.onLine ? NOT_RUNNING : authMessage(error as Error) };
+  }
+  let body: { ok?: boolean; error?: string } | null = null;
+  try {
+    body = (await response.json()) as { ok?: boolean; error?: string };
+  } catch {
+    // No JSON answer: something other than the sign-in function replied (it isn't running).
+  }
+  if (!body) return { ok: false, error: NOT_RUNNING };
+  if (!response.ok || !body.ok) return { ok: false, error: body.error || "Sign-in isn't working right now. Please try again in a few minutes." };
+  try {
+    // The password is the NIAT ID, so it gets the same tidy-up: no spaces, upper case.
+    const { error } = await supabase.auth.signInWithPassword({ email: studentEmail(niatId), password: normaliseNiatId(password) });
+    if (!error) return { ok: true };
+    if (error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) return { ok: false, error: "Incorrect password." };
+    return { ok: false, error: authMessage(error) };
   } catch (error) {
     return { ok: false, error: authMessage(error as Error) };
   }

@@ -11,9 +11,25 @@
  *   SUPABASE_URL               the project URL
  *   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API keys → service_role (secret)
  */
+// Self-contained on purpose: no imports from src/ (Vercel runs this file on its own with Node ESM) and no
+// local-only code (the Vite proxy, the encrypted DNS lookup and loadEnv live in vite.config.ts only).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-declare const process: { env: Record<string, string | undefined> };
+/** Node's process.env, typed here without @types/node (and without redeclaring `process`). */
+function serverEnv(): { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string } {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+  return { SUPABASE_URL: env.SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY };
+}
+
+/** Logs the real error for the Vercel logs (never sent to the browser). */
+function logError(step: string, error: unknown) {
+  if (error && typeof error === "object") {
+    const { message, code, details, hint, status, cause, stack } = error as Record<string, unknown>;
+    console.error(`student-login: ${step}`, { message, code, details, hint, status, cause, stack });
+  } else {
+    console.error(`student-login: ${step}`, error);
+  }
+}
 
 /** Keep in step with STUDENT_EMAIL_DOMAIN in src/lib/niat.ts. */
 const STUDENT_EMAIL_DOMAIN = "students.quickrevision.app";
@@ -93,15 +109,32 @@ async function findUserIdByEmail(admin: SupabaseClient, email: string): Promise<
  */
 async function applyNiatCredentials(admin: SupabaseClient, userId: string, email: string, niatId: string): Promise<"ok" | "missing" | "failed"> {
   const { data, error } = await admin.auth.admin.getUserById(userId);
-  if (error || !data?.user) return error && error.status !== 404 ? "failed" : "missing";
+  if (error || !data?.user) {
+    if (error && error.status !== 404) {
+      logError("get user", error);
+      return "failed";
+    }
+    return "missing";
+  }
   if (data.user.email?.toLowerCase() === email) return "ok";
   const update = await admin.auth.admin.updateUserById(userId, { email, password: niatId, email_confirm: true });
+  if (update.error) logError("update user", update.error);
   return update.error ? "failed" : "ok";
 }
 
 /* ------------------------------------------------------------------ handler */
 
 export async function POST(request: Request): Promise<Response> {
+  try {
+    return await handle(request);
+  } catch (error) {
+    // Anything unexpected: the real error goes to the Vercel logs, the browser gets the friendly message.
+    logError("unexpected error", error);
+    return reply(500, { ok: false, error: TRY_LATER });
+  }
+}
+
+async function handle(request: Request): Promise<Response> {
   if (limited(clientIp(request))) return reply(429, { ok: false, error: "Too many attempts. Please wait a few minutes and try again." });
 
   let niatId = "";
@@ -113,10 +146,11 @@ export async function POST(request: Request): Promise<Response> {
   // Letters, digits and dashes only; anything else can't be on the roster.
   if (!/^[A-Z0-9-]{3,40}$/.test(niatId)) return reply(404, { ok: false, error: NOT_REGISTERED });
 
-  const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const env = serverEnv();
+  const url = env.SUPABASE_URL?.trim();
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) {
-    console.error("student-login: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set");
+    console.error(`student-login: missing environment variable(s): ${[!url && "SUPABASE_URL", !serviceKey && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean).join(", ")}`);
     return reply(500, { ok: false, error: TRY_LATER });
   }
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -124,7 +158,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const roster = await admin.from("roster").select("*").eq("niat_id", niatId).maybeSingle<RosterRow>();
     if (roster.error) {
-      console.error("student-login: roster", roster.error.message);
+      logError("roster lookup", roster.error);
       return reply(500, { ok: false, error: TRY_LATER });
     }
     const student = roster.data;
@@ -168,11 +202,11 @@ export async function POST(request: Request): Promise<Response> {
         userId = await findUserIdByEmail(admin, email);
         if (userId) await admin.auth.admin.updateUserById(userId, { password: niatId, email_confirm: true });
       } else if (created.error && (created.error.code === "weak_password" || /password/i.test(created.error.message))) {
-        console.error("student-login: password rejected", created.error.message);
+        logError("password rejected", created.error);
         return reply(400, { ok: false, error: "This NIAT ID can't be used as a password yet. Please contact your coordinator." });
       }
       if (!userId) {
-        console.error("student-login: create user", created.error?.message);
+        logError("create user", created.error ?? "no user returned");
         return reply(500, { ok: false, error: TRY_LATER });
       }
     }
@@ -180,7 +214,7 @@ export async function POST(request: Request): Promise<Response> {
     if (student.user_id !== userId) {
       const link = await admin.from("roster").update({ user_id: userId }).eq("id", student.id);
       if (link.error) {
-        console.error("student-login: link roster", link.error.message);
+        logError("link roster", link.error);
         return reply(409, { ok: false, error: "This NIAT ID is linked to another account. Please contact your coordinator." });
       }
     }
@@ -196,7 +230,7 @@ export async function POST(request: Request): Promise<Response> {
     };
     const existing = await admin.from("profiles").select("id, role, email").eq("id", userId).maybeSingle<ProfileRow>();
     if (existing.error) {
-      console.error("student-login: profile", existing.error.message);
+      logError("profile lookup", existing.error);
       return reply(500, { ok: false, error: TRY_LATER });
     }
     if (existing.data && existing.data.role !== "student") {
@@ -207,7 +241,7 @@ export async function POST(request: Request): Promise<Response> {
       ? await admin.from("profiles").update(details).eq("id", userId)
       : await admin.from("profiles").insert({ id: userId, email, role: "student", ...details });
     if (saved.error) {
-      console.error("student-login: save profile", saved.error.message);
+      logError("save profile", saved.error);
       if (saved.error.code === "23505") {
         return reply(409, { ok: false, error: "This NIAT ID is already used by another account. Please contact your coordinator." });
       }
@@ -216,7 +250,7 @@ export async function POST(request: Request): Promise<Response> {
 
     return reply(200, { ok: true });
   } catch (error) {
-    console.error("student-login:", (error as Error)?.message);
+    logError("unexpected error", error);
     return reply(500, { ok: false, error: TRY_LATER });
   }
 }

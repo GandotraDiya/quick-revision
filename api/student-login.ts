@@ -8,7 +8,7 @@
  * It answers only { ok: true } or { ok: false, error }: never a key, an email or another student's details.
  *
  * Needs two Vercel environment variables (server only, never VITE_…, never used in src/):
- *   SUPABASE_URL               the project URL
+ *   SUPABASE_URL               the project URL (if empty, VITE_SUPABASE_URL is used; it's the same public URL)
  *   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API keys → service_role (secret)
  */
 // Self-contained on purpose: no imports from src/ (Vercel runs this file on its own with Node ESM) and no
@@ -16,9 +16,17 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /** Node's process.env, typed here without @types/node (and without redeclaring `process`). */
-function serverEnv(): { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string } {
+function serverEnv(): { SUPABASE_URL?: string; SUPABASE_SERVICE_ROLE_KEY?: string; urlSource: string | null } {
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-  return { SUPABASE_URL: env.SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY };
+  // The project URL is public, so the site's own VITE_SUPABASE_URL is fine as a fallback.
+  // The service key comes only from SUPABASE_SERVICE_ROLE_KEY.
+  const own = env.SUPABASE_URL?.trim();
+  const site = env.VITE_SUPABASE_URL?.trim();
+  return {
+    SUPABASE_URL: own || site || undefined,
+    SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+    urlSource: own ? "SUPABASE_URL" : site ? "VITE_SUPABASE_URL" : null,
+  };
 }
 
 /**
@@ -172,6 +180,7 @@ async function withDebug(response: Response, trace: Trace): Promise<Response> {
     ...trace,
     env: {
       SUPABASE_URL: Boolean(env.SUPABASE_URL?.trim()),
+      SUPABASE_URL_from: env.urlSource,
       SUPABASE_SERVICE_ROLE_KEY: Boolean(env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
       SUPABASE_URL_start: env.SUPABASE_URL ? env.SUPABASE_URL.slice(0, 30) : null,
     },
@@ -198,7 +207,7 @@ async function handle(request: Request, trace: Trace): Promise<Response> {
   const url = env.SUPABASE_URL?.trim();
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) {
-    const missing = [!url && "SUPABASE_URL", !serviceKey && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean).join(", ");
+    const missing = [!url && "SUPABASE_URL (or VITE_SUPABASE_URL)", !serviceKey && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean).join(", ");
     trace.step = "environment";
     trace.message = `missing environment variable(s): ${missing}`;
     console.error(`student-login: ${trace.message}`);
